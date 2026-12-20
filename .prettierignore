@@ -3,4 +3,5 @@ dist
 coverage
 .next
 package-lock.json
+services/api/openapi.json
 services/extractor/fixtures
