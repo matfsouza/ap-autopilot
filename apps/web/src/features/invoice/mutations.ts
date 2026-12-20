@@ -14,7 +14,7 @@ function useInvalidate(id: string) {
     ]);
 }
 
-export function useApprove(id: string) {
+export function useApprove(id: string, onDone?: () => void) {
   const invalidate = useInvalidate(id);
   return useMutation({
     mutationFn: (comment: string) =>
@@ -22,11 +22,14 @@ export function useApprove(id: string) {
         method: "POST",
         json: comment ? { comment } : {},
       }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      onDone?.();
+      return invalidate();
+    },
   });
 }
 
-export function useReject(id: string) {
+export function useReject(id: string, onDone?: () => void) {
   const invalidate = useInvalidate(id);
   return useMutation({
     mutationFn: (reason: string) =>
@@ -34,7 +37,10 @@ export function useReject(id: string) {
         method: "POST",
         json: { reason },
       }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      onDone?.();
+      return invalidate();
+    },
   });
 }
 
