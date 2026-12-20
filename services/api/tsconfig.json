@@ -16,6 +16,9 @@
     },
     {
       "path": "../../packages/blobs"
+    },
+    {
+      "path": "../../services/workflows"
     }
   ]
 }
