@@ -5,8 +5,13 @@ import { z } from "zod";
 import { principalOf, requireAuth } from "../auth/plugin.js";
 import { IdParamsSchema } from "../invoices/schemas.js";
 import { notFound, problemResponses } from "../problem.js";
-import { invoiceAuditTrail, verifyChain } from "./queries.js";
-import { AuditEventSchema, AuditVerificationSchema, AuditVerifyQuerySchema } from "./schemas.js";
+import { invoiceAuditTrail, recentAuditEvents, verifyChain } from "./queries.js";
+import {
+  AuditEventSchema,
+  AuditEventsQuerySchema,
+  AuditVerificationSchema,
+  AuditVerifyQuerySchema,
+} from "./schemas.js";
 
 const secured = { security: [{ session: [] }], tags: ["audit"] };
 
@@ -34,6 +39,22 @@ export const auditRoutes: FastifyPluginAsyncZod<{ db: Database }> = async (app, 
         if (!found) throw notFound("Invoice");
         return invoiceAuditTrail(tx, found.id);
       });
+    },
+  );
+
+  app.get(
+    "/audit/events",
+    {
+      schema: {
+        ...secured,
+        summary: "Most recent events in the tenant's audit chain, newest first",
+        querystring: AuditEventsQuerySchema,
+        response: { 200: z.array(AuditEventSchema), ...problemResponses },
+      },
+    },
+    async (request) => {
+      const { tenantId } = principalOf(request);
+      return withTenant(db, tenantId, (tx) => recentAuditEvents(tx, request.query.limit));
     },
   );
 

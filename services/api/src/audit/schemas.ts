@@ -12,6 +12,10 @@ export const AuditEventSchema = z
   })
   .meta({ id: "AuditEvent" });
 
+export const AuditEventsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(200).default(60),
+});
+
 export const AuditVerifyQuerySchema = z.object({
   expectedHead: z
     .string()
