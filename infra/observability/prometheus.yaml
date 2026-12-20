@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # RED metrics derived from api and worker traces.
+  - job_name: spanmetrics
+    static_configs:
+      - targets: ["otel-collector:8889"]
+
+  # Temporal server: workflow outcomes, task latency, persistence errors.
+  - job_name: temporal
+    static_configs:
+      - targets: ["temporal:8000"]
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8888"]
