@@ -14,5 +14,10 @@
   },
   "scripts": {
     "build": "tsc -b"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "fast-xml-parser": "^5.12.1",
+    "xml-crypto": "^6.4.0"
   }
 }
