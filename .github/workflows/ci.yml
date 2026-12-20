@@ -83,6 +83,29 @@ jobs:
       - run: npm ci
       - run: npm run test:integration
 
+  extractor-image:
+    name: Extractor image smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ap-extractor:ci services/extractor
+      - name: Start the container read-only and wait for the healthcheck
+        run: |
+          docker run -d --name extractor --read-only --tmpfs /tmp --cap-drop ALL -p 8001:8001 ap-extractor:ci
+          for _ in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' extractor)
+            [ "$status" = healthy ] && break
+            sleep 2
+          done
+          test "$status" = healthy
+      - name: Extract a fixture through the image
+        run: |
+          curl -sf -F "file=@services/extractor/fixtures/danfe/simple.pdf;type=application/pdf" \
+            http://localhost:8001/v1/extract | jq -e '.document_type == "danfe"'
+      - if: failure()
+        run: docker logs extractor
+
   infra:
     name: Validate Docker Compose
     runs-on: ubuntu-latest
