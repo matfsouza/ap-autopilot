@@ -27,6 +27,8 @@ import { InvoiceEventHub } from "./events/hub.js";
 import { eventRoutes } from "./events/routes.js";
 import { invoiceRoutes } from "./invoices/routes.js";
 import { metricsRoutes } from "./metrics/routes.js";
+import { reconciliationRoutes } from "./reconciliation/routes.js";
+import { ReconciliationService } from "./reconciliation/service.js";
 import { authRoutes } from "./routes/auth.js";
 import { healthRoutes } from "./routes/health.js";
 
@@ -99,9 +101,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         corrections: new CorrectionService(db.db, deps.workflows, deps.now),
       });
       await api.register(auditRoutes, { db: db.db });
+      const reconciliation = new ReconciliationService(db.db, deps.workflows, deps.now, app.log);
       if (config.demoMode) {
-        await api.register(demoRoutes, { tamperer: new AuditTamperer(db.db) });
+        await api.register(demoRoutes, { tamperer: new AuditTamperer(db.db), reconciliation });
       }
+      await api.register(reconciliationRoutes, {
+        reconciliation,
+        maxUploadBytes: config.maxUploadBytes,
+      });
       await api.register(metricsRoutes, { db: db.db, now: deps.now });
       await api.register(eventRoutes, {
         hub: new InvoiceEventHub(
