@@ -178,7 +178,7 @@ class Page:
 
 
 def _new_canvas(buffer: io.BytesIO, title: str) -> Canvas:
-    canvas = Canvas(buffer, pagesize=A4, invariant=True, pageCompression=1)
+    canvas = Canvas(buffer, pagesize=A4, invariant=True, pageCompression=0)
     canvas.setTitle(title)
     canvas.setAuthor("ap-autopilot fixtures")
     canvas.setCreator("generate_fixtures.py")
