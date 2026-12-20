@@ -22,3 +22,6 @@ playwright-report/
 
 # Local blob storage for development
 .data/
+
+# Exported correction suites contain supplier documents
+evals/corrections/*/
