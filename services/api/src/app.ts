@@ -20,6 +20,7 @@ import { approvalRoutes } from "./approvals/routes.js";
 import { slackRoutes } from "./integrations/slack.js";
 import { CorrectionService } from "./invoices/corrections.js";
 import { InvoiceIntake } from "./invoices/intake.js";
+import { auditRoutes } from "./audit/routes.js";
 import { invoiceRoutes } from "./invoices/routes.js";
 import { authRoutes } from "./routes/auth.js";
 import { healthRoutes } from "./routes/health.js";
@@ -92,6 +93,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         approvals,
         corrections: new CorrectionService(db.db, deps.workflows, deps.now),
       });
+      await api.register(auditRoutes, { db: db.db });
       await api.register(slackRoutes, {
         db: db.db,
         approvals,
