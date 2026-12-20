@@ -13,9 +13,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "size": "node scripts/check-size.ts",
-    "gen:api": "openapi-typescript ../../services/api/openapi.json -o src/api/schema.gen.ts && prettier --write src/api/schema.gen.ts"
+    "gen:api": "openapi-typescript ../../services/api/openapi.json -o src/api/schema.gen.ts && prettier --write src/api/schema.gen.ts",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

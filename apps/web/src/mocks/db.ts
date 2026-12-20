@@ -11,6 +11,7 @@ import { AuditChain } from "./audit-chain";
 import { createRandom } from "./data/random";
 import {
   AUTO_APPROVAL_LIMIT,
+  decide,
   buildInvoice,
   seedInvoices,
   type MockInvoice,
@@ -162,6 +163,7 @@ class DemoDatabase {
     });
     if (scenario === "clean" && full.totalCentavos > AUTO_APPROVAL_LIMIT)
       return this.receive(options);
+    full.decision = decide(full.checks);
     if (options.fileName) full.fileName = options.fileName;
     full.uploadedBy = options.uploadedBy ?? "email";
     const invoice: MockInvoice = {

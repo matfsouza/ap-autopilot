@@ -17,3 +17,5 @@ reports/
 .ruff_cache/
 .pytest_cache/
 *.tsbuildinfo
+test-results/
+playwright-report/
