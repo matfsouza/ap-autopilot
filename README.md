@@ -116,6 +116,7 @@ Tests:
 ```bash
 npm test                      # unit tests, no services needed
 npm run test:integration      # needs npm run dev:infra
+npm run evals                 # agent-eval-ci suites, see docs/evals.md
 ```
 
 `npm run dev:infra:reset` drops the volumes if you want to start over.
