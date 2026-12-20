@@ -115,8 +115,9 @@ describe("verifyAuditChain", () => {
   });
 
   it("detects reordered events", () => {
-    const [a, b, c] = chain();
-    expect(verifyAuditChain([a, c, b], sha256).valid).toBe(false);
+    const events = chain();
+    const reordered = [at(events, 0), at(events, 2), at(events, 1)];
+    expect(verifyAuditChain(reordered, sha256).valid).toBe(false);
   });
 
   it("detects a renumbered chain after a deletion", () => {
