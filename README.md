@@ -65,11 +65,13 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 
 | Metric                                  | Target                                  |
 | --------------------------------------- | --------------------------------------- |
-| Field-level extraction accuracy         | ≥ 97%                                   |
+| Field-level extraction accuracy¹        | ≥ 97%                                   |
 | Invoices processed end-to-end in < 60 s | ≥ 95% (SLO)                             |
 | Duplicate payments                      | 0 (enforced by design, proven by tests) |
-| Fraud scenarios caught in eval suite    | 100%                                    |
+| Fraud scenarios caught in eval suite¹   | 100%                                    |
 | Throughput (load test)                  | ≥ 1,000 invoices/hour                   |
+
+¹ The CI eval suite runs on synthetic fixtures with the fake provider, which answers from golden files, so it checks the pipeline around the model rather than a model. Numbers for real models come from the runs described in [docs/evals.md](docs/evals.md#comparing-models-locally).
 
 ## Getting started
 
