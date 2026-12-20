@@ -4,6 +4,7 @@ import type { FastifyInstance, InjectOptions, LightMyRequestResponse } from "fas
 import { buildApp } from "../app.js";
 import { hashPassword } from "../auth/password.js";
 import type { AppDeps } from "../deps.js";
+import { RecordingWorkflowGateway } from "../workflows/gateway.js";
 import { TEST_ORIGIN, testDeps } from "./deps.js";
 
 export const PASSWORD = "demo-password-123";
@@ -16,6 +17,7 @@ export interface TestUser {
 
 export interface Harness {
   app: FastifyInstance;
+  workflows: RecordingWorkflowGateway;
   database: TestDatabase;
   tenantId: string;
   users: { analyst: TestUser; manager: TestUser; director: TestUser };
@@ -65,7 +67,11 @@ export function cookieHeader(res: LightMyRequestResponse): string {
 
 export async function createHarness(overrides: Partial<AppDeps> = {}): Promise<Harness> {
   const database = await createTestDatabase();
-  const base = testDeps({ ...overrides });
+  const workflows =
+    overrides.workflows instanceof RecordingWorkflowGateway
+      ? overrides.workflows
+      : new RecordingWorkflowGateway();
+  const base = testDeps({ ...overrides, workflows });
   const app = await buildApp({ ...base, db: database, ...overrides });
   const { tenantId, users } = await createTenant(database, "Acme");
 
@@ -94,6 +100,7 @@ export async function createHarness(overrides: Partial<AppDeps> = {}): Promise<H
 
   return {
     app,
+    workflows,
     database,
     tenantId,
     users,

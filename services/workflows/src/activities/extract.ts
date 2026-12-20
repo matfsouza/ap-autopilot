@@ -7,45 +7,14 @@ import {
   withTenant,
   type Tx,
 } from "@ap/db";
-import { centavos, invoiceDedupeKey, isValidCnpj, normalizeCnpj, parseNfeXml } from "@ap/domain";
+import { isValidCnpj, normalizeCnpj, parseNfeXml } from "@ap/domain";
 import { ApplicationFailure } from "@temporalio/activity";
 import { and, eq } from "drizzle-orm";
 import type { InvoiceLifecycleInput } from "../shared.js";
 import { SYSTEM_ACTOR, type ActivityDeps } from "./context.js";
-import {
-  asInteger,
-  asString,
-  extractionFromNfe,
-  FIELD,
-  fieldValue,
-  type Extraction,
-} from "./extraction.js";
+import { asString, extractionFromNfe, FIELD, fieldValue, type Extraction } from "./extraction.js";
+import { invoiceColumnsFromFields } from "./invoice-columns.js";
 import type { ExtractResult } from "./types.js";
-
-const isoDate = (v: unknown) => {
-  const s = asString(v);
-  return s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
-};
-
-function businessKey(fields: Extraction["fields"], chave: string | null): string | null {
-  if (chave) return invoiceDedupeKey({ kind: "nfe", chaveAcesso: chave });
-  const cnpj = asString(fieldValue(fields, FIELD.supplierCnpj));
-  const number = asString(fieldValue(fields, FIELD.number));
-  const total = asInteger(fieldValue(fields, FIELD.total));
-  if (!cnpj || !number || total === null || !isValidCnpj(cnpj)) return null;
-  const series = asString(fieldValue(fields, FIELD.series));
-  try {
-    return invoiceDedupeKey({
-      kind: "other",
-      supplierCnpj: cnpj,
-      number,
-      ...(series ? { series } : {}),
-      amount: centavos(total),
-    });
-  } catch {
-    return null;
-  }
-}
 
 async function supplierFor(tx: Tx, tenantId: string, cnpj: string | null, name: string | null) {
   if (!cnpj || !isValidCnpj(cnpj)) return null;
@@ -98,19 +67,8 @@ export async function saveExtraction(
     await tx
       .update(invoices)
       .set({
+        ...invoiceColumnsFromFields(fields, chave),
         supplierId,
-        supplierCnpj: cnpj ? normalizeCnpj(cnpj) : "",
-        supplierName: name ?? "",
-        number: asString(fieldValue(fields, FIELD.number)) ?? "",
-        series: asString(fieldValue(fields, FIELD.series)),
-        issueDate: isoDate(fieldValue(fields, FIELD.issueDate)),
-        dueDate: isoDate(fieldValue(fields, FIELD.dueDate)),
-        totalCentavos: Math.max(0, asInteger(fieldValue(fields, FIELD.total)) ?? 0),
-        linhaDigitavel: asString(fieldValue(fields, FIELD.linhaDigitavel)),
-        beneficiaryCnpj: asString(fieldValue(fields, FIELD.beneficiaryCnpj)),
-        pixKey: asString(fieldValue(fields, FIELD.pixKey)),
-        businessKey: businessKey(fields, chave),
-        ...(chave ? { chaveAcesso: chave } : {}),
         llmCostMicroUsd: extraction.costMicroUsd,
       })
       .where(eq(invoices.id, input.invoiceId));
