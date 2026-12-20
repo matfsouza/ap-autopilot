@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?OFX OFXHEADER="200" VERSION="220" SECURITY="NONE" OLDFILEUID="NONE" NEWFILEUID="NONE"?>
+<OFX>
+  <BANKMSGSRSV1>
+    <STMTTRNRS>
+      <TRNUID>2002</TRNUID>
+      <STMTRS>
+        <CURDEF>BRL</CURDEF>
+        <BANKACCTFROM>
+          <BANKID>0260</BANKID>
+          <ACCTID>99999-1</ACCTID>
+          <ACCTTYPE>CHECKING</ACCTTYPE>
+        </BANKACCTFROM>
+        <BANKTRANLIST>
+          <STMTTRN>
+            <TRNTYPE>PAYMENT</TRNTYPE>
+            <DTPOSTED>20261218093000.000[-3:BRT]</DTPOSTED>
+            <TRNAMT>-2300.50</TRNAMT>
+            <FITID>NU-0001</FITID>
+            <NAME>Transporte Exemplo Ltda</NAME>
+          </STMTTRN>
+          <STMTTRN>
+            <TRNTYPE>DEBIT</TRNTYPE>
+            <DTPOSTED>20261218</DTPOSTED>
+            <TRNAMT>-2300.50</TRNAMT>
+            <FITID>NU-0002</FITID>
+            <NAME>Pagamento</NAME>
+          </STMTTRN>
+          <STMTTRN>
+            <TRNTYPE>DEBIT</TRNTYPE>
+            <DTPOSTED>20261218</DTPOSTED>
+            <TRNAMT>-2300.50</TRNAMT>
+            <FITID>NU-0002</FITID>
+            <NAME>Pagamento</NAME>
+          </STMTTRN>
+        </BANKTRANLIST>
+      </STMTRS>
+    </STMTTRNRS>
+  </BANKMSGSRSV1>
+</OFX>
