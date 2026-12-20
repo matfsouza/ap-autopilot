@@ -60,3 +60,52 @@
     opacity: 0.55;
   }
 }
+
+@layer components {
+  .stamp {
+    rotate: -6deg;
+    mix-blend-mode: multiply;
+    mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgb(0 0 0 / 0.82) 100%);
+  }
+
+  [data-theme="dark"] .stamp {
+    mix-blend-mode: screen;
+  }
+
+  .stamp-land {
+    animation: stamp-land 420ms var(--ease-out) both;
+    animation-delay: var(--stamp-delay, 0ms);
+  }
+}
+
+@keyframes stamp-land {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@layer components {
+  .showcase-sheet {
+    animation: rise 520ms var(--ease-out) both;
+  }
+
+  .showcase-check {
+    animation: rise 320ms var(--ease-out) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
