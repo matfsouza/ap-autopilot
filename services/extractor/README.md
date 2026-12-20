@@ -34,12 +34,12 @@ Out of the box the provider is `fake`, which answers from the golden files in `f
 
 Pick one with `LLM_PROVIDER` ([ADR 0005](../../docs/adr/0005-provider-agnostic-llm.md)). Settings are read from the environment or from a `.env` file in this folder.
 
-| Provider    | What it sends                                                     | Settings                                                             |
-| ----------- | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `fake`      | Nothing. Looks the file up by sha256 in `FAKE_FIXTURES_DIR`       | `FAKE_FIXTURES_DIR` (default `fixtures`)                             |
-| `gemini`    | The file inline, `responseSchema` for JSON output                 | `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`)        |
-| `ollama`    | The PDF's text layer (pypdf), or the image for vision models      | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` (default `qwen2.5:7b`)             |
-| `anthropic` | The file as a document/image block, `output_config.format` schema | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`) |
+| Provider    | What it sends                                                     | Settings                                                                                                                                |
+| ----------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `fake`      | Nothing. Looks the file up by sha256 in `FAKE_FIXTURES_DIR`       | `FAKE_FIXTURES_DIR` (default `fixtures`)                                                                                                |
+| `gemini`    | The file inline, `responseSchema` for JSON output                 | `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`)                                                                           |
+| `ollama`    | The PDF's text layer (pypdf), or the image for vision models      | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` (default `qwen2.5:7b`)                                                                                |
+| `anthropic` | The file as a document/image block, `output_config.format` schema | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`), `ANTHROPIC_VERSION` (default `2026-10-21`, same as agent-eval-ci) |
 
 Other settings:
 

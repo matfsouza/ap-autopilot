@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-sonnet-5-5"
     anthropic_base_url: str = "https://api.anthropic.com"
-    anthropic_version: str = "2023-06-01"
+    anthropic_version: str = "2026-10-21"
     anthropic_max_tokens: int = Field(default=4096, gt=0)
 
 
