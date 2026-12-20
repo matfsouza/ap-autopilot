@@ -12,3 +12,7 @@ __pycache__/
 *.log
 .turbo/
 reports/
+.coverage
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
