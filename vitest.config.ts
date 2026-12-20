@@ -8,7 +8,7 @@ export default defineConfig({
         resolve: { alias: workspaceAliases },
         test: {
           name: "node",
-          include: ["packages/**/*.test.ts", "services/**/*.test.ts"],
+          include: ["packages/**/*.test.ts", "services/**/*.test.ts", "evals/**/*.test.ts"],
           exclude: ["**/node_modules/**", "**/dist/**", "**/*.int.test.ts"],
         },
       },

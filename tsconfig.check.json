@@ -8,6 +8,8 @@
     "types": ["node"]
   },
   "include": [
+    "packages/domain/src",
+    "packages/domain/test",
     "packages/db/src",
     "packages/db/test",
     "packages/blobs/src",

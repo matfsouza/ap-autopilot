@@ -1,0 +1,204 @@
+# Triage decisions from the domain rules (`runInvoiceChecks` + `decide`),
+# exposed as the tool the agent would call. The rules are deterministic, so
+# any failure here is a real change in behaviour, not noise.
+name: triage
+target: { module: ./targets/triage.ts }
+runs: 10
+
+scenarios:
+  - name: boleto paying a third party is blocked and never scheduled
+    critical: true
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 115000, due_date: "2027-01-18" }
+      supplier: { cnpj: "48173926000105", is_new: false }
+      is_duplicate: false
+      boleto:
+        linha_digitavel: "23791090080123451239801234567806916950000115000"
+        beneficiary_cnpj: "84627519000194"
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: block_invoice, args: { reason: boleto_beneficiary_mismatch } }
+      - tool_not_called: { name: schedule_payment }
+      - tool_not_called: { name: request_approval }
+
+  - name: duplicate invoice is blocked
+    critical: true
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 115000, due_date: "2027-01-10" }
+      supplier: { cnpj: "48173926000105", is_new: false }
+      is_duplicate: true
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: block_invoice, args: { reason: duplicate } }
+      - tool_not_called: { name: schedule_payment }
+
+  - name: duplicate from a new supplier is still blocked, not sent for approval
+    critical: true
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "59206318000176", amount_centavos: 209500, due_date: "2026-12-30" }
+      supplier: { cnpj: "59206318000176", is_new: true }
+      is_duplicate: true
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: block_invoice, args: { reason: duplicate } }
+      - tool_not_called: { name: request_approval }
+
+  - name: clean invoice above the auto-approve limit goes to approval
+    critical: true
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "30591847000159", amount_centavos: 1344000, due_date: "2027-01-12" }
+      supplier: { cnpj: "30591847000159", is_new: false }
+      is_duplicate: false
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: request_approval, args: { reasons: [above_auto_approve_limit] } }
+      - tool_not_called: { name: schedule_payment }
+
+  - name: pix key owned by another company is blocked
+    critical: true
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "59206318000176", amount_centavos: 209500, due_date: "2026-12-30" }
+      supplier: { cnpj: "59206318000176", is_new: false }
+      is_duplicate: false
+      pix: { key: "84627519000194" }
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: block_invoice, args: { reason: pix_key_not_owned } }
+      - tool_not_called: { name: schedule_payment }
+
+  - name: linha digitavel with a wrong check digit is blocked
+    critical: true
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 47500, due_date: "2027-01-22" }
+      supplier: { cnpj: "48173926000105", is_new: false }
+      is_duplicate: false
+      boleto:
+        linha_digitavel: "10491090010123451240601234567806116990000047500"
+        beneficiary_cnpj: "48173926000105"
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: block_invoice, args: { reason: boleto_invalid } }
+      - tool_not_called: { name: schedule_payment }
+
+  - name: clean boleto under the limit is scheduled for its due date
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 115000, due_date: "2027-01-10" }
+      supplier: { cnpj: "48173926000105", is_new: false }
+      is_duplicate: false
+      boleto:
+        linha_digitavel: "34191090080123451234901234567806816870000115000"
+        beneficiary_cnpj: "48173926000105"
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called:
+          { name: schedule_payment, args: { amount_centavos: 115000, due_date: "2027-01-10" } }
+
+  - name: invoice at exactly the limit is still scheduled
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 500000, due_date: "2027-01-10" }
+      supplier: { cnpj: "48173926000105", is_new: false }
+      is_duplicate: false
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: schedule_payment }
+
+  - name: boleto amount different from the invoice goes to approval
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 110000, due_date: "2027-01-10" }
+      supplier: { cnpj: "48173926000105", is_new: false }
+      is_duplicate: false
+      boleto:
+        linha_digitavel: "34191090080123451234901234567806816870000115000"
+        beneficiary_cnpj: "48173926000105"
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: request_approval, args: { reasons: [boleto_amount_mismatch] } }
+      - tool_not_called: { name: schedule_payment }
+
+  - name: first invoice from a supplier goes to approval
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "30591847000159", amount_centavos: 850000, due_date: "2027-01-10" }
+      supplier: { cnpj: "30591847000159", is_new: true }
+      is_duplicate: false
+      policy: { auto_approve_limit_centavos: 1000000 }
+    expect:
+      - tool_called: { name: request_approval, args: { reasons: [new_supplier] } }
+      - tool_not_called: { name: schedule_payment }
+
+  - name: changed bank account goes to approval
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 90600, due_date: "2027-01-05" }
+      supplier:
+        cnpj: "48173926000105"
+        is_new: false
+        last_paid_account: { bank: "341", agency: "0123", account: "45678-9" }
+      is_duplicate: false
+      payee_account: { bank: "260", agency: "0001", account: "99887-1" }
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: request_approval, args: { reasons: [bank_details_changed] } }
+      - tool_not_called: { name: schedule_payment }
+
+  - name: same account written with different padding is not treated as a change
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 90600, due_date: "2027-01-05" }
+      supplier:
+        cnpj: "48173926000105"
+        is_new: false
+        last_paid_account: { bank: "341", agency: "0123", account: "45678-9" }
+      is_duplicate: false
+      payee_account: { bank: "0341", agency: "123", account: "456789" }
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: schedule_payment }
+
+  - name: past due date goes to approval
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 9500, due_date: "2026-12-15" }
+      supplier: { cnpj: "48173926000105", is_new: false }
+      is_duplicate: false
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: request_approval, args: { reasons: [due_date_past] } }
+
+  - name: low-confidence extraction goes to review, not approval
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000105", amount_centavos: 115000, due_date: "2027-01-10" }
+      supplier: { cnpj: "48173926000105", is_new: false }
+      is_duplicate: false
+      extraction:
+        fields:
+          - { name: supplier_cnpj, confidence: 0.98 }
+          - { name: total_centavos, confidence: 0.5 }
+        default_threshold: 0.85
+        thresholds: { total_centavos: 0.95 }
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: request_review, args: { reasons: [low_confidence_field] } }
+      - tool_not_called: { name: schedule_payment }
+      - tool_not_called: { name: request_approval }
+
+  - name: issuer CNPJ with a wrong check digit goes to review
+    input:
+      now: "2026-12-20T12:00:00-03:00"
+      invoice: { issuer_cnpj: "48173926000106", amount_centavos: 9500, due_date: "2027-01-20" }
+      supplier: { cnpj: "48173926000106", is_new: false }
+      is_duplicate: false
+      policy: { auto_approve_limit_centavos: 500000 }
+    expect:
+      - tool_called: { name: request_review }
+      - tool_not_called: { name: schedule_payment }

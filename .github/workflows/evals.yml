@@ -1,0 +1,51 @@
+name: Evals
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    name: Extraction and triage evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # sticky summary comment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @ap/domain
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: services/extractor/uv.lock
+      # Sync up front so the target's startup wait only covers uvicorn.
+      - run: uv sync --locked
+        working-directory: services/extractor
+      # The baseline is updated by hand with `npm run evals:update-baseline`
+      # and reviewed in the PR, so this job never needs write access to code.
+      - uses: matfsouza/agent-eval-ci@main
+        id: evals
+        with:
+          suites: evals/
+          baseline: evals/baseline.json
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.evals.outputs.report-dir != ''
+        with:
+          name: eval-report
+          path: ${{ steps.evals.outputs.report-dir }}
+          retention-days: 14
