@@ -113,3 +113,18 @@ describe("GET /audit/verify", () => {
     expect(res.statusCode).toBe(400);
   });
 });
+
+describe("GET /audit/events", () => {
+  it("lists the newest events first and honours the limit", async () => {
+    const request = await h.as(h.users.analyst);
+    const res = await request({ method: "GET", url: "/api/v1/audit/events?limit=2" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json<{ seq: number }[]>().map((e) => e.seq)).toEqual([2, 1]);
+  });
+
+  it("caps the limit", async () => {
+    const request = await h.as(h.users.analyst);
+    const res = await request({ method: "GET", url: "/api/v1/audit/events?limit=5000" });
+    expect(res.statusCode).toBe(400);
+  });
+});

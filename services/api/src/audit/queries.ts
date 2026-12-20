@@ -1,5 +1,5 @@
 import { auditEvents, users, verifyTenantChain, type Tx } from "@ap/db";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import type { AuditEventView, AuditVerification } from "./schemas.js";
 
 function summaryOf(type: string, payload: Record<string, unknown>): string {
@@ -7,8 +7,8 @@ function summaryOf(type: string, payload: Record<string, unknown>): string {
   return typeof summary === "string" ? summary : type;
 }
 
-export async function invoiceAuditTrail(tx: Tx, invoiceId: string): Promise<AuditEventView[]> {
-  const rows = await tx
+function selectEvents(tx: Tx) {
+  return tx
     .select({
       seq: auditEvents.seq,
       at: auditEvents.occurredAt,
@@ -19,14 +19,26 @@ export async function invoiceAuditTrail(tx: Tx, invoiceId: string): Promise<Audi
       prevHash: auditEvents.prevHash,
     })
     .from(auditEvents)
-    .leftJoin(users, sql`${users.id}::text = ${auditEvents.actor}`)
+    .leftJoin(users, sql`${users.id}::text = ${auditEvents.actor}`);
+}
+
+type EventRow = Awaited<ReturnType<ReturnType<typeof selectEvents>["execute"]>>[number];
+
+function toView({ payload, at, ...row }: EventRow): AuditEventView {
+  return { ...row, at: at.toISOString(), summary: summaryOf(row.type, payload) };
+}
+
+export async function invoiceAuditTrail(tx: Tx, invoiceId: string): Promise<AuditEventView[]> {
+  const rows = await selectEvents(tx)
     .where(eq(auditEvents.invoiceId, invoiceId))
     .orderBy(asc(auditEvents.seq));
-  return rows.map(({ payload, at, ...row }) => ({
-    ...row,
-    at: at.toISOString(),
-    summary: summaryOf(row.type, payload),
-  }));
+  return rows.map(toView);
+}
+
+/** Newest first; RLS limits the rows to the caller's tenant. */
+export async function recentAuditEvents(tx: Tx, limit: number): Promise<AuditEventView[]> {
+  const rows = await selectEvents(tx).orderBy(desc(auditEvents.seq)).limit(limit);
+  return rows.map(toView);
 }
 
 export async function verifyChain(

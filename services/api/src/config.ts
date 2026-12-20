@@ -42,6 +42,11 @@ const ConfigSchema = z
     SLACK_APPROVALS_CHANNEL: optional,
     INBOUND_EMAIL_SECRET: optional,
     OTEL_EXPORTER_OTLP_ENDPOINT: optional,
+    DEMO_MODE: bool.default(false),
+  })
+  .refine((env) => !(env.DEMO_MODE && env.NODE_ENV === "production"), {
+    message: "DEMO_MODE edits the audit log on request and cannot run in production",
+    path: ["DEMO_MODE"],
   })
   .transform((env) => ({
     env: env.NODE_ENV,
@@ -75,6 +80,7 @@ const ConfigSchema = z
     },
     inboundEmailSecret: env.INBOUND_EMAIL_SECRET,
     otlpEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT,
+    demoMode: env.DEMO_MODE,
   }));
 
 export type Config = z.output<typeof ConfigSchema>;
