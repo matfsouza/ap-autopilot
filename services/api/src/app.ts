@@ -21,6 +21,8 @@ import { slackRoutes } from "./integrations/slack.js";
 import { CorrectionService } from "./invoices/corrections.js";
 import { InvoiceIntake } from "./invoices/intake.js";
 import { auditRoutes } from "./audit/routes.js";
+import { demoRoutes } from "./demo/routes.js";
+import { AuditTamperer } from "./demo/tamper.js";
 import { InvoiceEventHub } from "./events/hub.js";
 import { eventRoutes } from "./events/routes.js";
 import { invoiceRoutes } from "./invoices/routes.js";
@@ -97,6 +99,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         corrections: new CorrectionService(db.db, deps.workflows, deps.now),
       });
       await api.register(auditRoutes, { db: db.db });
+      if (config.demoMode) {
+        await api.register(demoRoutes, { tamperer: new AuditTamperer(db.db) });
+      }
       await api.register(metricsRoutes, { db: db.db, now: deps.now });
       await api.register(eventRoutes, {
         hub: new InvoiceEventHub(
