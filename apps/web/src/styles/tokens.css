@@ -1,0 +1,101 @@
+/*
+  Paper and carbon: the light theme borrows the warm stock of a printed DANFE,
+  the dark one the blue-black of a carbon copy. One accent, ballpoint blue,
+  is reserved for actions and selection. Stamp red marks blocks and fraud.
+*/
+:root,
+[data-theme="light"] {
+  --paper: oklch(0.975 0.006 85);
+  --sheet: oklch(0.992 0.003 85);
+  --rail: oklch(0.955 0.008 85);
+  --well: oklch(0.94 0.009 85);
+  --rule: oklch(0.885 0.01 85);
+  --rule-strong: oklch(0.8 0.012 85);
+  --ink: oklch(0.23 0.018 262);
+  --ink-2: oklch(0.4 0.016 262);
+  --ink-3: oklch(0.51 0.014 262);
+  --pen: oklch(0.46 0.17 264);
+  --pen-hover: oklch(0.41 0.17 264);
+  --pen-wash: oklch(0.93 0.035 264);
+  --pen-ink: oklch(0.99 0.004 264);
+  --ok: oklch(0.5 0.11 158);
+  --ok-wash: oklch(0.94 0.035 158);
+  --warn: oklch(0.56 0.13 65);
+  --warn-wash: oklch(0.95 0.045 80);
+  --stamp: oklch(0.52 0.19 27);
+  --stamp-wash: oklch(0.945 0.03 27);
+  --info: oklch(0.5 0.08 230);
+  --info-wash: oklch(0.945 0.02 230);
+  --shadow-color: 230 20% 20%;
+  --highlight: oklch(0.9 0.12 95 / 0.7);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: oklch(0.17 0.01 262);
+  --sheet: oklch(0.2 0.011 262);
+  --rail: oklch(0.155 0.009 262);
+  --well: oklch(0.235 0.012 262);
+  --rule: oklch(0.29 0.012 262);
+  --rule-strong: oklch(0.37 0.014 262);
+  --ink: oklch(0.945 0.006 85);
+  --ink-2: oklch(0.79 0.01 85);
+  --ink-3: oklch(0.67 0.01 85);
+  --pen: oklch(0.74 0.12 264);
+  --pen-hover: oklch(0.8 0.1 264);
+  --pen-wash: oklch(0.3 0.06 264);
+  --pen-ink: oklch(0.17 0.02 264);
+  --ok: oklch(0.76 0.12 158);
+  --ok-wash: oklch(0.28 0.045 158);
+  --warn: oklch(0.8 0.12 75);
+  --warn-wash: oklch(0.3 0.05 70);
+  --stamp: oklch(0.72 0.15 27);
+  --stamp-wash: oklch(0.3 0.06 27);
+  --info: oklch(0.76 0.08 230);
+  --info-wash: oklch(0.29 0.035 230);
+  --shadow-color: 262 40% 3%;
+  --highlight: oklch(0.55 0.11 95 / 0.55);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-rail: var(--rail);
+  --color-well: var(--well);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-pen: var(--pen);
+  --color-pen-hover: var(--pen-hover);
+  --color-pen-wash: var(--pen-wash);
+  --color-pen-ink: var(--pen-ink);
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+  --color-stamp: var(--stamp);
+  --color-stamp-wash: var(--stamp-wash);
+  --color-info: var(--info);
+  --color-info-wash: var(--info-wash);
+  --color-highlight: var(--highlight);
+
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --shadow-sheet:
+    0 1px 1px hsl(var(--shadow-color) / 0.05), 0 2px 4px -1px hsl(var(--shadow-color) / 0.06),
+    0 8px 16px -6px hsl(var(--shadow-color) / 0.08);
+  --shadow-float:
+    0 1px 2px hsl(var(--shadow-color) / 0.08), 0 6px 12px -4px hsl(var(--shadow-color) / 0.12),
+    0 20px 40px -12px hsl(var(--shadow-color) / 0.22);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
