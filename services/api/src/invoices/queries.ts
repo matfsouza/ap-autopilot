@@ -11,7 +11,7 @@ import {
   type InvoiceStatus,
   type Tx,
 } from "@ap/db";
-import { and, asc, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { decodeCursor, encodeCursor, escapeLike } from "../pagination.js";
 import type { InvoiceDetail, InvoiceSummary } from "./schemas.js";
 
@@ -74,6 +74,18 @@ export async function listInvoices(
     nextCursor:
       rows.length > filter.limit && last ? encodeCursor(last.receivedAtText, last.id) : null,
   };
+}
+
+export async function invoiceSummaries(
+  tx: Tx,
+  ids: readonly string[],
+): Promise<Map<string, InvoiceSummary>> {
+  if (ids.length === 0) return new Map();
+  const rows = await tx
+    .select(summaryColumns)
+    .from(invoices)
+    .where(inArray(invoices.id, [...ids]));
+  return new Map(rows.map((row) => [row.id, toSummary(row)]));
 }
 
 function toSummary(row: {

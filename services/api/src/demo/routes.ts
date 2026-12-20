@@ -2,14 +2,20 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { principalOf, requireAuth } from "../auth/plugin.js";
 import { conflict, notFound, problemResponses } from "../problem.js";
+import type { ReconciliationService } from "../reconciliation/service.js";
 import type { AuditTamperer } from "./tamper.js";
 
 const secured = { security: [{ session: [] }], tags: ["demo"] };
 
 /** Registered only with DEMO_MODE=true, which config refuses in production. */
-export const demoRoutes: FastifyPluginAsyncZod<{ tamperer: AuditTamperer }> = async (
+interface Options {
+  tamperer: AuditTamperer;
+  reconciliation: ReconciliationService;
+}
+
+export const demoRoutes: FastifyPluginAsyncZod<Options> = async (
   app,
-  { tamperer },
+  { tamperer, reconciliation },
 ) => {
   app.addHook("preHandler", requireAuth);
 
@@ -46,6 +52,25 @@ export const demoRoutes: FastifyPluginAsyncZod<{ tamperer: AuditTamperer }> = as
       const restored = await tamperer.restore(principalOf(request).tenantId, request.body.seq);
       if (!restored) throw notFound("Edited event");
       return reply.code(204).send(null);
+    },
+  );
+
+  app.get(
+    "/demo/sample-statement.ofx",
+    {
+      schema: {
+        ...secured,
+        summary: "An OFX statement built from the tenant's paid, unreconciled invoices",
+        produces: ["application/x-ofx"],
+      },
+    },
+    async (request, reply) => {
+      const ofx = await reconciliation.sampleStatement(principalOf(request).tenantId);
+      return reply
+        .header("content-type", "application/x-ofx; charset=utf-8")
+        .header("content-disposition", 'attachment; filename="extrato-exemplo.ofx"')
+        .header("cache-control", "private, no-store")
+        .send(ofx);
     },
   );
 };
