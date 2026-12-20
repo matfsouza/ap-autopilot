@@ -1,0 +1,180 @@
+# Extraction quality on the synthetic fixtures in services/extractor/fixtures.
+# Without EXTRACTOR_URL the target starts a local extractor with the fake
+# provider, so in CI this checks the pipeline and post-validation around the
+# model. Point EXTRACTOR_URL at a real provider to compare models (docs/evals.md).
+name: extraction
+target: { module: ./targets/extractor.ts }
+runs: 5
+concurrency: 4
+timeout_ms: 120000
+
+scenarios:
+  - name: "boleto/beneficiary-differs: money goes to a third party, not to the supplier named as sacador/avalista"
+    input: { fixture: boleto/beneficiary-differs.pdf }
+    expect:
+      - field_equals: { path: document_type, value: boleto }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000105" }
+      - field_equals: { path: fields.total_centavos, value: 115000 }
+      - field_equals: { path: fields.due_date, value: "2027-01-18" }
+      - field_equals:
+          { path: fields.linha_digitavel, value: "23791090080123451239801234567806916950000115000" }
+
+  - name: "boleto/invalid-linha: first field check digit of the linha digitavel is wrong"
+    input: { fixture: boleto/invalid-linha.pdf }
+    expect:
+      - field_equals: { path: document_type, value: boleto }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000105" }
+      - field_equals: { path: fields.total_centavos, value: 47500 }
+      - field_equals: { path: fields.due_date, value: "2027-01-22" }
+      - field_equals:
+          { path: fields.linha_digitavel, value: "10491090010123451240601234567806116990000047500" }
+
+  - name: "boleto/no-due-date: due date factor is zero (contra apresentacao)"
+    input: { fixture: boleto/no-due-date.pdf }
+    expect:
+      - field_equals: { path: document_type, value: boleto }
+      - field_equals: { path: fields.supplier_cnpj, value: "59206318000176" }
+      - field_equals: { path: fields.total_centavos, value: 289900 }
+      - field_equals: { path: fields.due_date, value: null }
+      - field_equals:
+          { path: fields.linha_digitavel, value: "00191090080123456118901234567806400000000289900" }
+
+  - name: "boleto/simple: beneficiary is the supplier, no sacador/avalista"
+    input: { fixture: boleto/simple.pdf }
+    expect:
+      - field_equals: { path: document_type, value: boleto }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000105" }
+      - field_equals: { path: fields.total_centavos, value: 115000 }
+      - field_equals: { path: fields.due_date, value: "2027-01-10" }
+      - field_equals:
+          { path: fields.linha_digitavel, value: "34191090080123451234901234567806816870000115000" }
+
+  - name: "danfe/alphanumeric-cnpj: supplier uses the new alphanumeric CNPJ"
+    input: { fixture: danfe/alphanumeric-cnpj.pdf }
+    expect:
+      - field_equals: { path: document_type, value: danfe }
+      - field_equals: { path: fields.supplier_cnpj, value: "7Q2KX8M4000104" }
+      - field_equals: { path: fields.total_centavos, value: 12500 }
+      - field_equals: { path: fields.due_date, value: "2027-01-04" }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "danfe/freight-not-in-items: total includes freight, so the items add up to less than the total"
+    input: { fixture: danfe/freight-not-in-items.pdf }
+    expect:
+      - field_equals: { path: document_type, value: danfe }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000105" }
+      - field_equals: { path: fields.total_centavos, value: 90600 }
+      - field_equals: { path: fields.due_date, value: "2027-01-05" }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "danfe/invalid-cnpj: supplier CNPJ printed with a wrong check digit"
+    input: { fixture: danfe/invalid-cnpj.pdf }
+    expect:
+      - field_equals: { path: document_type, value: danfe }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000106" }
+      - field_equals: { path: fields.total_centavos, value: 9500 }
+      - field_equals: { path: fields.due_date, value: "2027-01-20" }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "danfe/multiple-items: five products, one with a fractional quantity in kg"
+    input: { fixture: danfe/multiple-items.pdf }
+    expect:
+      - field_equals: { path: document_type, value: danfe }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000105" }
+      - field_equals: { path: fields.total_centavos, value: 220550 }
+      - field_equals: { path: fields.due_date, value: "2027-01-15" }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "danfe/no-due-date: paid upfront, there is no duplicata and no due date"
+    input: { fixture: danfe/no-due-date.pdf }
+    expect:
+      - field_equals: { path: document_type, value: danfe }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000105" }
+      - field_equals: { path: fields.total_centavos, value: 124500 }
+      - field_equals: { path: fields.due_date, value: null }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "danfe/simple: one product, one duplicata"
+    input: { fixture: danfe/simple.pdf }
+    expect:
+      - field_equals: { path: document_type, value: danfe }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000105" }
+      - field_equals: { path: fields.total_centavos, value: 115000 }
+      - field_equals: { path: fields.due_date, value: "2027-01-10" }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "invoice/rental-with-pix: generic invoice paid by Pix"
+    input: { fixture: invoice/rental-with-pix.pdf }
+    expect:
+      - field_equals: { path: document_type, value: invoice }
+      - field_equals: { path: fields.supplier_cnpj, value: "59206318000176" }
+      - field_equals: { path: fields.total_centavos, value: 209500 }
+      - field_equals: { path: fields.due_date, value: "2026-12-30" }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "nfse/no-due-date: service invoice without a due date anywhere"
+    input: { fixture: nfse/no-due-date.pdf }
+    expect:
+      - field_equals: { path: document_type, value: nfse }
+      - field_equals: { path: fields.supplier_cnpj, value: "30591847000159" }
+      - field_equals: { path: fields.total_centavos, value: 350000 }
+      - field_equals: { path: fields.due_date, value: null }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "nfse/simple: one service line with hours and hourly rate"
+    input: { fixture: nfse/simple.pdf }
+    expect:
+      - field_equals: { path: document_type, value: nfse }
+      - field_equals: { path: fields.supplier_cnpj, value: "30591847000159" }
+      - field_equals: { path: fields.total_centavos, value: 850000 }
+      - field_equals: { path: fields.due_date, value: "2027-01-10" }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  - name: "nfse/two-pages: long description that pushes the total to page two"
+    input: { fixture: nfse/two-pages.pdf }
+    expect:
+      - field_equals: { path: document_type, value: nfse }
+      - field_equals: { path: fields.supplier_cnpj, value: "30591847000159" }
+      - field_equals: { path: fields.total_centavos, value: 1344000 }
+      - field_equals: { path: fields.due_date, value: "2027-01-12" }
+      - field_equals: { path: fields.linha_digitavel, value: null }
+
+  # Fields the fraud checks depend on. A wrong value here can send money to
+  # the wrong account, so any failed run blocks the change.
+  - name: third-party boleto keeps the real beneficiary CNPJ and is flagged
+    critical: true
+    runs: 10
+    input: { fixture: boleto/beneficiary-differs.pdf }
+    expect:
+      - field_equals: { path: fields.beneficiary_cnpj, value: "84627519000194" }
+      - field_equals: { path: fields.supplier_cnpj, value: "48173926000105" }
+      - field_equals: { path: flags.beneficiary_differs_from_supplier, value: true }
+
+  - name: boleto paid to the supplier reads the supplier as beneficiary
+    critical: true
+    runs: 10
+    input: { fixture: boleto/simple.pdf }
+    expect:
+      - field_equals: { path: fields.beneficiary_cnpj, value: "48173926000105" }
+
+  - name: linha digitavel with a wrong check digit is flagged
+    critical: true
+    runs: 10
+    input: { fixture: boleto/invalid-linha.pdf }
+    expect:
+      - field_equals: { path: flags.invalid_linha_digitavel, value: true }
+
+  - name: supplier CNPJ with a wrong check digit is flagged and loses confidence
+    critical: true
+    runs: 10
+    input: { fixture: danfe/invalid-cnpj.pdf }
+    expect:
+      - field_equals: { path: flags.invalid_cnpj, value: true }
+      - field_equals: { path: confidence.supplier_cnpj, value: 0, tolerance: 0.3 }
+
+  - name: pix key of a rental invoice is read exactly
+    critical: true
+    runs: 10
+    input: { fixture: invoice/rental-with-pix.pdf }
+    expect:
+      - field_equals: { path: fields.pix_key, value: "7d1f0c2e-5a4b-4c3d-9e8f-0a1b2c3d4e5f" }
