@@ -58,9 +58,16 @@ describe("verifyChain", () => {
     const events = chain(3);
     const first = events[0];
     if (!first) throw new Error("fixture");
-    const { prevHash, hash: _old, ...rest } = first;
-    const forged = { ...rest, actor: "mallory" };
-    events[0] = { ...forged, prevHash, hash: hashEvent(prevHash, forged) };
+    const forged = {
+      tenantId: first.tenantId,
+      seq: first.seq,
+      invoiceId: first.invoiceId,
+      type: first.type,
+      actor: "mallory",
+      payload: first.payload,
+      occurredAt: first.occurredAt,
+    };
+    events[0] = { ...forged, prevHash: GENESIS_HASH, hash: hashEvent(GENESIS_HASH, forged) };
     expect(verifyChain(events)).toMatchObject({ valid: false, brokenAt: 2 });
   });
 });
