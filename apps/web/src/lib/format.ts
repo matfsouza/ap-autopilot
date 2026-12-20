@@ -1,4 +1,5 @@
-import { centavos, formatBRL, formatCnpj } from "@ap/domain";
+import { formatCnpj } from "@ap/domain/cnpj";
+import { centavos, formatBRL } from "@ap/domain/money";
 
 const TIME_ZONE = "America/Sao_Paulo";
 

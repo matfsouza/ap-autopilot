@@ -46,7 +46,9 @@ export function createViteConfig(mode: string): UserConfig {
     resolve: {
       alias: {
         "@": fromHere("./src"),
-        "@ap/domain": fromHere("../../packages/domain/src/index.ts"),
+        // Only the pure modules: the package barrel also exports node-only NF-e signature code.
+        "@ap/domain/money": fromHere("../../packages/domain/src/money.ts"),
+        "@ap/domain/cnpj": fromHere("../../packages/domain/src/cnpj.ts"),
       },
     },
     build: {
