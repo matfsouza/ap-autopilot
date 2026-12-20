@@ -11,6 +11,9 @@
       "path": "packages/db"
     },
     {
+      "path": "services/workflows"
+    },
+    {
       "path": "services/api"
     }
   ]
