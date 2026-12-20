@@ -53,6 +53,35 @@ jobs:
       - run: uv run mypy --strict src
       - run: uv run pytest --cov
 
+  integration:
+    name: Integration tests (Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ap
+          POSTGRES_PASSWORD: ap_ci_only
+          POSTGRES_DB: ap_autopilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ap -d ap_autopilot"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://ap:ap_ci_only@localhost:5432/ap_autopilot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:integration
+
   infra:
     name: Validate Docker Compose
     runs-on: ubuntu-latest
