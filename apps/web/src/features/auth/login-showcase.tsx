@@ -63,11 +63,13 @@ export function LoginShowcase() {
           ))}
         </ul>
 
-        <div
-          className="absolute right-6 bottom-20"
-          style={{ ["--stamp-delay" as string]: "1400ms" }}
-        >
-          <Stamp label="Aprovada" detail="automaticamente · 0,8 s" tone="ok" />
+        <div className="flex items-center justify-between border-t border-rule px-4 py-4">
+          <p className="text-xs text-ink-3">
+            Lida do XML e conferida em <span className="tnum text-ink-2">0,8 s</span>
+          </p>
+          <span style={{ ["--stamp-delay" as string]: "1300ms" }}>
+            <Stamp label="Aprovada" detail="automaticamente" tone="ok" />
+          </span>
         </div>
       </div>
     </aside>
