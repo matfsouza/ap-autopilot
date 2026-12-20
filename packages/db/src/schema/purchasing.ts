@@ -13,6 +13,7 @@ export const suppliers = pgTable("suppliers", {
   bankAgency: text("bank_agency"),
   bankAccount: text("bank_account"),
   bankDetailsChangedAt: timestamptz("bank_details_changed_at"),
+  bankDetailsChangedBy: uuid("bank_details_changed_by").references(() => users.id),
   createdAt: createdAt(),
 });
 

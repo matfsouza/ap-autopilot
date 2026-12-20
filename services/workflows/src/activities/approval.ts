@@ -3,6 +3,7 @@ import {
   approvals,
   checkResults,
   invoices,
+  suppliers,
   tenants,
   users,
   withTenant,
@@ -38,9 +39,16 @@ export async function loadApprovalState(tx: Tx, invoiceId: string, tenantId: str
     .from(approvals)
     .innerJoin(users, eq(users.id, approvals.userId))
     .where(eq(approvals.invoiceId, invoiceId));
+  const [supplier] = invoice.supplierId
+    ? await tx
+        .select({ changedBy: suppliers.bankDetailsChangedBy })
+        .from(suppliers)
+        .where(eq(suppliers.id, invoice.supplierId))
+    : [];
   const forApproval: InvoiceForApproval = {
     amount: centavos(invoice.totalCentavos),
     registeredBy: invoice.uploadedBy ?? "",
+    ...(supplier?.changedBy ? { bankDetailsChangedBy: supplier.changedBy } : {}),
     approvals: rows
       .filter((r) => r.action === "approve")
       .map((r) => ({ userId: r.userId, role: r.role })),
