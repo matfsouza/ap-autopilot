@@ -1,4 +1,4 @@
-import { bigint, date, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { bigint, date, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { centavos, createdAt, id, json, timestamptz } from "./columns.js";
 import { paymentStatus } from "./enums.js";
 import { invoices } from "./invoices.js";
@@ -24,6 +24,10 @@ export const bankStatements = pgTable("bank_statements", {
   tenantId: uuid("tenant_id").notNull(),
   fileName: text("file_name").notNull(),
   uploadedBy: uuid("uploaded_by").references(() => users.id),
+  matchedCount: integer("matched_count").notNull().default(0),
+  unmatchedCount: integer("unmatched_count").notNull().default(0),
+  ambiguousCount: integer("ambiguous_count").notNull().default(0),
+  skippedCount: integer("skipped_count").notNull().default(0),
   createdAt: createdAt(),
 });
 
