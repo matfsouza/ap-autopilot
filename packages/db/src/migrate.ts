@@ -25,7 +25,7 @@ export async function loadMigrations(dir = MIGRATIONS_DIR): Promise<Migration[]>
   const files = (await readdir(dir)).filter((f) => FILE.test(f)).sort();
   return Promise.all(
     files.map(async (name) => {
-      const sql = await readFile(`${dir}/${name}`, "utf8");
+      const sql = (await readFile(`${dir}/${name}`, "utf8")).replace(/\r\n/g, "\n");
       return {
         version: Number(name.slice(0, 4)),
         name,
