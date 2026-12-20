@@ -35,6 +35,7 @@ export const purchaseOrderItems = pgTable("purchase_order_items", {
     .notNull()
     .references(() => purchaseOrders.id),
   line: integer("line").notNull(),
+  code: text("code").notNull().default(""),
   description: text("description").notNull(),
   quantity: quantity("quantity").notNull(),
   unitPriceCentavos: centavos("unit_price_centavos").notNull(),

@@ -7,6 +7,9 @@ export const tenants = pgTable("tenants", {
   name: text("name").notNull(),
   autoApproveLimitCentavos: centavos("auto_approve_limit_centavos").notNull().default(0),
   matchToleranceBp: integer("match_tolerance_bp").notNull().default(200),
+  managerLimitCentavos: centavos("manager_limit_centavos").notNull().default(5_000_000),
+  directorLimitCentavos: centavos("director_limit_centavos"),
+  dualApprovalAboveCentavos: centavos("dual_approval_above_centavos"),
   createdAt: createdAt(),
 });
 
