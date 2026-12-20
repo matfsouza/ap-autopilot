@@ -37,7 +37,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "agent-eval-ci": "github:matfsouza/agent-eval-ci#main",
+    "agent-eval-ci": "github:matfsouza/agent-eval-ci#v0.1.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
