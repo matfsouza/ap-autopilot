@@ -21,7 +21,10 @@ import { slackRoutes } from "./integrations/slack.js";
 import { CorrectionService } from "./invoices/corrections.js";
 import { InvoiceIntake } from "./invoices/intake.js";
 import { auditRoutes } from "./audit/routes.js";
+import { InvoiceEventHub } from "./events/hub.js";
+import { eventRoutes } from "./events/routes.js";
 import { invoiceRoutes } from "./invoices/routes.js";
+import { metricsRoutes } from "./metrics/routes.js";
 import { authRoutes } from "./routes/auth.js";
 import { healthRoutes } from "./routes/health.js";
 
@@ -94,6 +97,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         corrections: new CorrectionService(db.db, deps.workflows, deps.now),
       });
       await api.register(auditRoutes, { db: db.db });
+      await api.register(metricsRoutes, { db: db.db, now: deps.now });
+      await api.register(eventRoutes, {
+        hub: new InvoiceEventHub(
+          { listen: (channel, onMessage) => db.sql.listen(channel, onMessage) },
+          app.log,
+        ),
+        maxStreamMs: deps.streams?.maxStreamMs ?? config.auth.accessTokenTtlSeconds * 1000,
+        heartbeatMs: deps.streams?.heartbeatMs ?? 20_000,
+      });
       await api.register(slackRoutes, {
         db: db.db,
         approvals,

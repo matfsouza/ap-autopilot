@@ -15,4 +15,5 @@ export interface AppDeps {
   workflows: InvoiceWorkflowGateway;
   readiness: ReadinessCheck[];
   now: () => Date;
+  streams?: { maxStreamMs: number; heartbeatMs: number };
 }
