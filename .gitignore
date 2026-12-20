@@ -28,3 +28,11 @@ evals/corrections/*/
 
 # Production secrets on the server
 infra/prod.env
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
