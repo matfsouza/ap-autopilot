@@ -34,7 +34,7 @@ describe("DecisionPanel", () => {
       decision: "block",
       checks: [
         {
-          code: "boleto_beneficiary",
+          code: "boleto_beneficiary_mismatch",
           passed: false,
           severity: "block",
           reason: "Beneficiário do boleto é R. Alves Intermediações ME, não o fornecedor",

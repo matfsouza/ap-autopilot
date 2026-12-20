@@ -163,7 +163,7 @@ class DemoDatabase {
     });
     if (scenario === "clean" && full.totalCentavos > AUTO_APPROVAL_LIMIT)
       return this.receive(options);
-    full.decision = decide(full.checks);
+    full.decision = decide(full.checks, full.totalCentavos);
     if (options.fileName) full.fileName = options.fileName;
     full.uploadedBy = options.uploadedBy ?? "email";
     const invoice: MockInvoice = {
@@ -308,13 +308,13 @@ class DemoDatabase {
     );
     if (name === "dueDate" && typeof value === "string") invoice.dueDate = value;
     this.record(invoice, "corrected", `${me.name} corrigiu o campo ${name}`, me.name);
-    if (invoice.flags.includes("low_confidence") && name === "dueDate") {
+    if (invoice.flags.includes("low_confidence_field") && name === "dueDate") {
       invoice.checks = invoice.checks.map((check) =>
-        check.code === "low_confidence"
+        check.code === "low_confidence_field"
           ? { ...check, passed: true, reason: "Vencimento confirmado por pessoa" }
           : check,
       );
-      invoice.flags = invoice.flags.filter((flag) => flag !== "low_confidence");
+      invoice.flags = invoice.flags.filter((flag) => flag !== "low_confidence_field");
       if (invoice.status === "needs_review" && invoice.flags.length === 0) {
         const next =
           invoice.totalCentavos > AUTO_APPROVAL_LIMIT ? "pending_approval" : "auto_approved";

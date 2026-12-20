@@ -1,3 +1,4 @@
+import type { CheckCode } from "@ap/domain/check-result";
 import type {
   Check,
   Decision,
@@ -69,19 +70,14 @@ function linha(random: Random): string {
   return `${random.digits(5)}.${random.digits(5)} ${random.digits(5)}.${random.digits(6)} ${random.digits(5)}.${random.digits(6)} ${random.digits(1)} ${random.digits(14)}`;
 }
 
-function buildChecks(
-  scenario: Scenario,
-  total: number,
-  supplier: Supplier,
-  po: string | null,
-): Check[] {
-  const pass = (code: string, reason: string, severity: Check["severity"] = "info"): Check => ({
+function buildChecks(scenario: Scenario, supplier: Supplier, po: string | null): Check[] {
+  const pass = (code: CheckCode, reason: string): Check => ({
     code,
     passed: true,
-    severity,
+    severity: "info",
     reason,
   });
-  const fail = (code: string, severity: Check["severity"], reason: string): Check => ({
+  const fail = (code: CheckCode, severity: Check["severity"], reason: string): Check => ({
     code,
     passed: false,
     severity,
@@ -89,58 +85,62 @@ function buildChecks(
   });
 
   return [
-    pass("cnpj_valid", "CNPJ com dígitos válidos e situação ativa na Receita"),
+    pass("cnpj_invalid", "CNPJ com dígitos válidos e situação ativa na Receita"),
     scenario === "new_supplier"
       ? fail(
-          "supplier_known",
+          "new_supplier",
           "review",
           `Primeira nota de ${supplier.name}; cadastro criado há 3 dias`,
         )
-      : pass("supplier_known", "Fornecedor cadastrado há mais de 90 dias"),
+      : pass("new_supplier", "Fornecedor cadastrado há mais de 90 dias"),
     scenario === "duplicate"
       ? fail("duplicate", "block", "Mesmo número, CNPJ e valor já recebidos há 6 dias")
       : pass("duplicate", "Nenhuma nota igual nos últimos 90 dias"),
-    po === null
-      ? pass("three_way_match", "Despesa recorrente sem pedido de compra (contrato vigente)")
-      : scenario === "over_po"
-        ? fail("three_way_match", "review", `Valor 4,2% acima do pedido ${po} (tolerância 0,5%)`)
-        : pass("three_way_match", `Pedido ${po} e recebimento conferem com a nota`),
+    ...(po === null
+      ? [pass("po_missing", "Despesa recorrente sem pedido de compra (contrato vigente)")]
+      : [
+          pass("po_missing", `Pedido ${po} encontrado`),
+          scenario === "over_po"
+            ? fail(
+                "amount_mismatch",
+                "review",
+                `Valor 4,2% acima do pedido ${po} (tolerância 0,5%)`,
+              )
+            : pass("amount_mismatch", `Valor confere com o pedido ${po}`),
+          pass("quantity_mismatch", "Quantidades conferem com o recebimento"),
+        ]),
     scenario === "boleto_fraud"
       ? fail(
-          "boleto_beneficiary",
+          "boleto_beneficiary_mismatch",
           "block",
           `Beneficiário do boleto é ${FRAUD_BENEFICIARY.name}, não o fornecedor`,
         )
-      : pass("boleto_beneficiary", "Beneficiário do boleto é o próprio fornecedor"),
+      : pass("boleto_beneficiary_mismatch", "Beneficiário do boleto é o próprio fornecedor"),
     scenario === "linha_invalid"
       ? fail(
-          "linha_digitavel",
+          "boleto_invalid",
           "block",
           "Dígito verificador do 2º campo da linha digitável não confere",
         )
-      : pass("linha_digitavel", "Dígitos verificadores da linha digitável conferem"),
+      : pass("boleto_invalid", "Dígitos verificadores da linha digitável conferem"),
     scenario === "bank_changed"
       ? fail("bank_details_changed", "review", "Conta bancária do fornecedor alterada há 2 dias")
       : pass("bank_details_changed", "Dados bancários iguais aos do cadastro"),
     scenario === "low_confidence"
       ? fail(
-          "low_confidence",
+          "low_confidence_field",
           "review",
           "Vencimento lido com confiança 0,62; confirme no documento",
         )
-      : pass("low_confidence", "Todos os campos com confiança acima de 0,90"),
-    total > AUTO_APPROVAL_LIMIT
-      ? fail("approval_limit", "info", "Acima de R$ 5.000,00: precisa de aprovação humana")
-      : pass("approval_limit", "Até R$ 5.000,00: elegível para aprovação automática"),
+      : pass("low_confidence_field", "Todos os campos com confiança acima de 0,90"),
   ];
 }
 
-export function decide(checks: Check[]): Decision {
+export function decide(checks: Check[], totalCentavos: number): Decision {
   const failed = checks.filter((check) => !check.passed);
   if (failed.some((check) => check.severity === "block")) return "block";
   if (failed.some((check) => check.severity === "review")) return "needs_review";
-  if (failed.some((check) => check.code === "approval_limit")) return "pending_approval";
-  return "auto_approve";
+  return totalCentavos > AUTO_APPROVAL_LIMIT ? "pending_approval" : "auto_approve";
 }
 
 function buildFields(
@@ -257,7 +257,7 @@ function timelineFor(invoice: MockInvoice, receivedMs: number): TimelineEntry[] 
     invoice.source === "nfe_xml" ? 900 : 6_400,
   );
   if (invoice.status === "extracted") return entries;
-  const failed = invoice.checks.filter((check) => !check.passed && check.code !== "approval_limit");
+  const failed = invoice.checks.filter((check) => !check.passed);
   push(
     "validated",
     failed.length
@@ -328,8 +328,8 @@ export function buildInvoice({
   const number = String(random.int(1_000, 999_999))
     .padStart(9, "0")
     .replace(/(\d{3})(\d{3})(\d{3})/, "$1.$2.$3");
-  const checks = buildChecks(scenario, total, supplier, poNumber);
-  const decision = decide(checks);
+  const checks = buildChecks(scenario, supplier, poNumber);
+  const decision = decide(checks, total);
   const stageIndex = STAGES.indexOf(status);
   const pastDecision = !["received", "extracted", "validated"].includes(status);
 
@@ -383,9 +383,7 @@ export function buildInvoice({
     totalCentavos: total,
     dueDate: isoDate(dueMs),
     receivedAt: iso(receivedMs),
-    flags: checks
-      .filter((check) => !check.passed && check.code !== "approval_limit")
-      .map((check) => check.code),
+    flags: checks.filter((check) => !check.passed).map((check) => check.code),
     source: source as MockInvoice["source"],
     series: "1",
     issueDate: isoDate(issueMs),
@@ -495,15 +493,6 @@ export function seedInvoices(now: number, seed = 20261220): MockInvoice[] {
           return { ...item, unitPriceCentavos: unit, totalCentavos: unit * item.quantity };
         });
         invoice.totalCentavos = invoice.items.reduce((sum, item) => sum + item.totalCentavos, 0);
-        invoice.checks = invoice.checks.map((check) =>
-          check.code === "approval_limit"
-            ? {
-                ...check,
-                passed: true,
-                reason: "Até R$ 5.000,00: elegível para aprovação automática",
-              }
-            : check,
-        );
         invoice.fields = invoice.fields.map((field) =>
           field.name === "totalCentavos"
             ? {

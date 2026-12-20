@@ -32,7 +32,7 @@ describe("KpiStrip", () => {
             totalCentavos: 1_234_500,
             dueDate: null,
             receivedAt: "2026-12-20T10:00:00Z",
-            flags: ["boleto_beneficiary"],
+            flags: ["boleto_beneficiary_mismatch"],
           },
         ]}
       />,

@@ -42,7 +42,7 @@ export function invoiceDetail(overrides: Partial<InvoiceDetail> = {}): InvoiceDe
     items: [],
     checks: [
       {
-        code: "boleto_beneficiary",
+        code: "boleto_beneficiary_mismatch",
         passed: true,
         severity: "info",
         reason: "Beneficiário confere",
