@@ -15,6 +15,10 @@ import type { AppDeps } from "./deps.js";
 import { loggerOptions } from "./logger.js";
 import { registerErrorHandling } from "./plugins/error-handler.js";
 import { registerSecurity } from "./plugins/security.js";
+import { ApprovalService } from "./approvals/service.js";
+import { approvalRoutes } from "./approvals/routes.js";
+import { slackRoutes } from "./integrations/slack.js";
+import { CorrectionService } from "./invoices/corrections.js";
 import { InvoiceIntake } from "./invoices/intake.js";
 import { invoiceRoutes } from "./invoices/routes.js";
 import { authRoutes } from "./routes/auth.js";
@@ -82,6 +86,17 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         blobs: deps.blobs,
         intake: new InvoiceIntake(db.db, deps.blobs, deps.workflows, deps.now),
         maxUploadBytes: config.maxUploadBytes,
+      });
+      const approvals = new ApprovalService(db.db, deps.workflows);
+      await api.register(approvalRoutes, {
+        approvals,
+        corrections: new CorrectionService(db.db, deps.workflows, deps.now),
+      });
+      await api.register(slackRoutes, {
+        db: db.db,
+        approvals,
+        signingSecret: config.slack.signingSecret,
+        now: deps.now,
       });
     },
     { prefix: API_PREFIX },
