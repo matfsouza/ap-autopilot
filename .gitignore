@@ -25,3 +25,6 @@ playwright-report/
 
 # Exported correction suites contain supplier documents
 evals/corrections/*/
+
+# Production secrets on the server
+infra/prod.env
