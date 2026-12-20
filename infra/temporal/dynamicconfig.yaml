@@ -1,0 +1,8 @@
+# Temporal dynamic config. Values here override server defaults at runtime.
+# Keep workflow histories small: invoices carry document references, not files.
+limit.historySize.warn:
+  - value: 10485760
+limit.blobSize.warn:
+  - value: 262144
+system.forceSearchAttributesCacheRefreshOnRead:
+  - value: false
