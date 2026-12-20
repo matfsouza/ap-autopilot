@@ -11,7 +11,8 @@
     "build:demo": "vite build --mode demo",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "size": "node scripts/check-size.ts"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
