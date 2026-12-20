@@ -240,3 +240,25 @@ def test_unknown_field_names_from_the_model_are_ignored():
     result = normalize(raw({"api_key": {"value": "nope"}}))
 
     assert "api_key" not in result.fields.model_dump()
+
+
+@pytest.mark.parametrize(
+    ("printed", "expected"),
+    [
+        ("000.001.234", "1234"),
+        ("1234", "1234"),
+        ("2026/118", "2026118"),
+        ("NF-0042", "NF0042"),
+        ("000", "0"),
+    ],
+)
+def test_invoice_numbers_are_compacted(printed, expected):
+    result = normalize(raw({"invoice_number": {"value": printed}}))
+
+    assert result.fields.invoice_number.value == expected
+
+
+def test_invoice_number_made_only_of_separators_is_unreadable():
+    result = normalize(raw({"invoice_number": {"value": "./-"}}))
+
+    assert codes(result) == {WarningCode.UNPARSEABLE_VALUE}

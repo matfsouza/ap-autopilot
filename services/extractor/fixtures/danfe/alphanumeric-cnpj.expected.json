@@ -1,0 +1,56 @@
+{
+  "scenario": "supplier uses the new alphanumeric CNPJ",
+  "expected_warnings": [],
+  "document_type": "danfe",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "7Q.2KX.8M4/0001-04",
+      "confidence": 1.0,
+      "evidence": "7Q.2KX.8M4/0001-04"
+    },
+    "supplier_name": {
+      "value": "Serra Azul Componentes Fictícios S.A.",
+      "confidence": 1.0,
+      "evidence": "Serra Azul Componentes Fictícios S.A."
+    },
+    "invoice_number": {
+      "value": "000.000.088",
+      "confidence": 1.0,
+      "evidence": "Nº 000.000.088"
+    },
+    "series": {
+      "value": "2",
+      "confidence": 1.0,
+      "evidence": "SÉRIE 2"
+    },
+    "issue_date": {
+      "value": "2026-12-05",
+      "confidence": 1.0,
+      "evidence": "05/12/2026"
+    },
+    "due_date": {
+      "value": "2027-01-04",
+      "confidence": 1.0,
+      "evidence": "Venc. 04/01/2027"
+    },
+    "total_centavos": {
+      "value": 12500,
+      "confidence": 1.0,
+      "evidence": "125,00"
+    }
+  },
+  "items": [
+    {
+      "description": "Arruela lisa M8",
+      "quantity": 250,
+      "unit_price_centavos": 12,
+      "total_centavos": 3000
+    },
+    {
+      "description": "Porca sextavada M8 zincada",
+      "quantity": 250,
+      "unit_price_centavos": 38,
+      "total_centavos": 9500
+    }
+  ]
+}

@@ -67,6 +67,12 @@ def _evidence(raw: RawField) -> str | None:
     return text[:MAX_EVIDENCE_CHARS] or None
 
 
+def _invoice_number(raw: str) -> str | None:
+    """ "000.001.234" and "1234" are the same invoice; the dedupe key needs one form."""
+    compact = "".join(ch for ch in raw if ch not in "./- ").upper()
+    return compact.lstrip("0") or ("0" if compact else None)
+
+
 def _coerce(name: str, raw: RawField, draft: _Draft) -> ExtractedField[Any]:
     value = raw.value
     if value is None or (isinstance(value, str) and not value.strip()):
@@ -83,6 +89,8 @@ def _coerce(name: str, raw: RawField, draft: _Draft) -> ExtractedField[Any]:
         parsed = normalize_cnpj(str(value))
     elif name == "linha_digitavel":
         parsed = "".join(ch for ch in str(value) if ch.isdigit()) or None
+    elif name == "invoice_number":
+        parsed = _invoice_number(str(value))
     else:
         parsed = squash(str(value))
 

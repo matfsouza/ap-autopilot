@@ -1,0 +1,51 @@
+{
+  "scenario": "paid upfront, there is no duplicata and no due date",
+  "expected_warnings": [],
+  "document_type": "danfe",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "48.173.926/0001-05",
+      "confidence": 1.0,
+      "evidence": "48.173.926/0001-05"
+    },
+    "supplier_name": {
+      "value": "Metalúrgica Horizonte Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Metalúrgica Horizonte Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "000.001.238",
+      "confidence": 1.0,
+      "evidence": "Nº 000.001.238"
+    },
+    "series": {
+      "value": "1",
+      "confidence": 1.0,
+      "evidence": "SÉRIE 1"
+    },
+    "issue_date": {
+      "value": "2026-12-06",
+      "confidence": 1.0,
+      "evidence": "06/12/2026"
+    },
+    "total_centavos": {
+      "value": 124500,
+      "confidence": 1.0,
+      "evidence": "1.245,00"
+    }
+  },
+  "items": [
+    {
+      "description": "Parafuso sextavado M8 x 40 zincado",
+      "quantity": 100,
+      "unit_price_centavos": 1150,
+      "total_centavos": 115000
+    },
+    {
+      "description": "Porca sextavada M8 zincada",
+      "quantity": 250,
+      "unit_price_centavos": 38,
+      "total_centavos": 9500
+    }
+  ]
+}

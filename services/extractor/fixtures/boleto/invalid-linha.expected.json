@@ -1,0 +1,50 @@
+{
+  "scenario": "first field check digit of the linha digitavel is wrong",
+  "expected_warnings": [
+    "invalid_linha_digitavel"
+  ],
+  "document_type": "boleto",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "48.173.926/0001-05",
+      "confidence": 1.0,
+      "evidence": "CNPJ 48.173.926/0001-05"
+    },
+    "supplier_name": {
+      "value": "Metalúrgica Horizonte Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Metalúrgica Horizonte Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "1240",
+      "confidence": 1.0,
+      "evidence": "1240"
+    },
+    "issue_date": {
+      "value": "2026-12-11",
+      "confidence": 1.0,
+      "evidence": "11/12/2026"
+    },
+    "due_date": {
+      "value": "2027-01-22",
+      "confidence": 1.0,
+      "evidence": "22/01/2027"
+    },
+    "total_centavos": {
+      "value": 47500,
+      "confidence": 1.0,
+      "evidence": "R$ 475,00"
+    },
+    "linha_digitavel": {
+      "value": "10491090010123451240601234567806116990000047500",
+      "confidence": 1.0,
+      "evidence": "10491.09001 01234.512406 01234.567806 1 16990000047500"
+    },
+    "beneficiary_cnpj": {
+      "value": "48.173.926/0001-05",
+      "confidence": 1.0,
+      "evidence": "CNPJ 48.173.926/0001-05"
+    }
+  },
+  "items": []
+}

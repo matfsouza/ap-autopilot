@@ -1,0 +1,52 @@
+{
+  "scenario": "total includes freight, so the items add up to less than the total",
+  "expected_warnings": [
+    "total_differs_from_items"
+  ],
+  "document_type": "danfe",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "48.173.926/0001-05",
+      "confidence": 1.0,
+      "evidence": "48.173.926/0001-05"
+    },
+    "supplier_name": {
+      "value": "Metalúrgica Horizonte Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Metalúrgica Horizonte Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "000.001.236",
+      "confidence": 1.0,
+      "evidence": "Nº 000.001.236"
+    },
+    "series": {
+      "value": "1",
+      "confidence": 1.0,
+      "evidence": "SÉRIE 1"
+    },
+    "issue_date": {
+      "value": "2026-12-03",
+      "confidence": 1.0,
+      "evidence": "03/12/2026"
+    },
+    "due_date": {
+      "value": "2027-01-05",
+      "confidence": 1.0,
+      "evidence": "Venc. 05/01/2027"
+    },
+    "total_centavos": {
+      "value": 90600,
+      "confidence": 1.0,
+      "evidence": "906,00"
+    }
+  },
+  "items": [
+    {
+      "description": "Suporte em L chapa 3 mm",
+      "quantity": 40,
+      "unit_price_centavos": 1890,
+      "total_centavos": 75600
+    }
+  ]
+}

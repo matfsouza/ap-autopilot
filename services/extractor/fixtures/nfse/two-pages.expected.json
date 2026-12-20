@@ -1,0 +1,57 @@
+{
+  "scenario": "long description that pushes the total to page two",
+  "expected_warnings": [],
+  "document_type": "nfse",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "30.591.847/0001-59",
+      "confidence": 1.0,
+      "evidence": "30.591.847/0001-59"
+    },
+    "supplier_name": {
+      "value": "Código Aberto Consultoria Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Código Aberto Consultoria Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "00004569",
+      "confidence": 1.0,
+      "evidence": "00004569"
+    },
+    "issue_date": {
+      "value": "2026-12-08",
+      "confidence": 1.0,
+      "evidence": "08/12/2026 10:15:00"
+    },
+    "due_date": {
+      "value": "2027-01-12",
+      "confidence": 1.0,
+      "evidence": "Vencimento: 12/01/2027"
+    },
+    "total_centavos": {
+      "value": 1344000,
+      "confidence": 1.0,
+      "evidence": "VALOR TOTAL DO SERVIÇO = R$ 13.440,00"
+    }
+  },
+  "items": [
+    {
+      "description": "Consultoria em arquitetura de software",
+      "quantity": 40,
+      "unit_price_centavos": 21250,
+      "total_centavos": 850000
+    },
+    {
+      "description": "Suporte técnico mensal",
+      "quantity": 1,
+      "unit_price_centavos": 350000,
+      "total_centavos": 350000
+    },
+    {
+      "description": "Treinamento da equipe",
+      "quantity": 8,
+      "unit_price_centavos": 18000,
+      "total_centavos": 144000
+    }
+  ]
+}

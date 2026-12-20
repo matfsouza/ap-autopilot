@@ -1,0 +1,50 @@
+{
+  "scenario": "money goes to a third party, not to the supplier named as sacador/avalista",
+  "expected_warnings": [
+    "beneficiary_differs_from_supplier"
+  ],
+  "document_type": "boleto",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "48.173.926/0001-05",
+      "confidence": 1.0,
+      "evidence": "CNPJ 48.173.926/0001-05"
+    },
+    "supplier_name": {
+      "value": "Metalúrgica Horizonte Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Metalúrgica Horizonte Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "1239",
+      "confidence": 1.0,
+      "evidence": "1239"
+    },
+    "issue_date": {
+      "value": "2026-12-09",
+      "confidence": 1.0,
+      "evidence": "09/12/2026"
+    },
+    "due_date": {
+      "value": "2027-01-18",
+      "confidence": 1.0,
+      "evidence": "18/01/2027"
+    },
+    "total_centavos": {
+      "value": 115000,
+      "confidence": 1.0,
+      "evidence": "R$ 1.150,00"
+    },
+    "linha_digitavel": {
+      "value": "23791090080123451239801234567806916950000115000",
+      "confidence": 1.0,
+      "evidence": "23791.09008 01234.512398 01234.567806 9 16950000115000"
+    },
+    "beneficiary_cnpj": {
+      "value": "84.627.519/0001-94",
+      "confidence": 1.0,
+      "evidence": "CNPJ 84.627.519/0001-94"
+    }
+  },
+  "items": []
+}

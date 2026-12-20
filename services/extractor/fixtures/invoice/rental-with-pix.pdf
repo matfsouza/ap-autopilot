@@ -1,0 +1,140 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author (ap-autopilot fixtures) /CreationDate (D:20000101000000+00'00') /Creator (generate_fixtures.py) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (Fatura) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 2594
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 13 Tf 15.6 TL ET
+BT 1 0 0 1 28 797.8898 Tm (LocaF\341cil Equipamentos Fict\355cios Eireli) Tj T* ET
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 28 785.8898 Tm (CNPJ 59.206.318/0001-76  |  Rodovia BR-116, km 32, Curitiba - PR) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 28 753.8898 Tm (FATURA DE LOCA\307\303O N\272 2026/118) Tj T* ET
+.6 w
+n 28 719.8898 269.6378 22 re S
+BT /F1 5.5 Tf 6.6 TL ET
+BT 1 0 0 1 30 734.8898 Tm (CLIENTE) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 31 723.8898 Tm (Padaria Exemplo Fict\355cia Ltda) Tj T* ET
+.6 w
+n 297.6378 719.8898 134.8189 22 re S
+BT /F1 5.5 Tf 6.6 TL ET
+BT 1 0 0 1 299.6378 734.8898 Tm (EMISSAO) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 300.6378 723.8898 Tm (10/12/2026) Tj T* ET
+.6 w
+n 432.4567 719.8898 134.8189 22 re S
+BT /F1 5.5 Tf 6.6 TL ET
+BT 1 0 0 1 434.4567 734.8898 Tm (VENCIMENTO) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 435.4567 723.8898 Tm (30/12/2026) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 28 701.8898 Tm (Descricao) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 365.6331 701.8898 Tm (Qtd) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 434.19 701.8898 Tm (Valor unit.) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 549.4916 701.8898 Tm (Total) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 28 687.8898 Tm (Loca\347\343o de betoneira 400 L \(di\341rias\)) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 369.6331 687.8898 Tm (15) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 450.19 687.8898 Tm (85,00) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 536.1396 687.8898 Tm (1.275,00) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 28 673.8898 Tm (Loca\347\343o de andaime tubular \(pe\347as x m\352s\)) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 369.6331 673.8898 Tm (20) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 450.19 673.8898 Tm (32,00) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 542.8116 673.8898 Tm (640,00) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 28 659.8898 Tm (Frete de entrega e retirada) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 374.0811 659.8898 Tm (1) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 445.742 659.8898 Tm (180,00) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 542.8116 659.8898 Tm (180,00) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 324.6016 635.8898 Tm (TOTAL A PAGAR R$ 2.095,00) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 28 595.8898 Tm (Pagamento via Pix) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 28 582.8898 Tm (Chave Pix \(aleat\363ria\): 7d1f0c2e-5a4b-4c3d-9e8f-0a1b2c3d4e5f) Tj T* ET
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 28 28 Tm (Documento fict\355cio gerado para testes. N\343o pague.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000874 00000 n 
+0000000933 00000 n 
+trailer
+<<
+/ID 
+[<339a12317bf0e7e7e2ea5729bb421a78><339a12317bf0e7e7e2ea5729bb421a78>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+3578
+%%EOF

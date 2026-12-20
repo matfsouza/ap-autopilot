@@ -1,0 +1,40 @@
+{
+  "scenario": "service invoice without a due date anywhere",
+  "expected_warnings": [],
+  "document_type": "nfse",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "30.591.847/0001-59",
+      "confidence": 1.0,
+      "evidence": "30.591.847/0001-59"
+    },
+    "supplier_name": {
+      "value": "Código Aberto Consultoria Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Código Aberto Consultoria Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "00004568",
+      "confidence": 1.0,
+      "evidence": "00004568"
+    },
+    "issue_date": {
+      "value": "2026-12-07",
+      "confidence": 1.0,
+      "evidence": "07/12/2026 10:15:00"
+    },
+    "total_centavos": {
+      "value": 350000,
+      "confidence": 1.0,
+      "evidence": "VALOR TOTAL DO SERVIÇO = R$ 3.500,00"
+    }
+  },
+  "items": [
+    {
+      "description": "Suporte técnico mensal",
+      "quantity": 1,
+      "unit_price_centavos": 350000,
+      "total_centavos": 350000
+    }
+  ]
+}

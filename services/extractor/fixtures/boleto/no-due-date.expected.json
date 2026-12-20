@@ -1,0 +1,43 @@
+{
+  "scenario": "due date factor is zero (contra apresentacao)",
+  "expected_warnings": [],
+  "document_type": "boleto",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "59.206.318/0001-76",
+      "confidence": 1.0,
+      "evidence": "CNPJ 59.206.318/0001-76"
+    },
+    "supplier_name": {
+      "value": "LocaFácil Equipamentos Fictícios Eireli",
+      "confidence": 1.0,
+      "evidence": "LocaFácil Equipamentos Fictícios Eireli"
+    },
+    "invoice_number": {
+      "value": "2026118",
+      "confidence": 1.0,
+      "evidence": "2026118"
+    },
+    "issue_date": {
+      "value": "2026-12-10",
+      "confidence": 1.0,
+      "evidence": "10/12/2026"
+    },
+    "total_centavos": {
+      "value": 289900,
+      "confidence": 1.0,
+      "evidence": "R$ 2.899,00"
+    },
+    "linha_digitavel": {
+      "value": "00191090080123456118901234567806400000000289900",
+      "confidence": 1.0,
+      "evidence": "00191.09008 01234.561189 01234.567806 4 00000000289900"
+    },
+    "beneficiary_cnpj": {
+      "value": "59.206.318/0001-76",
+      "confidence": 1.0,
+      "evidence": "CNPJ 59.206.318/0001-76"
+    }
+  },
+  "items": []
+}
