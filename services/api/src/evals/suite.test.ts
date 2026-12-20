@@ -40,7 +40,7 @@ describe("buildSuite", () => {
       target: unknown;
       scenarios: { name: string; input: unknown; expect: unknown[] }[];
     };
-    expect(suite.target).toEqual({ module: "./extractor-target.mjs" });
+    expect(suite.target).toEqual({ module: "../extractor-target.mjs" });
     expect(suite.scenarios).toEqual([
       {
         name: "eletrica-paulista-ltda 4102: due_date, total_centavos",
