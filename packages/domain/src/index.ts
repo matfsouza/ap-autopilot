@@ -16,3 +16,4 @@ export * from "./matching.js";
 export * from "./approval.js";
 export * from "./checks.js";
 export * from "./decision.js";
+export * from "./audit.js";
