@@ -22,7 +22,7 @@ try {
   if (results.length === 0) console.log("No corrections on extracted documents yet.");
   for (const r of results)
     console.log(
-      `${r.scenarios} scenario(s) for ${r.tenant} -> ${path.relative(process.cwd(), r.file)}`,
+      `${r.scenarios} scenario(s) for ${r.tenant} (suite ${r.suite}) -> ${path.relative(process.cwd(), r.file)}`,
     );
 } finally {
   await handle.close();

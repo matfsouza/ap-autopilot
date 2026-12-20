@@ -61,11 +61,17 @@ describe("exportCorrections", () => {
   it("writes a suite per tenant with the documents the LLM read", async () => {
     const [result, ...rest] = await exportCorrections(h.database.db, blobs, out);
     expect(rest).toEqual([]);
-    expect(result).toMatchObject({ tenant: "Acme Ltda", scenarios: 1 });
+    expect(result).toMatchObject({
+      tenant: "Acme Ltda",
+      suite: "corrections-acme-ltda",
+      scenarios: 1,
+    });
 
     const suite = parse(await readFile(path.join(out, "acme-ltda", "evals.yaml"), "utf8")) as {
+      name: string;
       scenarios: { input: { document: string }; expect: unknown[] }[];
     };
+    expect(suite.name).toBe("corrections-acme-ltda");
     expect(suite.scenarios).toHaveLength(1);
     expect(suite.scenarios[0]?.expect).toEqual([
       { field_equals: { path: "fields.total_centavos", value: 787_800 } },

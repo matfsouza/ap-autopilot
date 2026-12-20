@@ -3,7 +3,7 @@ import path from "node:path";
 import type { BlobStore } from "@ap/blobs";
 import { fieldCorrections, invoices, tenants, withSystem, type Database } from "@ap/db";
 import { asc, eq } from "drizzle-orm";
-import { buildSuite, type CorrectedInvoice } from "./suite.js";
+import { buildSuite, tenantSlugs, type CorrectedInvoice } from "./suite.js";
 
 const EXTENSION: Record<string, string> = {
   "application/pdf": "pdf",
@@ -12,16 +12,9 @@ const EXTENSION: Record<string, string> = {
   "application/xml": "xml",
 };
 
-const folderFor = (name: string) =>
-  name
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || "tenant";
-
 export interface ExportResult {
   tenant: string;
+  suite: string;
   file: string;
   scenarios: number;
 }
@@ -66,7 +59,7 @@ export async function exportCorrections(
   for (const row of rows) {
     const tenant = byTenant.get(row.tenantId) ?? { name: row.tenantName, invoices: new Map() };
     byTenant.set(row.tenantId, tenant);
-    const document = `${folderFor(row.tenantName)}/documents/${row.documentSha256}.${EXTENSION[row.mime] ?? "bin"}`;
+    const document = `documents/${row.documentSha256}.${EXTENSION[row.mime] ?? "bin"}`;
     const invoice = tenant.invoices.get(row.invoiceId) ?? {
       invoiceId: row.invoiceId,
       supplierName: row.supplierName,
@@ -85,17 +78,24 @@ export async function exportCorrections(
     tenant.invoices.set(row.invoiceId, invoice);
   }
 
+  const slugs = tenantSlugs([...byTenant].map(([id, t]) => ({ id, name: t.name })));
   const results: ExportResult[] = [];
-  for (const tenant of byTenant.values()) {
-    const dir = path.join(outDir, folderFor(tenant.name));
+  for (const [tenantId, tenant] of byTenant) {
+    const slug = slugs.get(tenantId) ?? tenantId;
+    const dir = path.join(outDir, slug);
     await mkdir(path.join(dir, "documents"), { recursive: true });
-    for (const invoice of tenant.invoices.values()) {
+    const scenarios = [...tenant.invoices.values()].map((invoice) => ({
+      ...invoice,
+      document: `${slug}/${invoice.document}`,
+    }));
+    for (const invoice of scenarios) {
       const data = await blobs.get(invoice.key);
       if (data) await writeFile(path.join(outDir, invoice.document), data);
     }
+    const suite = `corrections-${slug}`;
     const file = path.join(dir, "evals.yaml");
-    await writeFile(file, buildSuite([...tenant.invoices.values()]));
-    results.push({ tenant: tenant.name, file, scenarios: tenant.invoices.size });
+    await writeFile(file, buildSuite(scenarios, suite));
+    results.push({ tenant: tenant.name, suite, file, scenarios: scenarios.length });
   }
   return results;
 }
