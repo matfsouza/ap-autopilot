@@ -15,6 +15,8 @@ import type { AppDeps } from "./deps.js";
 import { loggerOptions } from "./logger.js";
 import { registerErrorHandling } from "./plugins/error-handler.js";
 import { registerSecurity } from "./plugins/security.js";
+import { InvoiceIntake } from "./invoices/intake.js";
+import { invoiceRoutes } from "./invoices/routes.js";
 import { authRoutes } from "./routes/auth.js";
 import { healthRoutes } from "./routes/health.js";
 
@@ -75,6 +77,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       api.get("/openapi.json", { schema: { hide: true } }, async () => api.swagger());
       await api.register(authRoutes, { db: db.db, sessions, config });
+      await api.register(invoiceRoutes, {
+        db: db.db,
+        blobs: deps.blobs,
+        intake: new InvoiceIntake(db.db, deps.blobs, deps.workflows, deps.now),
+        maxUploadBytes: config.maxUploadBytes,
+      });
     },
     { prefix: API_PREFIX },
   );
