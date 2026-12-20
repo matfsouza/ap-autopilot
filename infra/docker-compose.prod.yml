@@ -262,8 +262,112 @@ services:
       resources:
         limits: { cpus: "0.5", memory: 256m }
 
+  # --- Optional observability: --profile observability -----------------
+  # Grafana is reached through an SSH tunnel: ssh -L 3000:127.0.0.1:3000 <host>
+
+  db-ops:
+    <<: *hardened
+    image: postgres:17.7-alpine
+    profiles: [observability]
+    restart: "no"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: ap_autopilot
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-}
+    volumes:
+      - ./postgres/ops-views.sql:/ops-views.sql:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        test -n "$$GRAFANA_DB_PASSWORD" || { echo "set GRAFANA_DB_PASSWORD in prod.env" >&2; exit 1; };
+        psql -v ON_ERROR_STOP=1 -v grafana_password="$$GRAFANA_DB_PASSWORD" -f /ops-views.sql
+    healthcheck:
+      disable: true
+
+  otel-collector:
+    <<: *hardened
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    profiles: [observability]
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }
+
+  tempo:
+    <<: *hardened
+    image: grafana/tempo:2.10.11
+    profiles: [observability]
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 2g }
+
+  prometheus:
+    <<: *hardened
+    image: prom/prometheus:v3.17.0
+    profiles: [observability]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=8GB
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 1g }
+
+  grafana:
+    <<: *hardened
+    image: grafana/grafana:13.3.3
+    profiles: [observability]
+    depends_on:
+      db-ops: { condition: service_completed_successfully }
+      prometheus: { condition: service_healthy }
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }
+
 volumes:
   postgres-data:
   blobs:
   caddy-data:
   caddy-config:
+  tempo-data:
+  prometheus-data:
+  grafana-data:
