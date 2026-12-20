@@ -1,0 +1,52 @@
+{
+  "scenario": "supplier CNPJ printed with a wrong check digit",
+  "expected_warnings": [
+    "invalid_cnpj"
+  ],
+  "document_type": "danfe",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "48.173.926/0001-06",
+      "confidence": 1.0,
+      "evidence": "48.173.926/0001-06"
+    },
+    "supplier_name": {
+      "value": "Metalúrgica Horizonte Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Metalúrgica Horizonte Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "000.001.237",
+      "confidence": 1.0,
+      "evidence": "Nº 000.001.237"
+    },
+    "series": {
+      "value": "1",
+      "confidence": 1.0,
+      "evidence": "SÉRIE 1"
+    },
+    "issue_date": {
+      "value": "2026-12-04",
+      "confidence": 1.0,
+      "evidence": "04/12/2026"
+    },
+    "due_date": {
+      "value": "2027-01-20",
+      "confidence": 1.0,
+      "evidence": "Venc. 20/01/2027"
+    },
+    "total_centavos": {
+      "value": 9500,
+      "confidence": 1.0,
+      "evidence": "95,00"
+    }
+  },
+  "items": [
+    {
+      "description": "Porca sextavada M8 zincada",
+      "quantity": 250,
+      "unit_price_centavos": 38,
+      "total_centavos": 9500
+    }
+  ]
+}

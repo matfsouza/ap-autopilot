@@ -1,0 +1,62 @@
+{
+  "scenario": "generic invoice paid by Pix",
+  "expected_warnings": [],
+  "document_type": "invoice",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "59.206.318/0001-76",
+      "confidence": 1.0,
+      "evidence": "CNPJ 59.206.318/0001-76"
+    },
+    "supplier_name": {
+      "value": "LocaFácil Equipamentos Fictícios Eireli",
+      "confidence": 1.0,
+      "evidence": "LocaFácil Equipamentos Fictícios Eireli"
+    },
+    "invoice_number": {
+      "value": "2026/118",
+      "confidence": 1.0,
+      "evidence": "FATURA DE LOCAÇÃO Nº 2026/118"
+    },
+    "issue_date": {
+      "value": "2026-12-10",
+      "confidence": 1.0,
+      "evidence": "10/12/2026"
+    },
+    "due_date": {
+      "value": "2026-12-30",
+      "confidence": 1.0,
+      "evidence": "30/12/2026"
+    },
+    "total_centavos": {
+      "value": 209500,
+      "confidence": 1.0,
+      "evidence": "TOTAL A PAGAR R$ 2.095,00"
+    },
+    "pix_key": {
+      "value": "7d1f0c2e-5a4b-4c3d-9e8f-0a1b2c3d4e5f",
+      "confidence": 1.0,
+      "evidence": "Chave Pix (aleatória): 7d1f0c2e-5a4b-4c3d-9e8f-0a1b2c3d4e5f"
+    }
+  },
+  "items": [
+    {
+      "description": "Locação de betoneira 400 L (diárias)",
+      "quantity": 15,
+      "unit_price_centavos": 8500,
+      "total_centavos": 127500
+    },
+    {
+      "description": "Locação de andaime tubular (peças x mês)",
+      "quantity": 20,
+      "unit_price_centavos": 3200,
+      "total_centavos": 64000
+    },
+    {
+      "description": "Frete de entrega e retirada",
+      "quantity": 1,
+      "unit_price_centavos": 18000,
+      "total_centavos": 18000
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "scenario": "five products, one with a fractional quantity in kg",
+  "expected_warnings": [],
+  "document_type": "danfe",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "48.173.926/0001-05",
+      "confidence": 1.0,
+      "evidence": "48.173.926/0001-05"
+    },
+    "supplier_name": {
+      "value": "Metalúrgica Horizonte Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Metalúrgica Horizonte Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "000.001.235",
+      "confidence": 1.0,
+      "evidence": "Nº 000.001.235"
+    },
+    "series": {
+      "value": "1",
+      "confidence": 1.0,
+      "evidence": "SÉRIE 1"
+    },
+    "issue_date": {
+      "value": "2026-12-02",
+      "confidence": 1.0,
+      "evidence": "02/12/2026"
+    },
+    "due_date": {
+      "value": "2027-01-15",
+      "confidence": 1.0,
+      "evidence": "Venc. 15/01/2027"
+    },
+    "total_centavos": {
+      "value": 220550,
+      "confidence": 1.0,
+      "evidence": "2.205,50"
+    }
+  },
+  "items": [
+    {
+      "description": "Parafuso sextavado M8 x 40 zincado",
+      "quantity": 100,
+      "unit_price_centavos": 1150,
+      "total_centavos": 115000
+    },
+    {
+      "description": "Porca sextavada M8 zincada",
+      "quantity": 250,
+      "unit_price_centavos": 38,
+      "total_centavos": 9500
+    },
+    {
+      "description": "Arruela lisa M8",
+      "quantity": 250,
+      "unit_price_centavos": 12,
+      "total_centavos": 3000
+    },
+    {
+      "description": "Suporte em L chapa 3 mm",
+      "quantity": 40,
+      "unit_price_centavos": 1890,
+      "total_centavos": 75600
+    },
+    {
+      "description": "Chapa aço 1020 2 mm (kg)",
+      "quantity": 12.5,
+      "unit_price_centavos": 1396,
+      "total_centavos": 17450
+    }
+  ]
+}

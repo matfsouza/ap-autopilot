@@ -1,0 +1,45 @@
+{
+  "scenario": "one service line with hours and hourly rate",
+  "expected_warnings": [],
+  "document_type": "nfse",
+  "fields": {
+    "supplier_cnpj": {
+      "value": "30.591.847/0001-59",
+      "confidence": 1.0,
+      "evidence": "30.591.847/0001-59"
+    },
+    "supplier_name": {
+      "value": "Código Aberto Consultoria Fictícia Ltda",
+      "confidence": 1.0,
+      "evidence": "Código Aberto Consultoria Fictícia Ltda"
+    },
+    "invoice_number": {
+      "value": "00004567",
+      "confidence": 1.0,
+      "evidence": "00004567"
+    },
+    "issue_date": {
+      "value": "2026-12-01",
+      "confidence": 1.0,
+      "evidence": "01/12/2026 10:15:00"
+    },
+    "due_date": {
+      "value": "2027-01-10",
+      "confidence": 1.0,
+      "evidence": "Vencimento: 10/01/2027"
+    },
+    "total_centavos": {
+      "value": 850000,
+      "confidence": 1.0,
+      "evidence": "VALOR TOTAL DO SERVIÇO = R$ 8.500,00"
+    }
+  },
+  "items": [
+    {
+      "description": "Consultoria em arquitetura de software",
+      "quantity": 40,
+      "unit_price_centavos": 21250,
+      "total_centavos": 850000
+    }
+  ]
+}
