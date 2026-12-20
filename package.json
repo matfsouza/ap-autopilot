@@ -26,6 +26,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:migrate": "npm run build -w @ap/db && npm run migrate -w @ap/db",
     "db:seed": "tsx --env-file-if-exists=.env services/api/seed/index.ts",
+    "export:evals": "tsx --env-file-if-exists=.env services/api/src/scripts/export-evals.ts",
     "dev:api": "tsx watch --env-file-if-exists=.env services/api/src/main.ts",
     "dev:worker": "tsx watch --env-file-if-exists=.env services/workflows/src/worker.ts"
   },
