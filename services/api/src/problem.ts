@@ -8,6 +8,7 @@ export const ProblemSchema = z
     detail: z.string().optional(),
     instance: z.string().optional(),
     errors: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
+    invoiceId: z.uuid().optional(),
   })
   .meta({ id: "Problem", description: "RFC 9457 problem details" });
 
@@ -23,6 +24,7 @@ export class HttpProblem extends Error {
     readonly slug: string,
     readonly title: string,
     readonly detail?: string,
+    readonly extensions: Pick<Problem, "invoiceId"> = {},
   ) {
     super(detail ?? title);
   }
@@ -34,6 +36,7 @@ export class HttpProblem extends Error {
       status: this.status,
       ...(this.detail === undefined ? {} : { detail: this.detail }),
       ...(instance === undefined ? {} : { instance }),
+      ...this.extensions,
     };
   }
 }
@@ -60,5 +63,6 @@ export const problemResponses = {
   403: ProblemSchema,
   404: ProblemSchema,
   409: ProblemSchema,
+  415: ProblemSchema,
   422: ProblemSchema,
 } as const;

@@ -1,6 +1,8 @@
 import { createDb } from "@ap/db";
+import { MemoryBlobStore } from "../blobs/local.js";
 import { loadConfig, type Config } from "../config.js";
 import type { AppDeps } from "../deps.js";
+import { RecordingWorkflowGateway } from "../workflows/gateway.js";
 
 export const TEST_ORIGIN = "http://localhost:3000";
 
@@ -20,6 +22,8 @@ export function testDeps(overrides: Partial<AppDeps> = {}): AppDeps {
   return {
     config,
     db: createDb(config.databaseUrl, { max: 1 }),
+    blobs: new MemoryBlobStore(),
+    workflows: new RecordingWorkflowGateway(),
     readiness: [],
     now: () => new Date("2026-12-20T12:00:00Z"),
     ...overrides,

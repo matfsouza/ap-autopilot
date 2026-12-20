@@ -69,7 +69,16 @@ export async function createHarness(overrides: Partial<AppDeps> = {}): Promise<H
   const app = await buildApp({ ...base, db: database, ...overrides });
   const { tenantId, users } = await createTenant(database, "Acme");
 
+  const sessions = new Map<string, string>();
   const as: Harness["as"] = async (user) => {
+    const cached = sessions.get(user.id);
+    if (cached) {
+      return (opts) =>
+        app.inject({
+          ...opts,
+          headers: { origin: TEST_ORIGIN, cookie: cached, ...(opts.headers ?? {}) },
+        });
+    }
     const login = await app.inject({
       method: "POST",
       url: "/api/v1/auth/login",
@@ -78,6 +87,7 @@ export async function createHarness(overrides: Partial<AppDeps> = {}): Promise<H
     });
     if (login.statusCode !== 200) throw new Error(`login failed: ${login.body}`);
     const cookie = cookieHeader(login);
+    sessions.set(user.id, cookie);
     return (opts) =>
       app.inject({ ...opts, headers: { origin: TEST_ORIGIN, cookie, ...(opts.headers ?? {}) } });
   };

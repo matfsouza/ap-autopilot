@@ -25,6 +25,7 @@ export const invoices = pgTable("invoices", {
   id: id(),
   tenantId: uuid("tenant_id").notNull(),
   dedupeKey: text("dedupe_key").notNull(),
+  businessKey: text("business_key"),
   status: invoiceStatus("status").notNull().default("received"),
   source: invoiceSource("source").notNull(),
   supplierId: uuid("supplier_id").references(() => suppliers.id),
@@ -73,6 +74,7 @@ export const invoiceItems = pgTable("invoice_items", {
     .notNull()
     .references(() => invoices.id),
   line: integer("line").notNull(),
+  code: text("code").notNull().default(""),
   description: text("description").notNull(),
   quantity: quantity("quantity").notNull(),
   unitPriceCentavos: centavos("unit_price_centavos").notNull(),

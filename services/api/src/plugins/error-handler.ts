@@ -43,9 +43,7 @@ export function registerErrorHandling(app: FastifyInstance): void {
     const status = error.statusCode ?? 500;
     if (status >= 400 && status < 500) {
       return send(reply, {
-        type: problemType(
-          error.code ? error.code.toLowerCase().replaceAll("_", "-") : "client-error",
-        ),
+        type: problemType((TITLES[status] ?? "client error").toLowerCase().replaceAll(" ", "-")),
         title: TITLES[status] ?? "Request failed",
         status,
         detail: error.message,
