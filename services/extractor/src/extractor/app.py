@@ -19,7 +19,7 @@ from extractor.extraction import extract_document
 from extractor.limits import MULTIPART_OVERHEAD_BYTES, BodySizeLimit
 from extractor.logs import configure_logging
 from extractor.providers.base import LlmProvider
-from extractor.providers.factory import build_provider
+from extractor.providers.factory import build_http_client, build_provider
 from extractor.schema import ExtractionResponse
 from extractor.settings import ProviderName, Settings, get_settings
 
@@ -58,9 +58,11 @@ ProviderDep = Annotated[LlmProvider, Depends(get_provider)]
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
     configure_logging(settings.log_level)
-    if app.state.provider is None:
-        app.state.provider = build_provider(settings)
-    yield
+    async with build_http_client(settings) as client:
+        if app.state.provider is None:
+            app.state.provider = build_provider(settings, client)
+        log.info("extractor started", extra={"provider": settings.llm_provider.value})
+        yield
 
 
 def _request_id(request: Request) -> str:
