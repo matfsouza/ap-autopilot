@@ -30,7 +30,7 @@ beforeAll(async () => {
       ...base,
       invoiceId: row.id,
       type: "invoice.received",
-      actor: h.users.analyst.id,
+      actor: `user:${h.users.analyst.id}`,
       payload: { summary: "Recebida por upload" },
     });
     await appendAudit(tx, {
@@ -120,6 +120,17 @@ describe("GET /audit/events", () => {
     const res = await request({ method: "GET", url: "/api/v1/audit/events?limit=2" });
     expect(res.statusCode).toBe(200);
     expect(res.json<{ seq: number }[]>().map((e) => e.seq)).toEqual([2, 1]);
+  });
+
+  it("names people whether the actor is a bare id or a user: reference", async () => {
+    const request = await h.as(h.users.analyst);
+    const res = await request({ method: "GET", url: "/api/v1/audit/events?limit=3" });
+    const actors = res.json<{ type: string; actor: string }[]>().map((e) => [e.type, e.actor]);
+    expect(actors).toEqual([
+      ["invoice.status_changed", "workflow"],
+      ["invoice.received", "analyst Acme"],
+      ["user.login", "analyst Acme"],
+    ]);
   });
 
   it("caps the limit", async () => {

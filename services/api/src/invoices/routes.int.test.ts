@@ -116,6 +116,16 @@ describe("GET /invoices", () => {
     expect(seen.length).toBeGreaterThanOrEqual(5);
   });
 
+  it("allows the dashboard's page of 200 and refuses more", async () => {
+    const request = await h.as(h.users.manager);
+    expect((await request({ method: "GET", url: "/api/v1/invoices?limit=200" })).statusCode).toBe(
+      200,
+    );
+    expect((await request({ method: "GET", url: "/api/v1/invoices?limit=201" })).statusCode).toBe(
+      400,
+    );
+  });
+
   it("filters by status and searches by number", async () => {
     const request = await h.as(h.users.manager);
     const byStatus = (await request({ method: "GET", url: "/api/v1/invoices?status=paid" })).json();

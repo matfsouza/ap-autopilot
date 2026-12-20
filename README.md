@@ -71,6 +71,55 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 | Fraud scenarios caught in eval suite    | 100%                                    |
 | Throughput (load test)                  | ≥ 1,000 invoices/hour                   |
 
+## Getting started
+
+You need Node 24+, Docker and npm. Everything below runs from the repository root.
+
+```bash
+npm ci
+cp .env.example .env          # local defaults work as they are
+npm run dev:infra             # Postgres, Temporal (UI on :8233) and the extractor
+npm run db:migrate
+```
+
+Start the worker and the API in two terminals:
+
+```bash
+npm run dev:worker
+npm run dev:api               # http://localhost:3001, spec at /api/v1/openapi.json
+```
+
+Then fill the database with a demo company. The seed creates 6 suppliers, three users and 28 invoices spread over the last two weeks. Some go through the real workflows, so the worker has to be running:
+
+```bash
+npm run db:seed
+```
+
+The users are `ana@demo.dev` (analyst), `bruno@demo.dev` (manager, up to R$ 50.000) and `carla@demo.dev` (director). They share the password `demo-password-123`, or whatever you set in `SEED_PASSWORD`.
+
+Finally, the dashboard:
+
+```bash
+VITE_API_URL=http://localhost:3001 npm run dev -w @ap/web    # http://localhost:5173
+```
+
+A few switches worth knowing:
+
+- `LLM_PROVIDER=fake` is the default, so PDFs and images are "read" without calling any model. Set it to `gemini`, `ollama` or `anthropic` with the matching key to try a real one.
+- `DEMO_MODE=true` adds the routes the dashboard uses to tamper with an audit event and restore it, plus a sample OFX statement. The API refuses to start with it in production.
+- `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET` and `SLACK_APPROVALS_CHANNEL` turn on approvals in Slack. Without them the worker logs the request instead.
+- `npm run dev:traces` starts Jaeger. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` and traces from the API and worker show up at http://localhost:16686.
+- `npm run export:evals` turns fields people corrected into [agent-eval-ci](../agent-eval-ci) suites under `evals/corrections/`.
+
+Tests:
+
+```bash
+npm test                      # unit tests, no services needed
+npm run test:integration      # needs npm run dev:infra
+```
+
+`npm run dev:infra:reset` drops the volumes if you want to start over.
+
 ## Repository layout
 
 ```

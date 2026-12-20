@@ -8,18 +8,24 @@ function summaryOf(type: string, payload: Record<string, unknown>): string {
 }
 
 function selectEvents(tx: Tx) {
-  return tx
-    .select({
-      seq: auditEvents.seq,
-      at: auditEvents.occurredAt,
-      actor: sql<string>`coalesce(${users.name}, ${auditEvents.actor})`,
-      type: auditEvents.type,
-      payload: auditEvents.payload,
-      hash: auditEvents.hash,
-      prevHash: auditEvents.prevHash,
-    })
-    .from(auditEvents)
-    .leftJoin(users, sql`${users.id}::text = ${auditEvents.actor}`);
+  return (
+    tx
+      .select({
+        seq: auditEvents.seq,
+        at: auditEvents.occurredAt,
+        actor: sql<string>`coalesce(${users.name}, ${auditEvents.actor})`,
+        type: auditEvents.type,
+        payload: auditEvents.payload,
+        hash: auditEvents.hash,
+        prevHash: auditEvents.prevHash,
+      })
+      .from(auditEvents)
+      // Requests record the bare user id; workflow decisions record "user:<id>".
+      .leftJoin(
+        users,
+        sql`${auditEvents.actor} in (${users.id}::text, 'user:' || ${users.id}::text)`,
+      )
+  );
 }
 
 type EventRow = Awaited<ReturnType<ReturnType<typeof selectEvents>["execute"]>>[number];
