@@ -18,10 +18,11 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "dev": "cd ../.. && tsx watch --env-file-if-exists=.env services/workflows/src/worker.ts",
-    "start": "node dist/worker.js"
+    "dev": "cd ../.. && tsx watch --env-file-if-exists=.env --import ./services/workflows/src/instrument.ts services/workflows/src/worker.ts",
+    "start": "node --import ./dist/instrument.js dist/worker.js"
   },
   "dependencies": {
+    "@ap/telemetry": "*",
     "@ap/blobs": "*",
     "@ap/db": "*",
     "@ap/domain": "*",

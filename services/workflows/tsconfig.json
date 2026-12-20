@@ -10,6 +10,7 @@
   "references": [
     { "path": "../../packages/domain" },
     { "path": "../../packages/db" },
-    { "path": "../../packages/blobs" }
+    { "path": "../../packages/blobs" },
+    { "path": "../../packages/telemetry" }
   ]
 }

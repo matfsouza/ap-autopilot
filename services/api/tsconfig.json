@@ -18,6 +18,9 @@
       "path": "../../packages/blobs"
     },
     {
+      "path": "../../packages/telemetry"
+    },
+    {
       "path": "../../services/workflows"
     }
   ]
