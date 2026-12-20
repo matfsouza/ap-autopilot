@@ -153,3 +153,22 @@
     opacity: 0;
   }
 }
+
+@layer components {
+  .doc-box,
+  .doc-inline {
+    transition:
+      background-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .doc-box-lit {
+    background-color: oklch(0.93 0.11 95);
+    box-shadow: inset 0 0 0 2px oklch(0.62 0.14 75);
+  }
+
+  .doc-scan {
+    rotate: -0.4deg;
+    filter: grayscale(0.25) contrast(0.97);
+  }
+}
