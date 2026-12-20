@@ -1,0 +1,49 @@
+{
+	# Non-root container: listen on high ports, compose publishes 80/443.
+	http_port 8080
+	https_port 8443
+	admin 127.0.0.1:2019
+	log default {
+		# The container healthcheck polls the admin API every 15 s.
+		exclude admin.api
+	}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+# SITE_ADDRESS is the public hostname (automatic HTTPS) or ":8080" for a
+# plain-HTTP smoke test on a machine without DNS.
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:3001 {
+			health_uri /healthz
+			health_interval 15s
+		}
+	}
+
+	handle {
+		root * /srv
+		@immutable path /assets/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+		@html not path /assets/*
+		header @html Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
