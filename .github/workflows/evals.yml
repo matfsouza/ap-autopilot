@@ -38,7 +38,7 @@ jobs:
         working-directory: services/extractor
       # The baseline is updated by hand with `npm run evals:update-baseline`
       # and reviewed in the PR, so this job never needs write access to code.
-      - uses: matfsouza/agent-eval-ci@main
+      - uses: matfsouza/agent-eval-ci@v0
         id: evals
         with:
           suites: evals/
