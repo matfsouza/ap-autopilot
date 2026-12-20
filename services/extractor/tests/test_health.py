@@ -1,6 +1,7 @@
 import pytest
 
 from extractor.settings import ProviderName, Settings
+from tests.conftest import client_for
 
 pytestmark = pytest.mark.anyio
 
@@ -12,9 +13,10 @@ async def test_healthz_defaults_to_the_fake_provider(client):
     assert response.json() == {"status": "ok", "provider": "fake"}
 
 
-@pytest.mark.parametrize("settings", [Settings(_env_file=None, llm_provider="gemini")])
-async def test_healthz_reports_the_configured_provider(client):
-    response = await client.get("/healthz")
+async def test_healthz_reports_the_configured_provider(make_app, tmp_path):
+    settings = Settings(_env_file=None, llm_provider=ProviderName.GEMINI)
+    async with client_for(make_app(settings)) as client:
+        response = await client.get("/healthz")
 
     assert response.json()["provider"] == "gemini"
 

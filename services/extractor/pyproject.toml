@@ -20,6 +20,7 @@ dev = [
     "mypy>=1.14",
     "pytest>=8.3",
     "pytest-cov>=6.0",
+    "reportlab>=4.2",
     "ruff>=0.9",
 ]
 
@@ -46,7 +47,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "ANN", "PLR2004", "FBT"]
+"tests/**" = ["S101", "S105", "S106", "ANN", "PLR2004", "FBT"]
 
 [tool.ruff.format]
 quote-style = "double"
