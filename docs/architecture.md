@@ -157,7 +157,7 @@ Multi-tenancy: every table carries `tenant_id`, enforced with PostgreSQL row-lev
 - Secrets in environment / AWS Secrets Manager, never in the repo; secret scanning in CI.
 - Personal data (names, CPF) masked in logs.
 - Least-privilege IAM; object storage private with signed URLs.
-- Threat model documented in `docs/threat-model.md` (Phase 5).
+- Threat model in [`threat-model.md`](threat-model.md), personal data and retention in [`lgpd.md`](lgpd.md), reporting policy in [`SECURITY.md`](../SECURITY.md).
 
 ## 12. Testing strategy
 
