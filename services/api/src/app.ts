@@ -8,10 +8,14 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
+import { authPlugin } from "./auth/plugin.js";
+import { SessionService } from "./auth/sessions.js";
+import { TokenService } from "./auth/tokens.js";
 import type { AppDeps } from "./deps.js";
 import { loggerOptions } from "./logger.js";
 import { registerErrorHandling } from "./plugins/error-handler.js";
 import { registerSecurity } from "./plugins/security.js";
+import { authRoutes } from "./routes/auth.js";
 import { healthRoutes } from "./routes/health.js";
 
 const REQUEST_ID = /^[\w-]{8,64}$/;
@@ -55,12 +59,22 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     transformObject: jsonSchemaTransformObject,
   });
 
-  await registerSecurity(app, deps.config);
+  const { config, db } = deps;
+  const tokens = new TokenService(
+    config.auth.jwtSecret,
+    config.auth.accessTokenTtlSeconds,
+    deps.now,
+  );
+  const sessions = new SessionService(db.db, tokens, config.auth.refreshTokenTtlSeconds, deps.now);
+
+  await registerSecurity(app, config);
+  await app.register(authPlugin, { tokens });
   await app.register(healthRoutes, { readiness: deps.readiness });
 
   await app.register(
     async (api) => {
       api.get("/openapi.json", { schema: { hide: true } }, async () => api.swagger());
+      await api.register(authRoutes, { db: db.db, sessions, config });
     },
     { prefix: API_PREFIX },
   );

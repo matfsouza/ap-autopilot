@@ -14,13 +14,17 @@
     "openapi:check": "tsx src/scripts/write-openapi.ts --check"
   },
   "dependencies": {
+    "@ap/db": "*",
+    "@ap/domain": "*",
     "@fastify/cookie": "^11.1.6",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",
     "@fastify/multipart": "^10.1.10",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/swagger": "^9.10.0",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
+    "fastify-plugin": "^6.0.1",
     "fastify-type-provider-zod": "^7.0.0",
     "jose": "^6.3.1",
     "pino": "^10.4.0",
