@@ -2,6 +2,16 @@
 
 > Accounts-payable automation for Brazilian companies: AI reads invoices, rules catch fraud, humans approve only the exceptions — and every AI decision is regression-tested in CI.
 
+**Live demo:** [matfsouza.github.io/ap-autopilot](https://matfsouza.github.io/ap-autopilot/). The dashboard runs in your browser against a mocked API with made-up Brazilian suppliers, so there is nothing to sign up for. Pick one of the three demo profiles (analyst, manager, director) to see how approval limits change what each person can do.
+
+<p>
+  <img src="docs/screenshots/overview-light.jpg" alt="Overview: invoices processed today, auto-approval rate, fraud blocked, a 7-day chart and a live activity feed" />
+</p>
+<p>
+  <img src="docs/screenshots/invoice-review-dark.jpg" alt="Invoice under review in the dark theme, with the extracted fields next to the document and a low-confidence due date highlighted" width="49%" />
+  <img src="docs/screenshots/audit-tampered.jpg" alt="Audit trail after an event was edited in the database: the hash check fails at that event" width="49%" />
+</p>
+
 **Status:** 🚧 Phase 0 — architecture and foundations. See the [roadmap](docs/roadmap.md).
 
 ---

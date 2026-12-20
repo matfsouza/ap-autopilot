@@ -63,7 +63,7 @@ export function InvoicePage() {
               </div>
               <div>
                 <dt className="text-xs text-ink-3">Valor</dt>
-                <dd className="tnum text-xl font-semibold">{money(invoice.totalCentavos)}</dd>
+                <dd className="text-xl font-semibold">{money(invoice.totalCentavos)}</dd>
               </div>
             </dl>
           </header>
