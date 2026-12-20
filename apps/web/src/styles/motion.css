@@ -22,3 +22,41 @@
   animation-duration: 180ms;
   animation-timing-function: var(--ease-out);
 }
+
+@layer components {
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .spinner {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 9999px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: spin 600ms linear infinite;
+  }
+
+  .skeleton {
+    background: var(--well);
+    animation: breathe 1.4s ease-in-out infinite;
+  }
+
+  .status-pill {
+    transition:
+      background-color 240ms ease,
+      color 240ms ease;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
