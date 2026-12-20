@@ -1,0 +1,65 @@
+export const ITEMS_BY_CATEGORY: Record<string, string[]> = {
+  Insumos: [
+    "Chapa de aço carbono 3 mm",
+    "Bobina de PEAD 25 kg",
+    "Resina epóxi bicomponente",
+    "Parafuso sextavado M12 (cx 100)",
+    "Caixa de papelão ondulado 40x30",
+  ],
+  Frete: [
+    "Frete rodoviário Curitiba–Porto Alegre",
+    "Coleta fracionada",
+    "Seguro de carga (ad valorem)",
+    "Pedágio e escolta",
+  ],
+  Escritório: [
+    "Papel A4 75 g (cx 10 resmas)",
+    "Toner compatível HP 58A",
+    "Caneta esferográfica azul (cx 50)",
+    "Pasta suspensa kraft",
+  ],
+  Software: [
+    "Licença SaaS mensal (50 usuários)",
+    "Horas de suporte técnico",
+    "Armazenamento em nuvem 2 TB",
+    "Instância dedicada",
+  ],
+  Facilities: [
+    "Serviço de limpeza mensal",
+    "Posto de vigilância 12x36",
+    "Material de higiene",
+    "Jardinagem",
+  ],
+  Energia: [
+    "Crédito de energia compensada",
+    "Manutenção preventiva de inversores",
+    "Locação de usina",
+  ],
+  Copa: ["Café torrado em grãos 1 kg", "Açúcar refinado 5 kg", "Copo descartável 180 ml"],
+  Marketing: [
+    "Campanha digital (fee mensal)",
+    "Impressão de folders 4x4",
+    "Produção de vídeo institucional",
+    "Banner em lona 2x1 m",
+  ],
+  Telecom: ["Link dedicado 500 Mbps", "Plano móvel corporativo", "Ramais em nuvem"],
+  Manutenção: [
+    "Disjuntor tripolar 63 A",
+    "Cabo flexível 6 mm (rolo 100 m)",
+    "Visita técnica",
+    "Tinta epóxi para piso",
+  ],
+  Serviços: [
+    "Consultoria tributária (horas)",
+    "Diagnóstico de processos",
+    "Relatório de compliance",
+  ],
+  Frota: ["Locação mensal de utilitário", "Quilometragem excedente", "Proteção contra terceiros"],
+  RH: ["Camisa polo bordada", "Calça de brim", "Bota de segurança"],
+  Qualidade: [
+    "Análise físico-química de efluente",
+    "Calibração de balança",
+    "Laudo microbiológico",
+  ],
+  Benefícios: ["Refeições corporativas", "Coffee break para evento"],
+};
