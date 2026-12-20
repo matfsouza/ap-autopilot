@@ -3,3 +3,8 @@ export * from "./cnpj.js";
 export * from "./invoice.js";
 export * from "./chave-acesso.js";
 export * from "./dedupe.js";
+export * from "./calendar.js";
+export * from "./decimal.js";
+export * from "./safe-xml.js";
+export * from "./nfe.js";
+export * from "./nfe-signature.js";
