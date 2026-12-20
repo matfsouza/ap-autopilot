@@ -30,7 +30,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["evals/**/*.mjs"],
+    files: ["evals/**/*.mjs", "packages/*/test/**/*.mjs"],
     languageOptions: { globals: globals.node },
   },
   {

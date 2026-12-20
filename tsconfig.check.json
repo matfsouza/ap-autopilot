@@ -11,6 +11,7 @@
     "packages/db/src",
     "packages/db/test",
     "packages/blobs/src",
+    "packages/telemetry/src",
     "services/api/src",
     "services/api/seed",
     "services/workflows/src",

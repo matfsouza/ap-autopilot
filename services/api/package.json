@@ -8,8 +8,8 @@
   "types": "./dist/app.d.ts",
   "scripts": {
     "build": "tsc -b",
-    "dev": "cd ../.. && tsx watch --env-file-if-exists=.env services/api/src/main.ts",
-    "start": "node dist/main.js",
+    "dev": "cd ../.. && tsx watch --env-file-if-exists=.env --import ./services/api/src/instrument.ts services/api/src/main.ts",
+    "start": "node --import ./dist/instrument.js dist/main.js",
     "openapi": "tsx src/scripts/write-openapi.ts",
     "openapi:check": "tsx src/scripts/write-openapi.ts --check"
   },
@@ -17,6 +17,7 @@
     "@ap/blobs": "*",
     "@ap/db": "*",
     "@ap/domain": "*",
+    "@ap/telemetry": "*",
     "@ap/workflows": "*",
     "@fastify/cookie": "^11.1.6",
     "@fastify/cors": "^11.4.3",
@@ -24,6 +25,7 @@
     "@fastify/multipart": "^10.1.10",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/swagger": "^9.10.0",
+    "@opentelemetry/api": "^1.10.0",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
     "fastify-plugin": "^6.0.1",

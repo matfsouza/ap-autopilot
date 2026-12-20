@@ -21,14 +21,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "dev:infra": "docker compose -f infra/docker-compose.yml up -d",
-    "dev:infra:down": "docker compose -f infra/docker-compose.yml down",
+    "dev:infra:down": "docker compose -f infra/docker-compose.yml --profile observability down",
+    "dev:traces": "docker compose -f infra/docker-compose.yml --profile observability up -d jaeger",
     "dev:infra:reset": "docker compose -f infra/docker-compose.yml down -v && npm run dev:infra",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:migrate": "npm run build -w @ap/db && npm run migrate -w @ap/db",
     "db:seed": "tsx --env-file-if-exists=.env services/api/seed/index.ts",
     "export:evals": "tsx --env-file-if-exists=.env services/api/src/scripts/export-evals.ts",
-    "dev:api": "tsx watch --env-file-if-exists=.env services/api/src/main.ts",
-    "dev:worker": "tsx watch --env-file-if-exists=.env services/workflows/src/worker.ts"
+    "dev:api": "tsx watch --env-file-if-exists=.env --import ./services/api/src/instrument.ts services/api/src/main.ts",
+    "dev:worker": "tsx watch --env-file-if-exists=.env --import ./services/workflows/src/instrument.ts services/workflows/src/worker.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
