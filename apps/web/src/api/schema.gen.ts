@@ -1084,6 +1084,211 @@ export interface paths {
     };
     trace?: never;
   };
+  "/api/v1/invoices/{id}/audit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The invoice's entries in the tenant's hash-chained audit log */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AuditEvent"][];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/audit/verify": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Recompute every hash in the tenant's audit chain
+     * @description Pass `expectedHead` (a head you stored earlier) to also detect events cut from the end of the chain.
+     */
+    get: {
+      parameters: {
+        query?: {
+          expectedHead?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["AuditVerification"];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/integrations/slack/interactions": {
     parameters: {
       query?: never;
@@ -1268,6 +1473,24 @@ export interface components {
       /** @enum {string} */
       outcome: "approved" | "rejected" | "waiting_second_approval";
     };
+    AuditEventInput: {
+      seq: number;
+      /** Format: date-time */
+      at: string;
+      actor: string;
+      type: string;
+      summary: string;
+      hash: string;
+      prevHash: string;
+    };
+    AuditVerificationInput: {
+      valid: boolean;
+      checkedEvents: number;
+      head?: string;
+      brokenAt?: number;
+      /** @enum {string} */
+      reason?: "sequence_gap" | "prev_hash_mismatch" | "hash_mismatch" | "head_mismatch";
+    };
     MeInput: {
       /** Format: uuid */
       id: string;
@@ -1429,6 +1652,24 @@ export interface components {
       status: components["schemas"]["InvoiceStatus"];
       /** @enum {string} */
       outcome: "approved" | "rejected" | "waiting_second_approval";
+    };
+    AuditEvent: {
+      seq: number;
+      /** Format: date-time */
+      at: string;
+      actor: string;
+      type: string;
+      summary: string;
+      hash: string;
+      prevHash: string;
+    };
+    AuditVerification: {
+      valid: boolean;
+      checkedEvents: number;
+      head?: string;
+      brokenAt?: number;
+      /** @enum {string} */
+      reason?: "sequence_gap" | "prev_hash_mismatch" | "hash_mismatch" | "head_mismatch";
     };
     Me: {
       /** Format: uuid */
