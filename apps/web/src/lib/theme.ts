@@ -39,21 +39,25 @@ export function setTheme(theme: Theme, origin?: { x: number; y: number }) {
     Math.max(origin.y, innerHeight - origin.y),
   );
   const transition = document.startViewTransition(() => apply(theme));
-  void transition.ready.then(() => {
-    document.documentElement.animate(
-      {
-        clipPath: [
-          `circle(0px at ${origin.x}px ${origin.y}px)`,
-          `circle(${radius}px at ${origin.x}px ${origin.y}px)`,
-        ],
-      },
-      {
-        duration: 420,
-        easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-        pseudoElement: "::view-transition-new(root)",
-      },
-    );
-  });
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${origin.x}px ${origin.y}px)`,
+            `circle(${radius}px at ${origin.x}px ${origin.y}px)`,
+          ],
+        },
+        {
+          duration: 420,
+          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    })
+    .catch(() => {
+      // skipped transitions (hidden tab, rapid toggles) still apply the theme
+    });
 }
 
 export function useTheme(): Theme {
