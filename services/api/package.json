@@ -8,7 +8,7 @@
   "types": "./dist/app.d.ts",
   "scripts": {
     "build": "tsc -b",
-    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "dev": "cd ../.. && tsx watch --env-file-if-exists=.env services/api/src/main.ts",
     "start": "node dist/main.js",
     "openapi": "tsx src/scripts/write-openapi.ts",
     "openapi:check": "tsx src/scripts/write-openapi.ts --check"

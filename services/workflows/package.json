@@ -18,7 +18,7 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "dev": "tsx watch --env-file-if-exists=../../.env src/worker.ts",
+    "dev": "cd ../.. && tsx watch --env-file-if-exists=.env services/workflows/src/worker.ts",
     "start": "node dist/worker.js"
   },
   "dependencies": {

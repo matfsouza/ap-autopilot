@@ -19,3 +19,6 @@ reports/
 *.tsbuildinfo
 test-results/
 playwright-report/
+
+# Local blob storage for development
+.data/
