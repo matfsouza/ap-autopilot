@@ -10,7 +10,7 @@ const tones: Record<Tone, string> = {
 
 interface StampProps {
   label: string;
-  detail?: string;
+  detail?: string | undefined;
   tone?: Tone;
   animate?: boolean;
   className?: string;

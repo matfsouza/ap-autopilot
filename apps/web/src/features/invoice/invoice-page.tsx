@@ -1,5 +1,90 @@
-import { PageHeader } from "@/components/page-header";
+import { useQuery } from "@tanstack/react-query";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { invoiceQuery } from "@/api/queries";
+import { Skeleton } from "@/components/skeleton";
+import { StatusPill } from "@/components/status-pill";
+import { useMe } from "@/features/auth/session";
+import { cnpj, date, money } from "@/lib/format";
+import { ChecksPanel } from "./checks-panel";
+import { DecisionPanel } from "./decision-panel";
+import { DocumentPreview } from "./document-preview";
+import { FieldsPanel } from "./fields-panel";
+import { TimelinePanel } from "./timeline-panel";
+
+const route = getRouteApi("/app/notas/$invoiceId");
+const EDITABLE_STATUSES = new Set(["needs_review", "extracted", "validated", "pending_approval"]);
 
 export function InvoicePage() {
-  return <PageHeader title="Nota" />;
+  const { invoiceId } = route.useParams();
+  const me = useMe();
+  const { data: invoice, error } = useQuery(invoiceQuery(invoiceId));
+  const [highlight, setHighlight] = useState<string | null>(null);
+
+  if (error) throw error;
+
+  return (
+    <>
+      <Link
+        to="/notas"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink"
+      >
+        <ArrowLeft size={14} aria-hidden />
+        Notas
+      </Link>
+
+      {!invoice ? (
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-80" />
+          <div className="grid gap-4 xl:grid-cols-2">
+            <Skeleton className="h-[32rem]" />
+            <Skeleton className="h-[32rem]" />
+          </div>
+        </div>
+      ) : (
+        <>
+          <header className="flex flex-wrap items-end justify-between gap-4 pb-6">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-xl font-semibold">{invoice.supplierName}</h1>
+                <StatusPill status={invoice.status} />
+              </div>
+              <p className="tnum mt-1 text-ink-2">
+                NF {invoice.number} · CNPJ{" "}
+                <span className="font-mono text-[0.8125rem]">{cnpj(invoice.supplierCnpj)}</span>
+                {invoice.purchaseOrder ? ` · pedido ${invoice.purchaseOrder.number}` : null}
+              </p>
+            </div>
+            <dl className="flex gap-6 text-right">
+              <div>
+                <dt className="text-xs text-ink-3">Vencimento</dt>
+                <dd className="tnum font-medium">{date(invoice.dueDate)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-ink-3">Valor</dt>
+                <dd className="tnum text-xl font-semibold">{money(invoice.totalCentavos)}</dd>
+              </div>
+            </dl>
+          </header>
+
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="space-y-4 xl:sticky xl:top-6">
+              <DocumentPreview invoice={invoice} highlight={highlight} />
+            </div>
+            <div className="space-y-4">
+              <DecisionPanel invoice={invoice} me={me} />
+              <FieldsPanel
+                invoice={invoice}
+                canEdit={EDITABLE_STATUSES.has(invoice.status)}
+                onHighlight={setHighlight}
+              />
+              <ChecksPanel checks={invoice.checks} />
+              <TimelinePanel invoice={invoice} />
+            </div>
+          </div>
+        </>
+      )}
+    </>
+  );
 }
