@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
+import { useLiveEvents } from "@/api/live";
 import { metricsQuery } from "@/api/queries";
+import { LiveIndicator } from "@/components/live-indicator";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { ROLE_LABEL, useLogout, useMe } from "@/features/auth/session";
@@ -65,6 +67,7 @@ function UserCard() {
 }
 
 export function AppShell() {
+  useLiveEvents();
   const badges = useBadges();
 
   return (
@@ -104,6 +107,9 @@ export function AppShell() {
             ))}
           </ul>
         </nav>
+        <div className="px-4 pb-3">
+          <LiveIndicator />
+        </div>
         <div className="border-t border-rule p-2">
           <UserCard />
         </div>
@@ -113,7 +119,10 @@ export function AppShell() {
         <Link to="/" aria-label="AP Autopilot, visão geral">
           <Wordmark />
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-3">
+          <LiveIndicator compact />
+          <ThemeToggle />
+        </div>
       </header>
 
       <main
