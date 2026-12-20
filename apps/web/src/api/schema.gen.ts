@@ -1289,6 +1289,198 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/metrics/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Dashboard numbers for the tenant, with the last seven days in São Paulo time */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["MetricsSummary"];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Server-sent events: `invoice.updated` with { id, status, at }
+     * @description The stream closes after the access token lifetime; EventSource reconnects with the refreshed cookie.
+     */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "text/event-stream": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "text/event-stream": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "text/event-stream": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "text/event-stream": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "text/event-stream": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "text/event-stream": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "text/event-stream": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/integrations/slack/interactions": {
     parameters: {
       query?: never;
@@ -1491,6 +1683,23 @@ export interface components {
       /** @enum {string} */
       reason?: "sequence_gap" | "prev_hash_mismatch" | "hash_mismatch" | "head_mismatch";
     };
+    MetricsSummaryInput: {
+      byStatus: {
+        [key: string]: number;
+      };
+      autoApprovalRate: number;
+      medianProcessingSeconds: number;
+      fraudBlocked: number;
+      hoursSaved: number;
+      llmCostUsd: number;
+      last7Days: {
+        /** Format: date */
+        date: string;
+        received: number;
+        approved: number;
+        blocked: number;
+      }[];
+    };
     MeInput: {
       /** Format: uuid */
       id: string;
@@ -1670,6 +1879,23 @@ export interface components {
       brokenAt?: number;
       /** @enum {string} */
       reason?: "sequence_gap" | "prev_hash_mismatch" | "hash_mismatch" | "head_mismatch";
+    };
+    MetricsSummary: {
+      byStatus: {
+        [key: string]: number;
+      };
+      autoApprovalRate: number;
+      medianProcessingSeconds: number;
+      fraudBlocked: number;
+      hoursSaved: number;
+      llmCostUsd: number;
+      last7Days: {
+        /** Format: date */
+        date: string;
+        received: number;
+        approved: number;
+        blocked: number;
+      }[];
     };
     Me: {
       /** Format: uuid */
