@@ -1,15 +1,5 @@
-import {
-  bigint,
-  boolean,
-  date,
-  integer,
-  jsonb,
-  pgTable,
-  real,
-  text,
-  uuid,
-} from "drizzle-orm/pg-core";
-import { centavos, createdAt, id, quantity, timestamptz } from "./columns.js";
+import { bigint, boolean, date, integer, pgTable, real, text, uuid } from "drizzle-orm/pg-core";
+import { centavos, createdAt, id, json, quantity, timestamptz } from "./columns.js";
 import {
   approvalAction,
   checkSeverity,
@@ -61,7 +51,7 @@ export const invoiceFields = pgTable("invoice_fields", {
     .notNull()
     .references(() => invoices.id),
   name: text("name").notNull(),
-  value: jsonb("value").$type<unknown>(),
+  value: json<unknown>("value"),
   confidence: real("confidence").notNull(),
   evidence: text("evidence"),
   source: fieldSource("source").notNull(),
@@ -115,8 +105,8 @@ export const fieldCorrections = pgTable("field_corrections", {
     .notNull()
     .references(() => invoices.id),
   field: text("field").notNull(),
-  previousValue: jsonb("previous_value").$type<unknown>(),
-  correctedValue: jsonb("corrected_value").$type<unknown>(),
+  previousValue: json<unknown>("previous_value"),
+  correctedValue: json<unknown>("corrected_value"),
   previousConfidence: real("previous_confidence"),
   correctedBy: uuid("corrected_by")
     .notNull()

@@ -1,5 +1,5 @@
-import { bigint, date, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
-import { centavos, createdAt, id, timestamptz } from "./columns.js";
+import { bigint, date, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { centavos, createdAt, id, json, timestamptz } from "./columns.js";
 import { paymentStatus } from "./enums.js";
 import { invoices } from "./invoices.js";
 import { users } from "./tenancy.js";
@@ -60,7 +60,7 @@ export const auditEvents = pgTable("audit_events", {
   invoiceId: uuid("invoice_id").references(() => invoices.id),
   type: text("type").notNull(),
   actor: text("actor").notNull(),
-  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  payload: json<Record<string, unknown>>("payload").notNull(),
   prevHash: text("prev_hash").notNull(),
   hash: text("hash").notNull(),
   occurredAt: timestamptz("occurred_at").notNull(),
