@@ -57,7 +57,12 @@ export class AuditChain {
   /** Demo only: edit a past event in place, the way an attacker with database access would. */
   tamper(seq: number): ChainEvent | undefined {
     const event = this.events[seq - 1];
-    if (event) event.summary = event.summary.replace(/R\$ [\d.]+,\d{2}|$/, "R$ 1,00");
+    if (!event) return undefined;
+    const money = /R\$ [\d.]+,\d{2}/;
+    const edited = money.test(event.summary)
+      ? event.summary.replace(money, "R$ 1,00")
+      : event.summary.replace(/^NF [\d.]+/, "NF 000.000.001");
+    event.summary = edited === event.summary ? `${edited} (editado)` : edited;
     return event;
   }
 

@@ -521,5 +521,11 @@ export function seedInvoices(now: number, seed = 20261220): MockInvoice[] {
       invoices.push(invoice);
     }
   }
+  // Gaps between steps can run past "now" for recent invoices; nothing should be dated in the future.
+  for (const invoice of invoices) {
+    invoice.timeline = invoice.timeline.map((entry) =>
+      Date.parse(entry.at) > now ? { ...entry, at: iso(now - MINUTE) } : entry,
+    );
+  }
   return invoices.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
 }

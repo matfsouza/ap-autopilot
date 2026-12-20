@@ -35,3 +35,13 @@ describe("seedInvoices", () => {
     }
   });
 });
+
+describe("seed timelines", () => {
+  it("never dates an event after now", () => {
+    const now = Date.parse("2026-12-20T12:00:00Z");
+    const future = seedInvoices(now)
+      .flatMap((invoice) => invoice.timeline)
+      .filter((entry) => Date.parse(entry.at) > now);
+    expect(future).toEqual([]);
+  });
+});
