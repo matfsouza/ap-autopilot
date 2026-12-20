@@ -29,9 +29,7 @@ export function Stamp({ label, detail, tone = "ok", animate = true, className }:
     >
       <span className="text-sm font-black tracking-[0.12em]">{label}</span>
       {detail ? (
-        <span className="mt-1 font-mono text-[0.625rem] tracking-normal normal-case opacity-80">
-          {detail}
-        </span>
+        <span className="mt-1 font-mono text-[0.625rem] tracking-normal normal-case">{detail}</span>
       ) : null}
     </span>
   );
