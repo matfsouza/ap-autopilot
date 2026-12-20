@@ -99,12 +99,11 @@ describe("isFullyApproved", () => {
   it("needs one approval under the dual threshold and two above it", () => {
     expect(approvalsNeeded(centavos(10_000_000), policy)).toBe(1);
     expect(approvalsNeeded(centavos(10_000_001), policy)).toBe(2);
-    expect(
-      approvalsNeeded(centavos(10_000_001), {
-        ...policy,
-        dualApprovalAbove: undefined,
-      } as ApprovalPolicy),
-    ).toBe(1);
+    const single: ApprovalPolicy = {
+      autoApproveLimit: policy.autoApproveLimit,
+      limits: policy.limits,
+    };
+    expect(approvalsNeeded(centavos(10_000_001), single)).toBe(1);
   });
 
   it("ignores approvals that should never have been recorded", () => {
