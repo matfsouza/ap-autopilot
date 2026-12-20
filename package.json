@@ -1,0 +1,36 @@
+{
+  "name": "ap-autopilot",
+  "private": true,
+  "description": "Accounts-payable automation: AI-read invoices, fraud checks, approvals and reconciliation.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev:infra": "docker compose -f infra/docker-compose.yml up -d",
+    "dev:infra:down": "docker compose -f infra/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}
