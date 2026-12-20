@@ -7,6 +7,7 @@ const src = (pkg: string) =>
 export const workspaceAliases = {
   "@ap/domain": src("domain"),
   "@ap/blobs": src("blobs"),
+  "@ap/telemetry": src("telemetry"),
   "@ap/db/testing": fileURLToPath(new URL("./packages/db/src/testing.ts", import.meta.url)),
   "@ap/db": src("db"),
   "@ap/workflows/client": fileURLToPath(
