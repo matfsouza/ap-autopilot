@@ -27,6 +27,9 @@ import { InvoiceEventHub } from "./events/hub.js";
 import { eventRoutes } from "./events/routes.js";
 import { invoiceRoutes } from "./invoices/routes.js";
 import { metricsRoutes } from "./metrics/routes.js";
+import { PurchaseOrderService } from "./purchasing/orders.js";
+import { purchasingRoutes } from "./purchasing/routes.js";
+import { SupplierService } from "./purchasing/suppliers.js";
 import { reconciliationRoutes } from "./reconciliation/routes.js";
 import { ReconciliationService } from "./reconciliation/service.js";
 import { authRoutes } from "./routes/auth.js";
@@ -108,6 +111,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await api.register(reconciliationRoutes, {
         reconciliation,
         maxUploadBytes: config.maxUploadBytes,
+      });
+      await api.register(purchasingRoutes, {
+        suppliers: new SupplierService(db.db, deps.now),
+        orders: new PurchaseOrderService(db.db, deps.now),
       });
       await api.register(metricsRoutes, { db: db.db, now: deps.now });
       await api.register(eventRoutes, {
