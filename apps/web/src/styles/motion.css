@@ -22,3 +22,90 @@
   animation-duration: 180ms;
   animation-timing-function: var(--ease-out);
 }
+
+@layer components {
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .spinner {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 9999px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: spin 600ms linear infinite;
+  }
+
+  .skeleton {
+    background: var(--well);
+    animation: breathe 1.4s ease-in-out infinite;
+  }
+
+  .status-pill {
+    transition:
+      background-color 240ms ease,
+      color 240ms ease;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@layer components {
+  .stamp {
+    rotate: -6deg;
+    mix-blend-mode: multiply;
+    mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgb(0 0 0 / 0.82) 100%);
+  }
+
+  [data-theme="dark"] .stamp {
+    mix-blend-mode: screen;
+  }
+
+  .stamp-land {
+    animation: stamp-land 420ms var(--ease-out) both;
+    animation-delay: var(--stamp-delay, 0ms);
+  }
+}
+
+@keyframes stamp-land {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@layer components {
+  .showcase-sheet {
+    animation: rise 520ms var(--ease-out) both;
+  }
+
+  .showcase-check {
+    animation: rise 320ms var(--ease-out) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
