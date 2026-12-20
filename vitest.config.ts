@@ -18,6 +18,9 @@ export default defineConfig({
       provider: "v8",
       include: ["packages/*/src/**", "apps/web/src/**"],
       exclude: ["apps/web/src/mocks/**", "**/*.test.{ts,tsx}"],
+      thresholds: {
+        "packages/domain/src/**": { statements: 95, branches: 95, functions: 95, lines: 95 },
+      },
     },
   },
 });
