@@ -1,8 +1,17 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/domain" },
-    { "path": "packages/db" },
-    { "path": "services/api" }
+    {
+      "path": "packages/domain"
+    },
+    {
+      "path": "packages/blobs"
+    },
+    {
+      "path": "packages/db"
+    },
+    {
+      "path": "services/api"
+    }
   ]
 }

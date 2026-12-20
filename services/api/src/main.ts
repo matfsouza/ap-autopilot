@@ -1,7 +1,7 @@
 import { createDb } from "@ap/db";
 import { sql } from "drizzle-orm";
 import { buildApp } from "./app.js";
-import { LocalBlobStore } from "./blobs/local.js";
+import { LocalBlobStore } from "@ap/blobs";
 import { loadConfig } from "./config.js";
 import { RecordingWorkflowGateway } from "./workflows/gateway.js";
 

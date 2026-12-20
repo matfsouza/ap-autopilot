@@ -1,5 +1,5 @@
 import type { DbHandle } from "@ap/db";
-import type { BlobStore } from "./blobs/blob-store.js";
+import type { BlobStore } from "@ap/blobs";
 import type { Config } from "./config.js";
 import type { InvoiceWorkflowGateway } from "./workflows/gateway.js";
 

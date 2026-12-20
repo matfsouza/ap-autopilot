@@ -6,6 +6,7 @@ const src = (pkg: string) =>
 // Point workspace packages at their sources so tests never run against a stale dist/.
 export const workspaceAliases = {
   "@ap/domain": src("domain"),
+  "@ap/blobs": src("blobs"),
   "@ap/db/testing": fileURLToPath(new URL("./packages/db/src/testing.ts", import.meta.url)),
   "@ap/db": src("db"),
 };

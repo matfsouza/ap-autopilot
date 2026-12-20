@@ -3,7 +3,7 @@ import multipart from "@fastify/multipart";
 import { eq } from "drizzle-orm";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { principalOf, requireAuth } from "../auth/plugin.js";
-import type { BlobStore } from "../blobs/blob-store.js";
+import type { BlobStore } from "@ap/blobs";
 import { badRequest, notFound, problemResponses, ProblemSchema } from "../problem.js";
 import type { InvoiceIntake } from "./intake.js";
 import { getInvoiceDetail, listInvoices } from "./queries.js";
