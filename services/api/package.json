@@ -14,8 +14,10 @@
     "openapi:check": "tsx src/scripts/write-openapi.ts --check"
   },
   "dependencies": {
+    "@ap/blobs": "*",
     "@ap/db": "*",
     "@ap/domain": "*",
+    "@ap/workflows": "*",
     "@fastify/cookie": "^11.1.6",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.1",

@@ -1,5 +1,5 @@
 import { createDb } from "@ap/db";
-import { MemoryBlobStore } from "../blobs/local.js";
+import { MemoryBlobStore } from "@ap/blobs";
 import { loadConfig, type Config } from "../config.js";
 import type { AppDeps } from "../deps.js";
 import { RecordingWorkflowGateway } from "../workflows/gateway.js";

@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isUniqueViolation } from "./errors.js";
-import { auditEvents, invoices, payments } from "./schema/index.js";
+import { auditEvents, invoiceFields, invoices, payments } from "./schema/index.js";
 import { withTenant } from "./tenant.js";
 import { createTestDatabase, type TestDatabase } from "./testing.js";
 import { insertTenant, postgresMessage } from "./test/fixtures.js";
@@ -77,6 +77,32 @@ describe("database invariants", () => {
     );
     expect(columns.length).toBeGreaterThanOrEqual(9);
     expect(new Set(columns.map((c) => c.data_type))).toEqual(new Set(["bigint"]));
+  });
+
+  it("keeps json strings that look like numbers as strings", async () => {
+    const linha = "34191091233456781234156789012301815000000115000";
+    await withTenant(t.db, ctx.tenant.id, (tx) =>
+      tx.insert(invoiceFields).values([
+        {
+          tenantId: ctx.tenant.id,
+          invoiceId,
+          name: "linha_digitavel",
+          value: linha,
+          confidence: 1,
+          source: "llm",
+        },
+        {
+          tenantId: ctx.tenant.id,
+          invoiceId,
+          name: "series",
+          value: "001",
+          confidence: 1,
+          source: "llm",
+        },
+      ]),
+    );
+    const rows = await withTenant(t.db, ctx.tenant.id, (tx) => tx.select().from(invoiceFields));
+    expect(rows.map((r) => r.value).sort()).toEqual(["001", linha]);
   });
 
   it("keeps the audit log append-only", async () => {
