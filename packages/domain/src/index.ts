@@ -12,3 +12,5 @@ export * from "./cpf.js";
 export * from "./check-digits.js";
 export * from "./boleto.js";
 export * from "./pix.js";
+export * from "./matching.js";
+export * from "./approval.js";
