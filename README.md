@@ -42,7 +42,7 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 
 | Layer               | Technology                                                                    |
 | ------------------- | ----------------------------------------------------------------------------- |
-| Dashboard           | Next.js · TypeScript · shadcn/ui                                              |
+| Dashboard           | Vite · React · TypeScript · TanStack Router/Query · Tailwind (ADR 0010)       |
 | API + workflows     | Node.js · TypeScript · **Temporal**                                           |
 | Document extraction | Python · FastAPI · provider-agnostic LLM (Gemini, Ollama, Claude — ADR 0005)  |
 | Data                | PostgreSQL                                                                    |
@@ -64,7 +64,7 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 ## Repository layout
 
 ```
-apps/       web dashboard (Next.js)
+apps/       web dashboard (Vite + React)
 services/   api + workflows (TypeScript), extractor (Python)
 infra/      docker compose, Terraform
 docs/       architecture, ADRs, roadmap, runbook
