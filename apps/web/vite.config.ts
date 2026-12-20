@@ -1,21 +1,60 @@
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv, type Plugin, type UserConfig } from "vite";
 
 const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-export default defineConfig({
-  base: process.env.BASE_PATH ?? "/",
-  plugins: [react(), tailwindcss()],
-  resolve: {
-    alias: {
-      "@": fromHere("./src"),
-      "@ap/domain": fromHere("../../packages/domain/src/index.ts"),
+/**
+ * Production builds get a strict CSP meta tag. Dev is left alone because
+ * Vite injects inline styles and an HMR client there.
+ */
+function contentSecurityPolicy(apiOrigin: string | undefined): Plugin {
+  const connect = ["'self'", apiOrigin].filter(Boolean).join(" ");
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    `connect-src ${connect}`,
+    "worker-src 'self'",
+    "frame-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+  ].join("; ");
+  return {
+    name: "ap:csp",
+    apply: "build",
+    transformIndexHtml: () => [
+      {
+        tag: "meta",
+        attrs: { "http-equiv": "Content-Security-Policy", content: policy },
+        injectTo: "head-prepend",
+      },
+    ],
+  };
+}
+
+export function createViteConfig(mode: string): UserConfig {
+  const env = loadEnv(mode, process.cwd(), "VITE_");
+  const apiOrigin = env.VITE_API_URL ? new URL(env.VITE_API_URL).origin : undefined;
+  return {
+    base: process.env.BASE_PATH ?? "/",
+    plugins: [react(), tailwindcss(), contentSecurityPolicy(apiOrigin)],
+    resolve: {
+      alias: {
+        "@": fromHere("./src"),
+        "@ap/domain": fromHere("../../packages/domain/src/index.ts"),
+      },
     },
-  },
-  build: {
-    target: "es2023",
-    sourcemap: true,
-  },
-});
+    build: {
+      target: "es2023",
+      sourcemap: true,
+      manifest: true,
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => createViteConfig(mode));
