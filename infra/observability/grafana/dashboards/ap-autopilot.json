@@ -80,7 +80,7 @@
       "id": 2,
       "type": "stat",
       "title": "Invoices processed",
-      "description": "Invoices that got a decision (auto-approved, sent for approval or blocked).",
+      "description": "Invoices that got a decision: auto-approved, sent for approval, sent to review or blocked.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "ap-ops"
@@ -101,7 +101,7 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-          "rawSql": "select count(distinct invoice_id) as processed\nfrom ops.invoice_milestones\nwhere status in ('auto_approved', 'pending_approval', 'blocked') and $__timeFilter(at)"
+          "rawSql": "select count(distinct invoice_id) as processed\nfrom ops.invoice_milestones\nwhere status in ('auto_approved', 'pending_approval', 'needs_review', 'blocked') and $__timeFilter(at)"
         }
       ],
       "options": {

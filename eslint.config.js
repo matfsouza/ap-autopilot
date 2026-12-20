@@ -34,6 +34,19 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   {
+    // k6 runs these in its own runtime, not Node.
+    files: ["infra/k6/**/*.js"],
+    languageOptions: {
+      globals: {
+        __ENV: "readonly",
+        __VU: "readonly",
+        __ITER: "readonly",
+        open: "readonly",
+        TextEncoder: "readonly",
+      },
+    },
+  },
+  {
     files: ["apps/web/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
     plugins: { "react-hooks": reactHooks },

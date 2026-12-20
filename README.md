@@ -121,6 +121,10 @@ npm run evals                 # agent-eval-ci suites, see docs/evals.md
 
 `npm run dev:infra:reset` drops the volumes if you want to start over.
 
+## Deploying
+
+The production stack runs on a single Oracle Cloud Always Free Ampere VM with Docker Compose: Postgres-backed Temporal, Caddy with automatic HTTPS, and an optional OpenTelemetry, Tempo, Prometheus and Grafana profile. [docs/deploy.md](docs/deploy.md) walks through the account, Terraform, DNS, first deploy, backups, rollback and the k6 load test.
+
 ## Repository layout
 
 ```
