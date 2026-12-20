@@ -25,7 +25,7 @@ async def provider():
             api_key="a-key",
             model="claude-test",
             base_url="https://anthropic.test",
-            api_version="2023-06-01",
+            api_version="2026-10-21",
             max_tokens=2048,
             prices=Prices(input_usd_per_mtok=3, output_usd_per_mtok=15),
         )
@@ -58,7 +58,7 @@ async def test_sends_the_pdf_as_a_document_block(provider, httpx_mock):
 
     request = httpx_mock.get_request()
     assert request.headers["x-api-key"] == "a-key"
-    assert request.headers["anthropic-version"] == "2023-06-01"
+    assert request.headers["anthropic-version"] == "2026-10-21"
     body = json.loads(request.read())
     block = body["messages"][0]["content"][0]
     assert block == {

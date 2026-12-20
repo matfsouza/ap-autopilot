@@ -38,6 +38,11 @@ async def test_paid_providers_refuse_to_start_without_a_key(client, name):
         build_provider(Settings(_env_file=None, llm_provider=name), client)
 
 
+def test_anthropic_version_defaults_to_the_one_agent_eval_ci_sends():
+    # Keep in sync with ANTHROPIC_API_VERSION in agent-eval-ci (src/judges/anthropic.ts).
+    assert Settings(_env_file=None).anthropic_version == "2026-10-21"
+
+
 def test_api_keys_never_show_up_in_settings_repr():
     settings = Settings(
         _env_file=None, gemini_api_key="super-secret", anthropic_api_key="also-secret"
