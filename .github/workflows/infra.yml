@@ -1,0 +1,79 @@
+name: Infra
+
+on:
+  push:
+    branches: [main]
+    paths: ["infra/**", ".dockerignore", ".github/workflows/infra.yml"]
+  pull_request:
+    paths: ["infra/**", ".dockerignore", ".github/workflows/infra.yml"]
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Terraform (OCI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform/oci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+      - run: terraform fmt -check -recursive -diff
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+
+  compose:
+    name: Production compose files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stack without and with the observability profile
+        run: |
+          docker compose --env-file infra/prod.env.example -f infra/docker-compose.prod.yml config --quiet
+          docker compose --env-file infra/prod.env.example -f infra/docker-compose.prod.yml \
+            --profile observability config --quiet
+      - name: Caddyfile
+        run: |
+          docker run --rm -v "$PWD/infra/caddy:/etc/caddy:ro" caddy:2.11.9-alpine \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Shell scripts
+        run: shellcheck infra/postgres/init/*.sh infra/temporal/*.sh
+
+  images:
+    name: Build ${{ matrix.image }} image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: api
+            file: infra/docker/node.Dockerfile
+            target: api
+          - image: worker
+            file: infra/docker/node.Dockerfile
+            target: worker
+          - image: web
+            file: infra/docker/web.Dockerfile
+            target: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
