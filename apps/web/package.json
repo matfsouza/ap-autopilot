@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "size": "node scripts/check-size.ts"
+    "size": "node scripts/check-size.ts",
+    "gen:api": "openapi-typescript ../../services/api/openapi.json -o src/api/schema.gen.ts && prettier --write src/api/schema.gen.ts"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -23,6 +24,8 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
+    "msw": "^3.0.12",
+    "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.4"
   },

@@ -1,7 +1,12 @@
+import type { components, paths } from "./schema.gen";
+
 /*
-  Hand-written mirror of docs/contract until services/api publishes openapi.json.
-  Keep names identical to the API so the switch to generated types is a rename.
+  Types the API already publishes come from openapi.json (npm run gen:api).
+  The rest mirror the contract note until their routes land; keep the names
+  identical so each switch is a one-line change.
 */
+
+type Schemas = components["schemas"];
 
 export type InvoiceStatus =
   | "received"
@@ -17,15 +22,10 @@ export type InvoiceStatus =
   | "paid"
   | "reconciled";
 
-export type Role = "analyst" | "manager" | "director";
-
-export interface Me {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  approvalLimitCentavos: number;
-}
+export type Me = Schemas["Me"];
+export type Role = Me["role"];
+export type LoginRequest =
+  paths["/api/v1/auth/login"]["post"]["requestBody"]["content"]["application/json"];
 
 export interface InvoiceSummary {
   id: string;
@@ -175,9 +175,4 @@ export interface UploadAccepted {
   status: InvoiceStatus;
 }
 
-export interface ProblemDetails {
-  type: string;
-  title: string;
-  status: number;
-  detail?: string;
-}
+export type ProblemDetails = Schemas["Problem"];
