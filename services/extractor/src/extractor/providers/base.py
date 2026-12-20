@@ -38,3 +38,17 @@ def parse_model_json(text: str) -> RawExtraction:
         return RawExtraction.model_validate(data)
     except (json.JSONDecodeError, ValidationError) as exc:
         raise ProviderError("the model answer did not match the schema", retryable=True) from exc
+
+
+@dataclass(frozen=True, slots=True)
+class Prices:
+    input_usd_per_mtok: float = 0.0
+    output_usd_per_mtok: float = 0.0
+
+    def usage(self, input_tokens: int, output_tokens: int) -> Usage:
+        cost = (
+            input_tokens * self.input_usd_per_mtok + output_tokens * self.output_usd_per_mtok
+        ) / 1_000_000
+        return Usage(
+            input_tokens=input_tokens, output_tokens=output_tokens, cost_usd=round(cost, 6)
+        )

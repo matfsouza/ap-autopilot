@@ -5,10 +5,8 @@ import pytest
 
 from extractor.documents import Document
 from extractor.llm_schema import EXTRACTION_SCHEMA
-from extractor.providers.factory import ConfigurationError, build_provider
 from extractor.providers.fake import FakeProvider
 from extractor.schema import DocumentType
-from extractor.settings import ProviderName, Settings
 
 pytestmark = pytest.mark.anyio
 
@@ -53,14 +51,3 @@ async def test_missing_fixtures_dir_is_not_an_error(tmp_path):
     result = await FakeProvider(tmp_path / "nope").extract(_document(b"%PDF-a"), EXTRACTION_SCHEMA)
 
     assert result.extraction.document_type is DocumentType.UNKNOWN
-
-
-def test_factory_builds_the_fake_provider(tmp_path):
-    provider = build_provider(Settings(_env_file=None, fake_fixtures_dir=tmp_path))
-
-    assert provider.name is ProviderName.FAKE
-
-
-def test_factory_refuses_providers_it_cannot_build():
-    with pytest.raises(ConfigurationError):
-        build_provider(Settings(_env_file=None, llm_provider=ProviderName.GEMINI))

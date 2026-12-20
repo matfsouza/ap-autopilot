@@ -20,6 +20,7 @@ dev = [
     "mypy>=1.14",
     "pytest>=8.3",
     "pytest-cov>=6.0",
+    "pytest-httpx>=0.36.2",
     "reportlab>=4.2",
     "ruff>=0.9",
 ]
@@ -45,6 +46,9 @@ ignore = [
     "PLR2004",
     "TRY003",
 ]
+
+[tool.ruff.lint.pylint]
+max-args = 8
 
 [tool.ruff.lint.isort]
 known-first-party = ["extractor", "scripts", "tests"]
