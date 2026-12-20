@@ -55,6 +55,7 @@ export function createViteConfig(mode: string): UserConfig {
         // Only the pure modules: the package barrel also exports node-only NF-e signature code.
         "@ap/domain/money": fromHere("../../packages/domain/src/money.ts"),
         "@ap/domain/cnpj": fromHere("../../packages/domain/src/cnpj.ts"),
+        "@ap/domain/check-result": fromHere("../../packages/domain/src/check-result.ts"),
       },
     },
     build: {
