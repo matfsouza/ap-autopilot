@@ -1,103 +1,31 @@
+import type { components, paths } from "./schema.gen";
+
 /*
-  Hand-written mirror of docs/contract until services/api publishes openapi.json.
-  Keep names identical to the API so the switch to generated types is a rename.
+  Types the API already publishes come from openapi.json (npm run gen:api).
+  The rest mirror the contract note until their routes land; keep the names
+  identical so each switch is a one-line change.
 */
 
-export type InvoiceStatus =
-  | "received"
-  | "extracted"
-  | "needs_review"
-  | "validated"
-  | "blocked"
-  | "auto_approved"
-  | "pending_approval"
-  | "approved"
-  | "rejected"
-  | "scheduled"
-  | "paid"
-  | "reconciled";
+type Schemas = components["schemas"];
 
-export type Role = "analyst" | "manager" | "director";
+export type Me = Schemas["Me"];
+export type Role = Me["role"];
+export type LoginRequest =
+  paths["/api/v1/auth/login"]["post"]["requestBody"]["content"]["application/json"];
 
-export interface Me {
-  id: string;
-  name: string;
-  email: string;
-  role: Role;
-  approvalLimitCentavos: number;
-}
-
-export interface InvoiceSummary {
-  id: string;
-  status: InvoiceStatus;
-  supplierName: string;
-  supplierCnpj: string;
-  number: string;
-  totalCentavos: number;
-  dueDate: string | null;
-  receivedAt: string;
-  flags: string[];
-}
-
-export type FieldSource = "xml" | "llm" | "human";
-export type CheckSeverity = "info" | "review" | "block";
-export type Decision = "block" | "needs_review" | "auto_approve" | "pending_approval";
-
-export interface ExtractedField {
-  name: string;
-  value: unknown;
-  confidence: number;
-  evidence: string | null;
-  source: FieldSource;
-}
-
-export interface LineItem {
-  description: string;
-  quantity: number;
-  unitPriceCentavos: number;
-  totalCentavos: number;
-}
-
-export interface Check {
-  code: string;
-  passed: boolean;
-  severity: CheckSeverity;
-  reason: string;
-}
-
-export interface Approval {
-  by: string;
-  role: string;
-  action: "approve" | "reject";
-  at: string;
-  comment: string | null;
-}
-
-export interface Payment {
-  scheduledFor: string;
-  status: "scheduled" | "paid";
-  paidAt: string | null;
-}
-
-export interface TimelineEntry {
-  at: string;
-  type: string;
-  summary: string;
-}
-
-export interface InvoiceDetail extends InvoiceSummary {
-  source: "nfe_xml" | "llm";
-  series: string | null;
-  issueDate: string | null;
-  fields: ExtractedField[];
-  items: LineItem[];
-  checks: Check[];
-  decision: Decision | null;
-  purchaseOrder: { id: string; number: string; totalCentavos: number } | null;
-  approvals: Approval[];
-  payment: Payment | null;
-  timeline: TimelineEntry[];
-}
+export type InvoiceStatus = Schemas["InvoiceStatus"];
+export type InvoiceSummary = Schemas["InvoiceSummary"];
+export type InvoiceDetail = Schemas["InvoiceDetail"];
+export type ExtractedField = InvoiceDetail["fields"][number];
+export type FieldSource = ExtractedField["source"];
+export type LineItem = InvoiceDetail["items"][number];
+export type Check = InvoiceDetail["checks"][number];
+export type CheckSeverity = Check["severity"];
+export type Decision = NonNullable<InvoiceDetail["decision"]>;
+export type Approval = InvoiceDetail["approvals"][number];
+export type Payment = NonNullable<InvoiceDetail["payment"]>;
+export type TimelineEntry = InvoiceDetail["timeline"][number];
+export type UploadAccepted = Schemas["UploadAccepted"];
 
 export interface Page<T> {
   items: T[];
@@ -170,14 +98,4 @@ export interface AuditVerification {
   brokenAt?: number;
 }
 
-export interface UploadAccepted {
-  id: string;
-  status: InvoiceStatus;
-}
-
-export interface ProblemDetails {
-  type: string;
-  title: string;
-  status: number;
-  detail?: string;
-}
+export type ProblemDetails = Schemas["Problem"];

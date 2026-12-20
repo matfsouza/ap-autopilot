@@ -125,6 +125,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Generated API types match openapi.json
+        run: |
+          npm run gen:api -w @ap/web
+          git diff --exit-code apps/web/src/api/schema.gen.ts
       - run: npm run build -w @ap/web
       - run: npm run size -w @ap/web
       - run: npm run build:demo -w @ap/web
