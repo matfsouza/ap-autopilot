@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { msw } from "msw/vite";
 import { defineConfig, loadEnv, type Plugin, type UserConfig } from "vite";
 
 const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -42,7 +43,12 @@ export function createViteConfig(mode: string): UserConfig {
   const apiOrigin = env.VITE_API_URL ? new URL(env.VITE_API_URL).origin : undefined;
   return {
     base: process.env.BASE_PATH ?? "/",
-    plugins: [react(), tailwindcss(), contentSecurityPolicy(apiOrigin)],
+    plugins: [
+      react(),
+      tailwindcss(),
+      contentSecurityPolicy(apiOrigin),
+      mode === "demo" ? msw() : null,
+    ],
     resolve: {
       alias: {
         "@": fromHere("./src"),
