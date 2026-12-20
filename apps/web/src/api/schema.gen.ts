@@ -170,6 +170,15 @@ export interface paths {
           };
         };
         /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
         422: {
           headers: {
             [name: string]: unknown;
@@ -252,6 +261,15 @@ export interface paths {
         };
         /** @description Default Response */
         409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
           headers: {
             [name: string]: unknown;
           };
@@ -387,6 +405,15 @@ export interface paths {
           };
         };
         /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
         422: {
           headers: {
             [name: string]: unknown;
@@ -394,6 +421,339 @@ export interface paths {
           content: {
             "application/json": components["schemas"]["Problem"];
           };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/invoices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List invoices, newest first, with keyset pagination */
+    get: {
+      parameters: {
+        query?: {
+          status?: components["schemas"]["InvoiceStatusInput"];
+          q?: string;
+          cursor?: string;
+          limit?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["InvoiceList"];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Upload an NF-e XML, PDF or image (multipart field `file`, up to 10 MB) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        202: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["UploadAccepted"];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/invoices/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Everything known about one invoice */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["InvoiceDetail"];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/invoices/{id}/document": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Download the original document */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
         };
       };
     };
@@ -420,6 +780,111 @@ export interface components {
         path: string;
         message: string;
       }[];
+      /** Format: uuid */
+      invoiceId?: string;
+    };
+    /** @enum {string} */
+    InvoiceStatusInput:
+      | "received"
+      | "extracted"
+      | "needs_review"
+      | "validated"
+      | "blocked"
+      | "auto_approved"
+      | "pending_approval"
+      | "approved"
+      | "rejected"
+      | "scheduled"
+      | "paid"
+      | "reconciled";
+    InvoiceSummaryInput: {
+      /** Format: uuid */
+      id: string;
+      status: components["schemas"]["InvoiceStatusInput"];
+      supplierName: string;
+      supplierCnpj: string;
+      number: string;
+      totalCentavos: number;
+      dueDate: string | null;
+      /** Format: date-time */
+      receivedAt: string;
+      flags: string[];
+    };
+    InvoiceDetailInput: {
+      /** Format: uuid */
+      id: string;
+      status: components["schemas"]["InvoiceStatusInput"];
+      supplierName: string;
+      supplierCnpj: string;
+      number: string;
+      totalCentavos: number;
+      dueDate: string | null;
+      /** Format: date-time */
+      receivedAt: string;
+      flags: string[];
+      /** @enum {string} */
+      source: "nfe_xml" | "llm";
+      series: string | null;
+      issueDate: string | null;
+      fields: {
+        name: string;
+        value: unknown;
+        confidence: number;
+        evidence: string | null;
+        /** @enum {string} */
+        source: "xml" | "llm" | "human";
+      }[];
+      items: {
+        description: string;
+        quantity: number;
+        unitPriceCentavos: number;
+        totalCentavos: number;
+      }[];
+      checks: {
+        code: string;
+        passed: boolean;
+        /** @enum {string} */
+        severity: "info" | "review" | "block";
+        reason: string;
+      }[];
+      decision: ("block" | "needs_review" | "auto_approve" | "pending_approval") | null;
+      purchaseOrder: {
+        /** Format: uuid */
+        id: string;
+        number: string;
+        totalCentavos: number;
+      } | null;
+      approvals: {
+        by: string;
+        /** @enum {string} */
+        role: "analyst" | "manager" | "director";
+        /** @enum {string} */
+        action: "approve" | "reject";
+        /** Format: date-time */
+        at: string;
+        comment: string | null;
+      }[];
+      payment: {
+        scheduledFor: string;
+        /** @enum {string} */
+        status: "scheduled" | "paid";
+        paidAt: string | null;
+      } | null;
+      timeline: {
+        /** Format: date-time */
+        at: string;
+        type: string;
+        summary: string;
+      }[];
+    };
+    InvoiceListInput: {
+      items: components["schemas"]["InvoiceSummaryInput"][];
+      nextCursor: string | null;
+    };
+    UploadAcceptedInput: {
+      /** Format: uuid */
+      id: string;
+      status: components["schemas"]["InvoiceStatusInput"];
     };
     MeInput: {
       /** Format: uuid */
@@ -448,6 +913,111 @@ export interface components {
         path: string;
         message: string;
       }[];
+      /** Format: uuid */
+      invoiceId?: string;
+    };
+    /** @enum {string} */
+    InvoiceStatus:
+      | "received"
+      | "extracted"
+      | "needs_review"
+      | "validated"
+      | "blocked"
+      | "auto_approved"
+      | "pending_approval"
+      | "approved"
+      | "rejected"
+      | "scheduled"
+      | "paid"
+      | "reconciled";
+    InvoiceSummary: {
+      /** Format: uuid */
+      id: string;
+      status: components["schemas"]["InvoiceStatus"];
+      supplierName: string;
+      supplierCnpj: string;
+      number: string;
+      totalCentavos: number;
+      dueDate: string | null;
+      /** Format: date-time */
+      receivedAt: string;
+      flags: string[];
+    };
+    InvoiceDetail: {
+      /** Format: uuid */
+      id: string;
+      status: components["schemas"]["InvoiceStatus"];
+      supplierName: string;
+      supplierCnpj: string;
+      number: string;
+      totalCentavos: number;
+      dueDate: string | null;
+      /** Format: date-time */
+      receivedAt: string;
+      flags: string[];
+      /** @enum {string} */
+      source: "nfe_xml" | "llm";
+      series: string | null;
+      issueDate: string | null;
+      fields: {
+        name: string;
+        value: unknown;
+        confidence: number;
+        evidence: string | null;
+        /** @enum {string} */
+        source: "xml" | "llm" | "human";
+      }[];
+      items: {
+        description: string;
+        quantity: number;
+        unitPriceCentavos: number;
+        totalCentavos: number;
+      }[];
+      checks: {
+        code: string;
+        passed: boolean;
+        /** @enum {string} */
+        severity: "info" | "review" | "block";
+        reason: string;
+      }[];
+      decision: ("block" | "needs_review" | "auto_approve" | "pending_approval") | null;
+      purchaseOrder: {
+        /** Format: uuid */
+        id: string;
+        number: string;
+        totalCentavos: number;
+      } | null;
+      approvals: {
+        by: string;
+        /** @enum {string} */
+        role: "analyst" | "manager" | "director";
+        /** @enum {string} */
+        action: "approve" | "reject";
+        /** Format: date-time */
+        at: string;
+        comment: string | null;
+      }[];
+      payment: {
+        scheduledFor: string;
+        /** @enum {string} */
+        status: "scheduled" | "paid";
+        paidAt: string | null;
+      } | null;
+      timeline: {
+        /** Format: date-time */
+        at: string;
+        type: string;
+        summary: string;
+      }[];
+    };
+    InvoiceList: {
+      items: components["schemas"]["InvoiceSummary"][];
+      nextCursor: string | null;
+    };
+    UploadAccepted: {
+      /** Format: uuid */
+      id: string;
+      status: components["schemas"]["InvoiceStatus"];
     };
     Me: {
       /** Format: uuid */
