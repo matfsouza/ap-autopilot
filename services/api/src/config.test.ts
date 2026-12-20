@@ -34,3 +34,15 @@ describe("loadConfig", () => {
     );
   });
 });
+
+describe("DEMO_MODE", () => {
+  it("is off unless asked for", () => {
+    expect(loadConfig(base).demoMode).toBe(false);
+  });
+
+  it("cannot be combined with production", () => {
+    expect(() => loadConfig({ ...base, NODE_ENV: "production", DEMO_MODE: "true" })).toThrow(
+      /DEMO_MODE/,
+    );
+  });
+});
