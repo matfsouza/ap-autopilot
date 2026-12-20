@@ -19,7 +19,7 @@ const ConfigSchema = z
     TEMPORAL_ADDRESS: z.string().default("localhost:7233"),
     TEMPORAL_NAMESPACE: z.string().default("default"),
     TEMPORAL_TASK_QUEUE: z.string().default("invoices"),
-    WEB_ORIGIN: z.url().default("http://localhost:3000"),
+    WEB_ORIGIN: z.url().default("http://localhost:5173"),
     JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
     ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_SECONDS: z.coerce

@@ -10,7 +10,7 @@ describe("loadConfig", () => {
   it("applies defaults for local development", () => {
     const config = loadConfig(base);
     expect(config.port).toBe(3001);
-    expect(config.webOrigin).toBe("http://localhost:3000");
+    expect(config.webOrigin).toBe("http://localhost:5173");
     expect(config.auth.cookieSecure).toBe(false);
     expect(config.maxUploadBytes).toBe(10 * 1024 * 1024);
   });
