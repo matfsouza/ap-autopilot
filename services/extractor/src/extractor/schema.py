@@ -51,6 +51,26 @@ class LineItem(BaseModel):
     total_centavos: Centavos = Field(ge=0)
 
 
+class WarningCode(StrEnum):
+    INVALID_CNPJ = "invalid_cnpj"
+    INVALID_LINHA_DIGITAVEL = "invalid_linha_digitavel"
+    UNPARSEABLE_VALUE = "unparseable_value"
+    TOTAL_DIFFERS_FROM_ITEMS = "total_differs_from_items"
+    TOTAL_DIFFERS_FROM_BOLETO = "total_differs_from_boleto"
+    DUE_DATE_DIFFERS_FROM_BOLETO = "due_date_differs_from_boleto"
+    VALUE_NOT_IN_EVIDENCE = "value_not_in_evidence"
+    ITEM_ARITHMETIC = "item_arithmetic"
+    INCOMPLETE_ITEM = "incomplete_item"
+    BENEFICIARY_DIFFERS_FROM_SUPPLIER = "beneficiary_differs_from_supplier"
+    FILLED_FROM_BOLETO = "filled_from_boleto"
+
+
+class ExtractionWarning(BaseModel):
+    code: WarningCode
+    field: str | None = None
+    message: str
+
+
 class Usage(BaseModel):
     input_tokens: int = Field(default=0, ge=0)
     output_tokens: int = Field(default=0, ge=0)
@@ -64,7 +84,7 @@ class ExtractionResponse(BaseModel):
     prompt_version: str
     fields: Fields
     items: list[LineItem]
-    warnings: list[str]
+    warnings: list[ExtractionWarning]
     usage: Usage
     latency_ms: int
 
