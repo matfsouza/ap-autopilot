@@ -1,6 +1,8 @@
 # AP Autopilot
 
-> Accounts-payable automation for Brazilian companies: AI reads invoices, rules catch fraud, humans approve only the exceptions — and every AI decision is regression-tested in CI.
+[![CI](https://github.com/matfsouza/ap-autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/matfsouza/ap-autopilot/actions/workflows/ci.yml) [![Evals](https://github.com/matfsouza/ap-autopilot/actions/workflows/evals.yml/badge.svg)](https://github.com/matfsouza/ap-autopilot/actions/workflows/evals.yml) [![Security](https://github.com/matfsouza/ap-autopilot/actions/workflows/security.yml/badge.svg)](https://github.com/matfsouza/ap-autopilot/actions/workflows/security.yml)
+
+> Accounts-payable automation for Brazilian companies. AI reads invoices, rules catch fraud, people approve only the exceptions, and every AI decision is regression-tested in CI.
 
 **Live demo:** [matfsouza.github.io/ap-autopilot](https://matfsouza.github.io/ap-autopilot/). The dashboard runs in your browser against a mocked API with made-up Brazilian suppliers, so there is nothing to sign up for. Pick one of the three demo profiles (analyst, manager, director) to see how approval limits change what each person can do.
 
@@ -12,7 +14,7 @@
   <img src="docs/screenshots/audit-tampered.jpg" alt="Audit trail after an event was edited in the database: the hash check fails at that event" width="49%" />
 </p>
 
-**Status:** 🚧 Phase 0 — architecture and foundations. See the [roadmap](docs/roadmap.md).
+**Status:** the full pipeline works end to end locally, from upload to reconciliation. The production stack is ready to deploy but not hosted yet. See the [roadmap](docs/roadmap.md) for what's next.
 
 ---
 
@@ -42,9 +44,9 @@ flowchart LR
 | **Reads any invoice**          | NF-e XML parsed deterministically; PDFs and images extracted by an LLM with a **confidence score per field**                       |
 | **Catches fraud**              | Boleto beneficiary vs. supplier CNPJ, _linha digitável_ check digits, Pix key ownership, changed bank details, new-supplier alerts |
 | **Enforces internal controls** | Three-way match (PO × invoice × goods receipt), approval limits per role, segregation of duties                                    |
-| **Never pays twice**           | Idempotent, durable workflows (Temporal) — retries never duplicate side effects                                                    |
+| **Never pays twice**           | Idempotent, durable workflows (Temporal): retries never duplicate side effects                                                     |
 | **Explains every decision**    | Each step writes its reason to a hash-chained, tamper-evident audit log                                                            |
-| **Gets better on its own**     | Every human correction becomes a regression test in [agent-eval-ci](../agent-eval-ci)                                              |
+| **Gets better on its own**     | Every human correction becomes a regression test in [agent-eval-ci](https://github.com/matfsouza/agent-eval-ci)                    |
 
 ## Architecture at a glance
 
@@ -53,15 +55,27 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 | Layer               | Technology                                                                    |
 | ------------------- | ----------------------------------------------------------------------------- |
 | Dashboard           | Vite · React · TypeScript · TanStack Router/Query · Tailwind (ADR 0010)       |
-| API + workflows     | Node.js · TypeScript · **Temporal**                                           |
-| Document extraction | Python · FastAPI · provider-agnostic LLM (Gemini, Ollama, Claude — ADR 0005)  |
-| Data                | PostgreSQL                                                                    |
+| API + workflows     | Node.js · TypeScript · Fastify · zod · **Temporal**                           |
+| Document extraction | Python · FastAPI · provider-agnostic LLM (Gemini, Ollama, Claude; ADR 0005)   |
+| Data                | PostgreSQL · Drizzle · row-level security per tenant                          |
 | Approvals           | Slack interactive messages                                                    |
 | Infra               | Docker · Terraform · GitHub Actions · Oracle Cloud Always Free (AWS optional) |
 | Observability       | OpenTelemetry · Grafana                                                       |
-| AI quality gate     | [agent-eval-ci](../agent-eval-ci)                                             |
+| AI quality gate     | [agent-eval-ci](https://github.com/matfsouza/agent-eval-ci)                   |
 
-## Targets (measured, published in the README as they are reached)
+## Where it stands
+
+| What                       | Today                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Unit and integration tests | 550+ unit, 100+ integration against real Postgres and Temporal containers                                               |
+| Domain rules coverage      | ~99% lines, CI fails below 95%                                                                                          |
+| Eval suites in CI          | 34 scenarios (11 critical) for extraction and triage, all passing¹                                                      |
+| Dashboard initial JS       | 110 KB gzip, CI fails above 120 KB                                                                                      |
+| Security scans             | CodeQL, gitleaks, npm audit, pip-audit, Trivy on every PR; threat model in [docs/threat-model.md](docs/threat-model.md) |
+
+## Targets
+
+These are goals for a real deployment, not results yet.
 
 | Metric                                  | Target                                  |
 | --------------------------------------- | --------------------------------------- |
@@ -111,7 +125,7 @@ A few switches worth knowing:
 - `DEMO_MODE=true` adds the routes the dashboard uses to tamper with an audit event and restore it, plus a sample OFX statement. The API refuses to start with it in production.
 - `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET` and `SLACK_APPROVALS_CHANNEL` turn on approvals in Slack. Without them the worker logs the request instead.
 - `npm run dev:traces` starts Jaeger. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` and traces from the API and worker show up at http://localhost:16686.
-- `npm run export:evals` turns fields people corrected into [agent-eval-ci](../agent-eval-ci) suites under `evals/corrections/`.
+- `npm run export:evals` turns fields people corrected into [agent-eval-ci](https://github.com/matfsouza/agent-eval-ci) suites under `evals/corrections/`.
 
 Tests:
 
@@ -130,10 +144,16 @@ The production stack runs on a single Oracle Cloud Always Free Ampere VM with Do
 ## Repository layout
 
 ```
-apps/       web dashboard (Vite + React)
-services/   api + workflows (TypeScript), extractor (Python)
-infra/      docker compose, Terraform
-docs/       architecture, ADRs, roadmap, runbook
+apps/web            dashboard (Vite + React)
+packages/domain     pure business rules: NF-e, boleto, Pix, checks, approvals, audit, OFX
+packages/db         schema, migrations, row-level security
+packages/telemetry  OpenTelemetry setup
+services/api        HTTP API (Fastify)
+services/workflows  Temporal workflows and activities
+services/extractor  document extraction (Python)
+evals/              agent-eval-ci suites and baseline
+infra/              docker compose, Terraform, k6, backups
+docs/               architecture, ADRs, evals, deploy, threat model, LGPD
 ```
 
 ## License
