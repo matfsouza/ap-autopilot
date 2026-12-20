@@ -135,7 +135,7 @@ function buildChecks(
   ];
 }
 
-function decide(checks: Check[]): Decision {
+export function decide(checks: Check[]): Decision {
   const failed = checks.filter((check) => !check.passed);
   if (failed.some((check) => check.severity === "block")) return "block";
   if (failed.some((check) => check.severity === "review")) return "needs_review";
