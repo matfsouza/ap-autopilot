@@ -22,7 +22,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@ap/domain/money": ["../../packages/domain/src/money.ts"],
-      "@ap/domain/cnpj": ["../../packages/domain/src/cnpj.ts"]
+      "@ap/domain/cnpj": ["../../packages/domain/src/cnpj.ts"],
+      "@ap/domain/check-result": ["../../packages/domain/src/check-result.ts"]
     }
   },
   "include": ["src", "e2e", "vite.config.ts", "vitest.config.ts", "playwright.config.ts", "scripts"]
