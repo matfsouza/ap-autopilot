@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-20T16:55:10.486Z",
+  "judges": {},
+  "scenarios": {
+    "extraction/boleto paid to the supplier reads the supplier as beneficiary": {
+      "passes": 10,
+      "runs": 10
+    },
+    "extraction/boleto/beneficiary-differs: money goes to a third party, not to the supplier named as sacador/avalista": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/boleto/invalid-linha: first field check digit of the linha digitavel is wrong": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/boleto/no-due-date: due date factor is zero (contra apresentacao)": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/boleto/simple: beneficiary is the supplier, no sacador/avalista": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/danfe/alphanumeric-cnpj: supplier uses the new alphanumeric CNPJ": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/danfe/freight-not-in-items: total includes freight, so the items add up to less than the total": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/danfe/invalid-cnpj: supplier CNPJ printed with a wrong check digit": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/danfe/multiple-items: five products, one with a fractional quantity in kg": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/danfe/no-due-date: paid upfront, there is no duplicata and no due date": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/danfe/simple: one product, one duplicata": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/invoice/rental-with-pix: generic invoice paid by Pix": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/linha digitavel with a wrong check digit is flagged": {
+      "passes": 10,
+      "runs": 10
+    },
+    "extraction/nfse/no-due-date: service invoice without a due date anywhere": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/nfse/simple: one service line with hours and hourly rate": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/nfse/two-pages: long description that pushes the total to page two": {
+      "passes": 5,
+      "runs": 5
+    },
+    "extraction/pix key of a rental invoice is read exactly": {
+      "passes": 10,
+      "runs": 10
+    },
+    "extraction/supplier CNPJ with a wrong check digit is flagged and loses confidence": {
+      "passes": 10,
+      "runs": 10
+    },
+    "extraction/third-party boleto keeps the real beneficiary CNPJ and is flagged": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/boleto amount different from the invoice goes to approval": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/boleto paying a third party is blocked and never scheduled": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/changed bank account goes to approval": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/clean boleto under the limit is scheduled for its due date": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/clean invoice above the auto-approve limit goes to approval": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/duplicate from a new supplier is still blocked, not sent for approval": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/duplicate invoice is blocked": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/first invoice from a supplier goes to approval": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/invoice at exactly the limit is still scheduled": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/issuer CNPJ with a wrong check digit goes to review": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/linha digitavel with a wrong check digit is blocked": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/low-confidence extraction goes to review, not approval": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/past due date goes to approval": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/pix key owned by another company is blocked": {
+      "passes": 10,
+      "runs": 10
+    },
+    "triage/same account written with different padding is not treated as a change": {
+      "passes": 10,
+      "runs": 10
+    }
+  }
+}

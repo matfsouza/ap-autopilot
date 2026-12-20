@@ -29,7 +29,9 @@
     "db:seed": "tsx --env-file-if-exists=.env services/api/seed/index.ts",
     "export:evals": "tsx --env-file-if-exists=.env services/api/src/scripts/export-evals.ts",
     "dev:api": "tsx watch --env-file-if-exists=.env --import ./services/api/src/instrument.ts services/api/src/main.ts",
-    "dev:worker": "tsx watch --env-file-if-exists=.env --import ./services/workflows/src/instrument.ts services/workflows/src/worker.ts"
+    "dev:worker": "tsx watch --env-file-if-exists=.env --import ./services/workflows/src/instrument.ts services/workflows/src/worker.ts",
+    "evals": "npm run build -w @ap/domain && agent-eval-ci run evals --baseline evals/baseline.json",
+    "evals:update-baseline": "npm run evals -- --update-baseline"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
