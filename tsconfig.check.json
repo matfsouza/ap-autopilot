@@ -12,6 +12,7 @@
     "packages/db/test",
     "packages/blobs/src",
     "services/api/src",
+    "services/api/seed",
     "services/workflows/src",
     "vitest.*.ts"
   ]
