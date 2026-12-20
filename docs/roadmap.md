@@ -46,9 +46,11 @@ Each phase ends with something that works end-to-end and can be demoed. A phase 
 
 ## Phase 5 — Production grade (weeks 9–10)
 
-- [ ] Terraform, deploy on merge (Oracle Cloud Always Free; AWS optional)
-- [ ] OpenTelemetry + Grafana dashboards, SLO tracking
-- [ ] k6 load test, results in README
+- [x] Terraform for an Oracle Cloud Always Free VM, production compose, GHCR release images ([deploy guide](deploy.md))
+- [ ] Deploy on merge (AWS optional)
+- [x] OpenTelemetry + Grafana dashboards, SLO tracking
+- [x] k6 load test script (`infra/k6/upload.js`)
+- [ ] k6 results from the deployed VM in README
 - [ ] Threat model, secret scanning, dependency scanning
 
 ## Phase 6 — Flywheel and polish (weeks 11–12)
