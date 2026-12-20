@@ -1390,6 +1390,218 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/bank-statements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Import an OFX statement and match its debits to paid invoices
+     * @description Debits match payments of the same amount posted within 3 days; a CNPJ or payee name in the memo breaks ties. Anything still tied comes back as ambiguous for a person to settle.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["ReconciliationResult"];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        413: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/reconciliations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Imported statements, newest first, with their match counts */
+    get: {
+      parameters: {
+        query?: {
+          limit?: number;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Reconciliation"][];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/metrics/summary": {
     parameters: {
       query?: never;
@@ -1801,6 +2013,42 @@ export interface components {
         blocked: number;
       }[];
     };
+    StatementLineInput: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date */
+      date: string;
+      description: string;
+      amountCentavos: number;
+    };
+    ReconciliationResultInput: {
+      /** Format: uuid */
+      statementId: string;
+      matched: {
+        line: components["schemas"]["StatementLineInput"];
+        invoice: components["schemas"]["InvoiceSummaryInput"];
+        /** @enum {string} */
+        evidence: "cnpj" | "name" | "amount_and_date";
+      }[];
+      unmatched: components["schemas"]["StatementLineInput"][];
+      ambiguous: {
+        line: components["schemas"]["StatementLineInput"];
+        candidates: components["schemas"]["InvoiceSummaryInput"][];
+      }[];
+      /** @description Transactions already imported from an earlier statement */
+      skipped: number;
+    };
+    ReconciliationInput: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      uploadedAt: string;
+      fileName: string;
+      matched: number;
+      unmatched: number;
+      ambiguous: number;
+      skipped: number;
+    };
     MeInput: {
       /** Format: uuid */
       id: string;
@@ -1997,6 +2245,42 @@ export interface components {
         approved: number;
         blocked: number;
       }[];
+    };
+    StatementLine: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date */
+      date: string;
+      description: string;
+      amountCentavos: number;
+    };
+    ReconciliationResult: {
+      /** Format: uuid */
+      statementId: string;
+      matched: {
+        line: components["schemas"]["StatementLine"];
+        invoice: components["schemas"]["InvoiceSummary"];
+        /** @enum {string} */
+        evidence: "cnpj" | "name" | "amount_and_date";
+      }[];
+      unmatched: components["schemas"]["StatementLine"][];
+      ambiguous: {
+        line: components["schemas"]["StatementLine"];
+        candidates: components["schemas"]["InvoiceSummary"][];
+      }[];
+      /** @description Transactions already imported from an earlier statement */
+      skipped: number;
+    };
+    Reconciliation: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      uploadedAt: string;
+      fileName: string;
+      matched: number;
+      unmatched: number;
+      ambiguous: number;
+      skipped: number;
     };
     Me: {
       /** Format: uuid */
