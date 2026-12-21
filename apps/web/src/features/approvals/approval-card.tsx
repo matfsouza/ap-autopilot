@@ -33,22 +33,22 @@ export function ApprovalCard({ invoice, me, outcome, onDecided }: ApprovalCardPr
   };
 
   return (
-    <li className="relative overflow-hidden rounded-lg border border-rule bg-sheet shadow-sheet">
+    <li className="relative overflow-hidden rounded-lg border border-rule bg-sheet">
       <div className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <div className="min-w-0">
           <Link
             to="/notas/$invoiceId"
             params={{ invoiceId: invoice.id }}
-            className="block truncate font-medium hover:underline"
+            className="block truncate font-medium decoration-rule-strong hover:underline"
           >
             {invoice.supplierName}
           </Link>
           <p className="tnum mt-0.5 text-xs text-ink-3">
-            <span className="font-mono">{cnpj(invoice.supplierCnpj)}</span> · NF {invoice.number} ·
-            recebida {relative(invoice.receivedAt)}
+            {cnpj(invoice.supplierCnpj)} · NF {invoice.number} · recebida{" "}
+            {relative(invoice.receivedAt)}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <span className="text-lg font-semibold">{money(invoice.totalCentavos)}</span>
+            <span className="font-serif text-xl font-medium">{money(invoice.totalCentavos)}</span>
             <DueLabel due={invoice.dueDate} settled={false} />
             {invoice.flags.length ? (
               <span className="text-xs text-warn">{invoice.flags.map(flagLabel).join(" · ")}</span>
@@ -65,7 +65,7 @@ export function ApprovalCard({ invoice, me, outcome, onDecided }: ApprovalCardPr
               onChange={(event) => setReason(event.target.value)}
               aria-label="Motivo da rejeição"
               placeholder="Motivo da rejeição"
-              className="h-9 min-w-0 flex-1 rounded-md border border-rule-strong bg-sheet px-3 outline-none focus:border-pen"
+              className="h-8 min-w-0 flex-1 rounded-md bg-sheet px-3 shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-shadow duration-100 outline-none focus:shadow-[inset_0_0_0_1px_var(--focus),0_0_0_3px_var(--pen-wash)]"
             />
             <Button
               type="submit"
@@ -110,7 +110,7 @@ export function ApprovalCard({ invoice, me, outcome, onDecided }: ApprovalCardPr
       ) : null}
 
       {outcome ? (
-        <div role="status" className="absolute inset-y-0 right-4 flex items-center">
+        <div role="status" className="absolute inset-y-0 right-6 flex items-center">
           <Stamp
             label={outcome === "approved" ? "Aprovada" : "Rejeitada"}
             tone={outcome === "approved" ? "ok" : "stamp"}
