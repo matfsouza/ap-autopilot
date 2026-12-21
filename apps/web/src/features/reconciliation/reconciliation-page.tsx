@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { DownloadSimple, FileArrowUp } from "@/components/icons";
+import { UploadIcon } from "@/components/brand/screen-icons";
+import { DownloadSimple } from "@/components/icons";
 import { useRef, useState, type DragEvent } from "react";
 import { ApiError } from "@/api/client";
 import { reconciliationsQuery } from "@/api/queries";
 import { Button } from "@/components/button";
-import { NoStatementArt } from "@/components/brand/empty-art";
+import { UploadArt } from "@/components/brand/art";
 import { PageHeader } from "@/components/page-header";
 import { IS_DEMO } from "@/lib/env";
 import { cn } from "@/lib/cn";
@@ -61,7 +62,7 @@ export function ReconciliationPage() {
             )}
           >
             <span className="grid size-9 place-items-center rounded-md bg-tag-yellow text-tag-yellow-fg">
-              <FileArrowUp size={18} aria-hidden />
+              <UploadIcon size={18} aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-medium">Arraste o extrato OFX aqui</p>
@@ -100,7 +101,7 @@ export function ReconciliationPage() {
             <ResultView result={reconcile.data} />
           ) : (
             <div className="flex flex-col items-center gap-4 rounded-lg border border-rule bg-sheet px-6 py-10 text-center text-ink-2">
-              <NoStatementArt />
+              <UploadArt />
               <p className="max-w-md">
                 {IS_DEMO
                   ? "Baixe o extrato de exemplo e envie de volta: ele traz pagamentos reais da demonstração e um PIX sem nota."

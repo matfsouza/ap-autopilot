@@ -1,6 +1,6 @@
 import { Shield, ShieldWarning } from "@/components/icons";
-import { ShieldCheck } from "@/components/icons/shell";
 import type { AuditVerification } from "@/api/types";
+import { AuditVerifiedArt } from "@/components/brand/art";
 import { InkUnderline } from "@/components/stamp";
 import { cn } from "@/lib/cn";
 import { integer } from "@/lib/format";
@@ -13,7 +13,7 @@ export function ChainSeal({
   checking: boolean;
 }) {
   const state = checking ? "checking" : !result ? "idle" : result.valid ? "valid" : "broken";
-  const Icon = state === "valid" ? ShieldCheck : state === "broken" ? ShieldWarning : Shield;
+  const Icon = state === "broken" ? ShieldWarning : Shield;
   return (
     <div
       role="status"
@@ -25,18 +25,21 @@ export function ChainSeal({
         (state === "idle" || state === "checking") && "border-rule bg-sheet",
       )}
     >
-      <span
-        key={state}
-        className={cn(
-          "seal grid size-11 shrink-0 place-items-center rounded-full",
-          state === "valid" && "seal-land bg-sheet/70 text-ok",
-          state === "broken" && "seal-land bg-sheet/70 text-stamp",
-          state === "idle" && "bg-well text-ink-3",
-          state === "checking" && "seal-spin bg-well text-ink-2",
-        )}
-      >
-        <Icon size={24} aria-hidden />
-      </span>
+      {state === "valid" ? (
+        <AuditVerifiedArt className="seal-land size-11" />
+      ) : (
+        <span
+          key={state}
+          className={cn(
+            "seal grid size-11 shrink-0 place-items-center rounded-full",
+            state === "broken" && "seal-land bg-sheet/70 text-stamp",
+            state === "idle" && "bg-well text-ink-3",
+            state === "checking" && "seal-spin bg-well text-ink-2",
+          )}
+        >
+          <Icon size={24} aria-hidden />
+        </span>
+      )}
       <div className="min-w-0">
         <p className="inline-flex flex-col font-semibold">
           {state === "valid"
