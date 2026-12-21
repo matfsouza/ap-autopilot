@@ -150,7 +150,7 @@ export function AppShell() {
       </header>
 
       <main id="main" tabIndex={-1} className="min-w-0 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-12">
-        <div key={pathname} className="page-enter">
+        <div key={pathname} className="page-enter mx-auto w-full max-w-[88rem]">
           <Outlet />
         </div>
       </main>

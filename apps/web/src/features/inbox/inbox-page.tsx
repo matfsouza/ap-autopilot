@@ -5,11 +5,14 @@ import { invoiceListQuery } from "@/api/queries";
 import type { InvoiceStatus } from "@/api/types";
 import { EmptyInboxArt } from "@/components/brand/art";
 import { Button } from "@/components/button";
+import { Hint } from "@/components/hint";
+import { Kbd } from "@/components/kbd";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/skeleton";
 import { Dropzone } from "@/features/upload/dropzone";
 import { integer } from "@/lib/format";
 import { Filters } from "./filters";
+import { InboxSummaryStrip } from "./inbox-summary";
 import { InvoiceTable } from "./invoice-table";
 
 const route = getRouteApi("/app/notas");
@@ -18,6 +21,7 @@ export function InboxPage() {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const { data, isPending, isFetching } = useQuery(invoiceListQuery(search));
+  const all = useQuery(invoiceListQuery({}));
 
   const setStatus = useCallback(
     (status: InvoiceStatus | undefined) =>
@@ -45,6 +49,11 @@ export function InboxPage() {
         description="Tudo o que chegou por e-mail ou upload, com a situação de cada nota em tempo real."
       />
       <div className="space-y-4">
+        <Hint id="inbox">
+          Os números do resumo filtram a lista: clique de novo para ver todas. Aperte <Kbd>/</Kbd>{" "}
+          para buscar e <Kbd>?</Kbd> para ver os atalhos.
+        </Hint>
+        <InboxSummaryStrip invoices={all.data?.items} status={search.status} onStatus={setStatus} />
         <Dropzone />
         <Filters status={search.status} q={search.q} onStatus={setStatus} onSearch={setQuery} />
         <p className="tnum text-xs text-ink-3" aria-live="polite">

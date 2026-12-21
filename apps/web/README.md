@@ -30,14 +30,16 @@ Two things worth trying in the demo:
 
 ## Screens
 
-| Route          | What it's for                                                                                                               |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | Today's numbers, the last 7 days, what needs attention and a live feed                                                      |
-| `/notas`       | Every invoice, with status filters and search kept in the URL. Virtualized table, keyboard navigation, drag-and-drop upload |
-| `/notas/:id`   | The document next to its extracted fields (with confidence), checks and their reasons, timeline, approve/reject             |
-| `/aprovacoes`  | Invoices waiting for a decision, ordered by due date                                                                        |
-| `/conciliacao` | OFX upload; each debit matched, ambiguous or without an invoice                                                             |
-| `/auditoria`   | Recent events and the hash-chain check                                                                                      |
+| Route          | What it's for                                                                                                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | Today's numbers, the last 7 days, what needs attention and a live feed                                                                                                                                         |
+| `/notas`       | A summary of what needs someone (doubles as filters) and what's due this week, then every invoice with status filters and search kept in the URL. Virtualized table, keyboard navigation, drag-and-drop upload |
+| `/notas/:id`   | The document next to its extracted fields (with confidence), checks and their reasons, timeline, approve/reject                                                                                                |
+| `/aprovacoes`  | Invoices waiting for a decision, ordered by due date                                                                                                                                                           |
+| `/conciliacao` | OFX upload; each debit matched, ambiguous or without an invoice                                                                                                                                                |
+| `/auditoria`   | Recent events and the hash-chain check                                                                                                                                                                         |
+
+The gear button in the sidebar footer (and on the login page) opens display preferences: theme, text size, reduced motion, more contrast and underlined links. They're saved in `localStorage` (`ap-prefs`) and applied by `public/theme-init.js` before the first paint. `?` lists the keyboard shortcuts.
 
 ## Layout
 
