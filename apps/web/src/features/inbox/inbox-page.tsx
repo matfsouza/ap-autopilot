@@ -51,8 +51,10 @@ export function InboxPage() {
       />
       <div className="space-y-4">
         <Hint id="inbox">
-          Os números do resumo filtram a lista: clique de novo para ver todas. Aperte <Kbd>/</Kbd>{" "}
-          para buscar e <Kbd>?</Kbd> para ver os atalhos.
+          Os números do resumo filtram a lista: clique de novo para ver todas.{" "}
+          <span className="pointer-coarse:hidden">
+            Aperte <Kbd>/</Kbd> para buscar e <Kbd>?</Kbd> para ver os atalhos.
+          </span>
         </Hint>
         <InboxSummaryStrip invoices={all.data?.items} status={search.status} onStatus={setStatus} />
         {IS_DEMO ? (
