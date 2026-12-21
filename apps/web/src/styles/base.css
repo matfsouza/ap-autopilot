@@ -146,3 +146,12 @@
     box-decoration-break: clone;
   }
 }
+
+/* iOS zooms the page into any field with text under 16px and never zooms back. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]),
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
+  }
+}
