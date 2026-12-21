@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { SignOut } from "@/components/icons/shell";
+import { LogoutIcon } from "@/components/brand/icons";
+import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useLiveEvents } from "@/api/live";
 import { metricsQuery } from "@/api/queries";
 import { LiveIndicator } from "@/components/live-indicator";
@@ -79,7 +79,7 @@ function UserCard() {
         }
         className="press grid size-7 place-items-center rounded-md text-ink-3 transition-[background-color,color,scale] duration-100 hover:bg-well hover:text-ink"
       >
-        <SignOut size={16} aria-hidden />
+        <LogoutIcon size={16} aria-hidden />
       </button>
     </div>
   );
@@ -88,6 +88,7 @@ function UserCard() {
 export function AppShell() {
   useLiveEvents();
   const badges = useBadges();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
@@ -144,12 +145,10 @@ export function AppShell() {
         </div>
       </header>
 
-      <main
-        id="main"
-        tabIndex={-1}
-        className="page min-w-0 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-12"
-      >
-        <Outlet />
+      <main id="main" tabIndex={-1} className="min-w-0 px-4 pt-6 pb-24 md:px-8 md:pt-8 md:pb-12">
+        <div key={pathname} className="page-enter">
+          <Outlet />
+        </div>
       </main>
 
       <nav

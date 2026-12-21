@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
+import { WarningIcon } from "@/components/brand/screen-icons";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { Warning } from "@/components/icons";
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { InvoiceSummary } from "@/api/types";
 import { StatusPill } from "@/components/status-pill";
 import { flagLabel } from "@/lib/checks";
@@ -11,12 +11,38 @@ import { DueLabel } from "./due-label";
 
 const ROW_HEIGHT = 56;
 const SETTLED = new Set(["paid", "reconciled", "rejected"]);
+const FLASH_MS = 1600;
+
+/** Ids whose status changed while this table was on screen, for a moment. */
+function useStatusChanges(invoices: InvoiceSummary[]): Set<string> {
+  const previous = useRef(new Map<string, string>());
+  const timer = useRef<number | undefined>(undefined);
+  const [changed, setChanged] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    const ids = invoices
+      .filter((invoice) => {
+        const before = previous.current.get(invoice.id);
+        return before !== undefined && before !== invoice.status;
+      })
+      .map((invoice) => invoice.id);
+    for (const invoice of invoices) previous.current.set(invoice.id, invoice.status);
+    if (ids.length === 0) return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      setChanged(new Set(ids));
+      timer.current = window.setTimeout(() => setChanged(new Set()), FLASH_MS);
+    }, 0);
+  }, [invoices]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return changed;
+}
 
 export function InvoiceTable({ invoices }: { invoices: InvoiceSummary[] }) {
   const navigate = useNavigate();
   const body = useRef<HTMLTableSectionElement>(null);
   const [active, setActive] = useState(0);
   const [margin, setMargin] = useState(0);
+  const justChanged = useStatusChanges(invoices);
 
   useLayoutEffect(() => {
     setMargin((body.current?.getBoundingClientRect().top ?? 0) + window.scrollY);
@@ -125,6 +151,7 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceSummary[] }) {
                 onClick={() => open(invoice)}
                 onFocus={() => setActive(item.index)}
                 className={cn(
+                  justChanged.has(invoice.id) && "live-flash",
                   "cursor-pointer border-b border-rule transition-colors duration-100 last:border-b-0 hover:bg-well focus-visible:bg-pen-wash focus-visible:shadow-[inset_2px_0_0_var(--focus)] focus-visible:outline-none",
                 )}
                 style={{ height: ROW_HEIGHT }}
@@ -159,7 +186,7 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceSummary[] }) {
                         invoice.status === "blocked" ? "text-stamp" : "text-warn",
                       )}
                     >
-                      <Warning size={14} aria-hidden />
+                      <WarningIcon size={14} aria-hidden />
                       <span className="sr-only">Alertas: </span>
                       {invoice.flags.map(flagLabel)[0]}
                       {alerts > 1 ? ` +${alerts - 1}` : null}

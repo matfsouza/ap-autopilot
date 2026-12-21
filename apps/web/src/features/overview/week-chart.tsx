@@ -69,7 +69,7 @@ export function WeekChart({ days }: { days: DayMetrics[] }) {
           const restH = Math.max(0, y(day.received) - approvedH - blockedH);
           const today = index === days.length - 1;
           return (
-            <g key={day.date} className="bar-grow" style={{ animationDelay: `${index * 45}ms` }}>
+            <g key={day.date} className="bar-grow" style={{ animationDelay: `${index * 30}ms` }}>
               <rect
                 x={x}
                 y={base - approvedH}
