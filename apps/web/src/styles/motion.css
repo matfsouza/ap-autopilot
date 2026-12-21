@@ -62,34 +62,29 @@
 }
 
 @layer components {
-  .stamp {
-    rotate: -6deg;
-    mix-blend-mode: multiply;
-    mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgb(0 0 0 / 0.82) 100%);
+  .ink-in {
+    animation: ink-in 220ms var(--ease-out) both;
   }
 
-  [data-theme="dark"] .stamp {
-    mix-blend-mode: screen;
-  }
-
-  .stamp-land {
-    animation: stamp-land 420ms var(--ease-out) both;
-    animation-delay: var(--stamp-delay, 0ms);
+  .ink-draw {
+    stroke-dasharray: 1;
+    animation: ink-draw 520ms var(--ease-out) 120ms both;
   }
 }
 
-@keyframes stamp-land {
-  0% {
+@keyframes ink-in {
+  from {
     opacity: 0;
-    transform: scale(1.6);
+    transform: translateY(3px);
   }
-  55% {
-    opacity: 1;
-    transform: scale(0.94);
+}
+
+@keyframes ink-draw {
+  from {
+    stroke-dashoffset: 1;
   }
-  100% {
-    opacity: 1;
-    transform: scale(1);
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -175,7 +170,7 @@
 
 @layer components {
   .seal-land {
-    animation: seal-land 420ms var(--ease-out) both;
+    animation: seal-land 240ms var(--ease-out) both;
   }
 
   .seal-spin svg {
@@ -185,14 +180,7 @@
   @keyframes seal-land {
     from {
       opacity: 0;
-      transform: scale(1.35) rotate(-12deg);
-    }
-    60% {
-      opacity: 1;
-      transform: scale(0.94) rotate(2deg);
-    }
-    to {
-      transform: scale(1) rotate(0);
+      transform: scale(0.9);
     }
   }
 
