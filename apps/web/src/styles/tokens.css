@@ -127,6 +127,37 @@
   color-scheme: dark;
 }
 
+/* "Mais contraste": darker secondary text and firmer lines, same hues. */
+[data-contrast="more"][data-theme="light"] {
+  --ink-2: #3d3b36;
+  --ink-3: #4f4c46;
+  --rule: rgb(37 36 33 / 0.22);
+  --rule-strong: rgb(37 36 33 / 0.42);
+  --well: rgb(37 36 33 / 0.08);
+  --warn: #8a4407;
+  --ok: #2c6243;
+  --stamp: #a8302b;
+}
+
+[data-contrast="more"][data-theme="dark"] {
+  --ink-2: #dcd7ce;
+  --ink-3: #c4bfb6;
+  --rule: rgb(236 232 225 / 0.22);
+  --rule-strong: rgb(236 232 225 / 0.4);
+  --well: rgb(236 232 225 / 0.09);
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-contrast]) {
+    --rule: rgb(37 36 33 / 0.2);
+    --rule-strong: rgb(37 36 33 / 0.38);
+  }
+  [data-theme="dark"]:not([data-contrast]) {
+    --rule: rgb(236 232 225 / 0.2);
+    --rule-strong: rgb(236 232 225 / 0.36);
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-sheet: var(--sheet);

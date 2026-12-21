@@ -11,6 +11,20 @@
     scrollbar-gutter: stable;
   }
 
+  /* Text size preference: everything is sized in rem, so the root carries it. */
+  html[data-text="large"] {
+    font-size: 112.5%;
+  }
+
+  html[data-text="larger"] {
+    font-size: 125%;
+  }
+
+  [data-underline] main a,
+  [data-underline] .prefs-underline a {
+    text-decoration-line: underline;
+  }
+
   body {
     min-height: 100dvh;
     font-size: 0.875rem;
@@ -76,6 +90,46 @@
   .brand-art {
     color: var(--ink);
     --paper: var(--sheet);
+  }
+
+  /* A native checkbox drawn as a switch; keeps its role, focus and forced-colors. */
+  .switch {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 1rem;
+    border-radius: 9999px;
+    background: var(--rule-strong);
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 9999px;
+    background: var(--sheet);
+    box-shadow: 0 1px 2px hsl(var(--shadow-color) / 0.25);
+    transition: translate 160ms var(--ease-out);
+  }
+
+  .switch:checked {
+    background: var(--pen-fill);
+  }
+
+  .switch:checked::after {
+    translate: 0.75rem 0;
+  }
+
+  @media (forced-colors: active) {
+    .switch {
+      appearance: auto;
+    }
   }
 
   /* A highlighter stroke under a word or number, like a pen mark in a notebook. */
