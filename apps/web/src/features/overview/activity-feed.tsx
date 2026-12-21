@@ -30,7 +30,10 @@ export function ActivityFeed({ invoices }: { invoices: InvoiceSummary[] }) {
     .slice(0, VISIBLE);
 
   return (
-    <section aria-labelledby="feed-title" className="rounded-lg border border-rule bg-sheet">
+    <section
+      aria-labelledby="feed-title"
+      className="@container rounded-lg border border-rule bg-sheet"
+    >
       <div className="flex items-center justify-between border-b border-rule px-4 py-3">
         <h2 id="feed-title" className="font-semibold">
           Atividade
@@ -45,7 +48,7 @@ export function ActivityFeed({ invoices }: { invoices: InvoiceSummary[] }) {
               <Link
                 to="/notas/$invoiceId"
                 params={{ invoiceId: row.id }}
-                className="grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors duration-100 hover:bg-well"
+                className="grid grid-cols-[3.75rem_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 @[23rem]:grid-cols-[3.75rem_minmax(0,1fr)_auto] @[23rem]:items-center px-4 py-2.5 transition-colors duration-100 hover:bg-well"
               >
                 <time dateTime={row.at} className="tnum text-xs text-ink-3">
                   {time(row.at)}
@@ -60,7 +63,10 @@ export function ActivityFeed({ invoices }: { invoices: InvoiceSummary[] }) {
                       : "carregando…"}
                   </span>
                 </span>
-                <StatusPill status={row.status} />
+                <StatusPill
+                  status={row.status}
+                  className="col-start-2 justify-self-start @[23rem]:col-start-auto"
+                />
               </Link>
             </li>
           );
