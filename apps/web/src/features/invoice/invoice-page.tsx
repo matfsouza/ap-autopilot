@@ -28,7 +28,7 @@ export function InvoicePage() {
     <>
       <Link
         to="/notas"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 -ml-1.5 text-sm text-ink-2 transition-colors duration-100 hover:bg-well hover:text-ink"
       >
         <ArrowLeft size={14} aria-hidden />
         Notas
@@ -47,12 +47,11 @@ export function InvoicePage() {
           <header className="flex flex-wrap items-end justify-between gap-4 pb-6">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-xl font-semibold">{invoice.supplierName}</h1>
+                <h1 className="text-2xl font-semibold">{invoice.supplierName}</h1>
                 <StatusPill status={invoice.status} />
               </div>
               <p className="tnum mt-1 text-ink-2">
-                NF {invoice.number} · CNPJ{" "}
-                <span className="font-mono text-[0.8125rem]">{cnpj(invoice.supplierCnpj)}</span>
+                NF {invoice.number} · CNPJ {cnpj(invoice.supplierCnpj)}
                 {invoice.purchaseOrder ? ` · pedido ${invoice.purchaseOrder.number}` : null}
               </p>
             </div>
@@ -63,7 +62,7 @@ export function InvoicePage() {
               </div>
               <div>
                 <dt className="text-xs text-ink-3">Valor</dt>
-                <dd className="text-xl font-semibold">{money(invoice.totalCentavos)}</dd>
+                <dd className="font-serif text-2xl font-medium">{money(invoice.totalCentavos)}</dd>
               </div>
             </dl>
           </header>

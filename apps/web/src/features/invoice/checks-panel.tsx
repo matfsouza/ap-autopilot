@@ -18,10 +18,7 @@ export function ChecksPanel({ checks }: { checks: Check[] }) {
   );
   const failed = checks.filter((check) => !check.passed).length;
   return (
-    <section
-      aria-labelledby="checks-title"
-      className="rounded-lg border border-rule bg-sheet shadow-sheet"
-    >
+    <section aria-labelledby="checks-title" className="rounded-lg border border-rule bg-sheet">
       <div className="flex items-baseline justify-between border-b border-rule px-4 py-3">
         <h2 id="checks-title" className="font-semibold">
           Checagens

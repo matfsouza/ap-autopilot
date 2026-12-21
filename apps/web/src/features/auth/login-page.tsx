@@ -69,7 +69,7 @@ export function LoginPage() {
                       type="button"
                       disabled={login.isPending}
                       onClick={() => enter({ email: user.email, password: DEMO_PASSWORD })}
-                      className="press group flex w-full items-center gap-3 rounded-lg border border-rule bg-sheet p-3 text-left shadow-sheet transition-[border-color,transform] duration-150 ease-out hover:border-pen/50 disabled:opacity-60"
+                      className="press group flex w-full items-center gap-3 rounded-lg border border-rule bg-sheet p-3 text-left transition-[border-color,transform] duration-150 ease-out hover:border-pen/50 disabled:opacity-60"
                     >
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-tag-sky text-sm font-semibold text-tag-sky-fg">
                         {user.name[0]}

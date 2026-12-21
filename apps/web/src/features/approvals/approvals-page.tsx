@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { invoiceListQuery } from "@/api/queries";
 import type { InvoiceSummary } from "@/api/types";
+import { QueueEmptyArt } from "@/components/brand/empty-art";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/skeleton";
 import { useMe } from "@/features/auth/session";
@@ -44,7 +45,7 @@ export function ApprovalsPage() {
     return (
       <>
         <PageHeader title="Aprovações" />
-        <div className="rounded-lg border border-rule bg-sheet p-6 shadow-sheet">
+        <div className="rounded-lg border border-rule bg-sheet p-6">
           <p className="font-medium">Aprovar fica com gestão e diretoria.</p>
           <p className="mt-1 max-w-prose text-ink-2">
             Como analista, você corrige campos e resolve alertas em{" "}
@@ -75,8 +76,9 @@ export function ApprovalsPage() {
           ))}
         </div>
       ) : queue.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-rule-strong px-6 py-14 text-center">
-          <p className="font-medium">Fila vazia</p>
+        <div className="flex flex-col items-center rounded-lg border border-rule bg-sheet px-6 py-14 text-center">
+          <QueueEmptyArt />
+          <p className="mt-4 font-serif text-lg font-medium">Fila vazia</p>
           <p className="mt-1 text-ink-2">
             Notas acima de R$ 5.000,00 que passam nas checagens aparecem aqui.
           </p>

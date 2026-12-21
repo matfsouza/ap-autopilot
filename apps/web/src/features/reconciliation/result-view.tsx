@@ -28,13 +28,17 @@ function Group({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-rule bg-sheet shadow-sheet">
+    <section className="rounded-lg border border-rule bg-sheet">
       <header className="flex items-baseline gap-3 border-b border-rule px-4 py-3">
         <span
           aria-hidden
           className={cn(
             "size-2 rounded-full",
-            tone === "ok" ? "bg-ok" : tone === "warn" ? "bg-warn" : "bg-stamp",
+            tone === "ok"
+              ? "bg-tag-mint-dot"
+              : tone === "warn"
+                ? "bg-tag-peach-dot"
+                : "bg-tag-red-dot",
           )}
         />
         <h3 className="font-semibold">{title}</h3>
