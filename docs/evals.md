@@ -70,7 +70,7 @@ On 2026-12-21, `gemini-3.5-flash-lite` on the free tier, `--runs 3` (critical sc
 
 | Runs | Answered | Answers matching the golden files | Failed on HTTP 429 after retries | Tokens | Cost | Time   |
 | ---- | -------- | --------------------------------- | -------------------------------- | ------ | ---- | ------ |
-| 117  | 108      | 108 (100%)                        | 9                                | 129k   | $0   | 3m 28s |
+| 92   | 83       | 83 (100%)                         | 9                                | 129k   | $0   | 3m 28s |
 
 Every answer the model returned was correct, including all fraud flags. The failures are the free tier's per-minute limit, so the gate stayed red: a critical scenario has to pass every run, and an unavailable model is a failure. On a paid tier, or with a slower pace, that number should go to zero; measure it again before claiming it.
 

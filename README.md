@@ -65,14 +65,14 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 
 ## Where it stands
 
-| What                               | Today                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Unit and integration tests         | 550+ unit, 100+ integration against real Postgres and Temporal containers                                                      |
-| Domain rules coverage              | ~99% lines, CI fails below 95%                                                                                                 |
-| Eval suites in CI                  | 34 scenarios (11 critical) for extraction and triage, all passing¹                                                             |
-| Real model (Gemini 3.5 Flash-Lite) | 108 of 108 answers correct on the extraction suite; 9 runs hit free-tier rate limits ([details](docs/evals.md#first-real-run)) |
-| Dashboard initial JS               | 110 KB gzip, CI fails above 120 KB                                                                                             |
-| Security scans                     | CodeQL, gitleaks, npm audit, pip-audit, Trivy on every PR; threat model in [docs/threat-model.md](docs/threat-model.md)        |
+| What                               | Today                                                                                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Unit and integration tests         | 550+ unit, 100+ integration against real Postgres and Temporal containers                                                    |
+| Domain rules coverage              | ~99% lines, CI fails below 95%                                                                                               |
+| Eval suites in CI                  | 34 scenarios (11 critical) for extraction and triage, all passing¹                                                           |
+| Real model (Gemini 3.5 Flash-Lite) | 83 of 83 answers correct on the extraction suite; 9 runs hit free-tier rate limits ([details](docs/evals.md#first-real-run)) |
+| Dashboard initial JS               | 110 KB gzip, CI fails above 120 KB                                                                                           |
+| Security scans                     | CodeQL, gitleaks, npm audit, pip-audit, Trivy on every PR; threat model in [docs/threat-model.md](docs/threat-model.md)      |
 
 ## Targets
 
