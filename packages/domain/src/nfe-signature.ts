@@ -1,6 +1,9 @@
 import { DOMParser, type Document, type Element } from "@xmldom/xmldom";
 import { SignedXml } from "xml-crypto";
+import type { NfeSignatureFailure, NfeSignatureResult } from "./nfe-signature-result.js";
 import { UnsafeXmlError, assertSafeXml } from "./safe-xml.js";
+
+export type * from "./nfe-signature-result.js";
 
 const DSIG = "http://www.w3.org/2000/09/xmldsig#";
 const C14N = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315";
@@ -14,21 +17,6 @@ const DIGEST_METHODS = new Set([
   "http://www.w3.org/2001/04/xmlenc#sha256",
 ]);
 const TRANSFORMS = new Set([ENVELOPED, C14N]);
-
-export type NfeSignatureFailure =
-  | "unsafe_xml"
-  | "malformed_xml"
-  | "not_nfe"
-  | "missing_signature"
-  | "signature_wrapping"
-  | "unsupported_algorithm"
-  | "digest_mismatch"
-  | "bad_signature"
-  | "untrusted_certificate";
-
-export type NfeSignatureResult =
-  | { readonly valid: true; readonly certificate: string }
-  | { readonly valid: false; readonly reason: NfeSignatureFailure; readonly detail: string };
 
 export interface NfeSignatureOptions {
   /** PEM or base64 DER certificates. When given, any other signer is refused. */

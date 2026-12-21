@@ -183,3 +183,26 @@ describe("parseNfeXml with hostile or broken input", () => {
     expect(nfe.installments[0]?.number).toBe("");
   });
 });
+
+describe("parseNfeXml without identifier verification", () => {
+  const lenient = { verifyIdentifiers: false } as const;
+
+  it("reads a chave with the wrong check digit and leaves it to the checks", () => {
+    const chave = buildChave();
+    const broken = chave.slice(0, 43) + String((Number(chave[43]) + 1) % 10);
+    const nfe = parseNfeXml(buildNfeXml().replace(`NFe${chave}`, `NFe${broken}`), lenient);
+    expect(nfe.chaveAcesso).toBe(broken);
+  });
+
+  it("reads an invalid issuer CNPJ as written", () => {
+    const xml = buildNfeXml().replace("<CNPJ>11222333000181</CNPJ>", "<CNPJ>11222333000180</CNPJ>");
+    expect(parseNfeXml(xml, lenient).issuer.cnpj).toBe("11222333000180");
+  });
+
+  it("still refuses an Id that is not shaped like a chave", () => {
+    const chave = buildChave();
+    expect(() => parseNfeXml(buildNfeXml().replace(`NFe${chave}`, "NFe123"), lenient)).toThrow(
+      NfeParseError,
+    );
+  });
+});
