@@ -70,3 +70,19 @@
     }
   }
 }
+
+@layer components {
+  /* A highlighter stroke under a word or number, like a pen mark in a notebook. */
+  .marker {
+    background-image: linear-gradient(
+      var(--marker, var(--highlight)),
+      var(--marker, var(--highlight))
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 0.45em;
+    background-position: 0 92%;
+    border-radius: 0.15em 0.3em 0.2em 0.35em;
+    padding-inline: 0.08em;
+    box-decoration-break: clone;
+  }
+}

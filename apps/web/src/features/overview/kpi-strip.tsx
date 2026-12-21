@@ -61,25 +61,25 @@ export function KpiStrip({ metrics, invoices }: KpiStripProps) {
   return (
     <section
       aria-label="Indicadores"
-      className="grid grid-cols-2 overflow-hidden rounded-lg border border-rule bg-sheet shadow-sheet sm:grid-cols-3 xl:grid-cols-5"
+      className="grid grid-cols-2 overflow-hidden rounded-lg border border-rule bg-sheet sm:grid-cols-3 xl:grid-cols-5"
     >
       {(kpis ?? Array.from({ length: 5 }, () => null)).map((kpi, index) => (
         <div
           key={kpi?.label ?? index}
-          className="-mt-px -ml-px border-t border-l border-rule px-4 pt-3 pb-4 last:col-span-2 sm:last:col-span-1"
+          className="-mt-px -ml-px border-t border-l border-rule px-4 pt-3.5 pb-4 last:col-span-2 sm:last:col-span-1"
         >
           {kpi ? (
             <>
-              <h2 className="text-[0.6875rem] font-semibold tracking-[0.06em] text-ink-3 uppercase">
-                {kpi.label}
-              </h2>
-              <p
-                className={cn(
-                  "mt-2 text-[1.75rem] leading-none font-semibold tracking-[-0.02em]",
-                  kpi.tone === "stamp" ? "text-stamp" : kpi.tone === "ok" ? "text-ok" : "text-ink",
-                )}
-              >
-                {kpi.value}
+              <h2 className="text-xs font-medium text-ink-2">{kpi.label}</h2>
+              <p className="mt-2 font-serif text-[2rem] leading-none font-medium tracking-[-0.01em] text-ink">
+                <span
+                  className={cn(
+                    kpi.tone === "stamp" && "marker [--marker:var(--tag-red)]",
+                    kpi.tone === "ok" && "marker [--marker:var(--tag-mint)]",
+                  )}
+                >
+                  {kpi.value}
+                </span>
               </p>
               <p className="mt-2 text-xs text-ink-3">{kpi.note}</p>
             </>

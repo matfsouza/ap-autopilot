@@ -29,7 +29,7 @@ function UploadRow({ item, onDismiss }: { item: UploadItem; onDismiss: () => voi
             className="mt-1.5 block h-1 overflow-hidden rounded-full bg-well"
           >
             <span
-              className="block h-full origin-left rounded-full bg-pen transition-transform duration-200 ease-out"
+              className="block h-full origin-left rounded-full bg-ink transition-transform duration-200 ease-out"
               style={{ transform: `scaleX(${Math.max(0.04, state.progress)})` }}
             />
           </span>
@@ -87,15 +87,15 @@ export function Dropzone() {
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         className={cn(
-          "relative flex items-center gap-4 rounded-lg border border-dashed px-4 py-4 transition-[border-color,background-color] duration-150",
-          over ? "border-pen bg-pen-wash" : "border-rule-strong bg-sheet",
+          "relative flex items-center gap-4 rounded-lg border border-dashed px-4 py-3.5 transition-[border-color,background-color] duration-100",
+          over ? "border-pen bg-pen-wash" : "border-rule-strong bg-sheet/60",
         )}
       >
         <span
           aria-hidden
           className={cn(
-            "grid size-10 shrink-0 place-items-center rounded-full bg-well text-ink-2 transition-transform duration-200 ease-out",
-            over && "-translate-y-0.5 scale-105 text-pen",
+            "grid size-9 shrink-0 place-items-center rounded-md bg-tag-yellow text-tag-yellow-fg transition-transform duration-150 ease-out",
+            over && "-translate-y-0.5",
           )}
         >
           <FileArrowUp size={18} />
@@ -109,7 +109,7 @@ export function Dropzone() {
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="press h-8 shrink-0 rounded-md border border-rule-strong bg-sheet px-3 text-sm font-medium hover:bg-well"
+          className="press h-8 shrink-0 rounded-md px-3 text-sm font-medium shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-[background-color,scale] duration-100 hover:bg-well"
         >
           Escolher arquivos
         </button>

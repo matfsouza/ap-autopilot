@@ -41,7 +41,7 @@ export function OverviewPage() {
         actions={
           <Link
             to="/notas"
-            className="press inline-flex h-9 items-center rounded-md bg-pen-fill px-3.5 font-medium text-pen-ink shadow-sheet transition-colors duration-150 hover:bg-pen-fill-hover"
+            className="press inline-flex h-8 items-center rounded-md bg-pen-fill px-3 font-medium text-pen-ink transition-[background-color,scale] duration-100 hover:bg-pen-fill-hover"
           >
             Abrir notas
           </Link>

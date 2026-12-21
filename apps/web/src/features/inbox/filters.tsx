@@ -53,10 +53,10 @@ export function Filters({ status, q, onStatus, onSearch }: FiltersProps) {
               aria-pressed={active}
               onClick={() => onStatus(option.value)}
               className={cn(
-                "press h-7 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
+                "press h-7 rounded-full px-3 text-[0.8125rem] transition-[background-color,color,scale] duration-100",
                 active
-                  ? "border-ink bg-ink text-paper"
-                  : "border-rule-strong bg-sheet text-ink-2 hover:border-ink-3 hover:text-ink",
+                  ? "bg-pen-fill font-medium text-pen-ink"
+                  : "text-ink-2 shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:bg-well hover:text-ink",
               )}
             >
               {option.label}
@@ -78,7 +78,7 @@ export function Filters({ status, q, onStatus, onSearch }: FiltersProps) {
           maxLength={120}
           onChange={(event) => setText(event.target.value)}
           placeholder="Fornecedor, CNPJ ou nº da nota"
-          className="h-8 w-full rounded-md border border-rule-strong bg-sheet pr-9 pl-8 text-sm outline-none placeholder:text-ink-3 focus:border-pen"
+          className="h-8 w-full rounded-md bg-sheet pr-9 pl-8 text-sm shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-shadow duration-100 outline-none focus:shadow-[inset_0_0_0_1px_var(--focus),0_0_0_3px_var(--pen-wash)]"
         />
         <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">
           <Kbd>/</Kbd>
