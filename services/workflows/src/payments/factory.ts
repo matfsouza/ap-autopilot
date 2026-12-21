@@ -17,7 +17,7 @@ export const paymentEnv = {
   FAKE_PAYMENTS_WEBHOOK_SECRET: optional,
 };
 
-const PaymentEnvSchema = z.object(paymentEnv);
+export const PaymentEnvSchema = z.object(paymentEnv);
 export type PaymentEnv = z.output<typeof PaymentEnvSchema>;
 
 export function checkPaymentEnv(env: PaymentEnv, ctx: z.RefinementCtx) {
