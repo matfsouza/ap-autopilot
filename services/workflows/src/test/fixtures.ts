@@ -6,6 +6,7 @@ import type { ActivityDeps } from "../activities/context.js";
 import type { Extraction } from "../activities/extraction.js";
 import type { ExtractorClient } from "../activities/extractor-client.js";
 import { ConsoleNotifier } from "../notifier/notifier.js";
+import { FakePaymentProvider } from "../payments/fake.js";
 
 export class FakeExtractor implements ExtractorClient {
   next: Extraction | Error = { fields: [], items: [], costMicroUsd: 0 };
@@ -56,15 +57,17 @@ export function makeDeps(db: TestDatabase, now = () => new Date("2026-12-20T12:0
   const blobs = new MemoryBlobStore();
   const extractor = new FakeExtractor();
   const notifier = new ConsoleNotifier();
+  const payments = new FakePaymentProvider({ now, webhookSecret: "test-webhook-secret" });
   const deps: ActivityDeps = {
     db: db.db,
     blobs,
     extractor,
     notifier,
+    payments,
     now,
     webOrigin: "http://localhost:3000",
   };
-  return { deps, blobs, extractor, notifier };
+  return { deps, blobs, extractor, notifier, payments };
 }
 
 export async function storeInvoice(

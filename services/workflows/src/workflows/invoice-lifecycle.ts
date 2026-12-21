@@ -13,7 +13,9 @@ import {
   fieldsCorrected,
   lifecycleState,
   paymentReconciled,
+  paymentUpdated,
   REMINDER_AFTER,
+  retryFailedPayment,
   type ApprovalCommand,
   type InvoiceLifecycleInput,
   type LifecycleState,
@@ -29,6 +31,15 @@ const acts = proxyActivities<LifecycleActivities>({
   },
 });
 
+// The provider may be down for a while; sending is idempotent, so keep trying with a long backoff.
+const paying = proxyActivities<Pick<LifecycleActivities, "submitPayment" | "checkPayment">>({
+  startToCloseTimeout: "2 minutes",
+  retry: { initialInterval: "5 seconds", backoffCoefficient: 2, maximumInterval: "30 minutes" },
+});
+
+/** Polls back off from the provider's hint up to this; silence is never read as a failure. */
+export const MAX_POLL_INTERVAL_MS = 6 * 3600 * 1000;
+
 // Extraction calls an LLM; give it more time and fewer attempts before review takes over.
 const extraction = proxyActivities<Pick<LifecycleActivities, "extract">>({
   startToCloseTimeout: "3 minutes",
@@ -40,6 +51,9 @@ export async function invoiceLifecycle(input: InvoiceLifecycleInput): Promise<st
   let corrections: string[] = [];
   let outcome: "approved" | "rejected" | null = null;
   let reconciledWith: string | null = null;
+  let paymentNudges = 0;
+  let paymentId: string | null = null;
+  let retried = false;
 
   setHandler(lifecycleState, () => state);
   setHandler(fieldsCorrected, ({ userId }) => {
@@ -48,6 +62,27 @@ export async function invoiceLifecycle(input: InvoiceLifecycleInput): Promise<st
   setHandler(paymentReconciled, ({ bankTransactionId }) => {
     reconciledWith = bankTransactionId;
   });
+  setHandler(paymentUpdated, () => {
+    paymentNudges++;
+  });
+  setHandler(
+    retryFailedPayment,
+    async ({ userId }) => {
+      const result = await acts.retryPayment(input, paymentId ?? "", userId);
+      if (result.result === "retrying") retried = true;
+      return result;
+    },
+    {
+      validator: ({ userId }: { userId: string }) => {
+        if (!userId || state.stage !== "payment_failed" || paymentId === null || retried) {
+          throw ApplicationFailure.nonRetryable(
+            "This invoice has no failed payment to send again",
+            "NoFailedPayment",
+          );
+        }
+      },
+    },
+  );
   setHandler(
     decideApproval,
     async (command: ApprovalCommand) => {
@@ -111,9 +146,25 @@ export async function invoiceLifecycle(input: InvoiceLifecycleInput): Promise<st
   }
 
   const payment = await acts.schedulePayment(input);
+  paymentId = payment.paymentId;
   state.stage = "scheduled";
   if (payment.waitMs > 0) await sleep(payment.waitMs);
-  await acts.executePayment(input, payment.paymentId);
+
+  for (;;) {
+    state.stage = "paying";
+    let progress = await paying.submitPayment(input, payment.paymentId);
+    let wait = progress.pollAfterMs;
+    while (progress.status === "processing") {
+      await condition(() => paymentNudges > 0, wait);
+      paymentNudges = 0;
+      progress = await paying.checkPayment(input, payment.paymentId);
+      wait = Math.min(wait * 2, MAX_POLL_INTERVAL_MS);
+    }
+    if (progress.status === "paid") break;
+    state.stage = "payment_failed";
+    await condition(() => retried);
+    retried = false;
+  }
   state.stage = "paid";
 
   await condition(() => reconciledWith !== null);

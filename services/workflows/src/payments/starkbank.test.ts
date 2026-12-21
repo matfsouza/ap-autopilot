@@ -11,8 +11,8 @@ import * as recorded from "./testdata/starkbank.js";
 
 const ours = generateKeyPairSync("ec", { namedCurve: "secp256k1" });
 const stark = generateKeyPairSync("ec", { namedCurve: "secp256k1" });
-const pem = (key: KeyObject, type: "sec1" | "spki") =>
-  key.export({ type, format: "pem" } as never).toString();
+const privatePem = (key: KeyObject) => key.export({ type: "sec1", format: "pem" }).toString();
+const publicPem = (key: KeyObject) => key.export({ type: "spki", format: "pem" }).toString();
 
 interface Call {
   method: string;
@@ -58,14 +58,14 @@ const on =
       : undefined;
 
 const publicKey = on("GET", "/v2/public-key", 200, {
-  publicKeys: [{ content: pem(stark.publicKey, "spki"), created: "2026-03-02T14:30:00+00:00" }],
+  publicKeys: [{ content: publicPem(stark.publicKey), created: "2026-03-02T14:30:00+00:00" }],
 });
 
 function provider(...routes: Route[]) {
   const { fetchFn, calls } = fakeFetch(...routes);
   const client = new StarkBankClient({
     environment: "sandbox",
-    credentials: { projectId: "5656565656565656", privateKey: pem(ours.privateKey, "sec1") },
+    credentials: { projectId: "5656565656565656", privateKey: privatePem(ours.privateKey) },
     fetch: fetchFn,
     now: () => new Date("2026-12-21T13:00:00Z"),
   });
@@ -138,7 +138,7 @@ describe("StarkBankClient", () => {
     }
     const broken = new StarkBankClient({
       environment: "sandbox",
-      credentials: { projectId: "1", privateKey: pem(ours.privateKey, "sec1") },
+      credentials: { projectId: "1", privateKey: privatePem(ours.privateKey) },
       fetch: (() => Promise.reject(new TypeError("fetch failed"))) as typeof fetch,
     });
     await expect(new StarkBankPaymentProvider(broken).submit(transferOrder)).rejects.toBeInstanceOf(
@@ -150,7 +150,7 @@ describe("StarkBankClient", () => {
     const { fetchFn } = fakeFetch(on("GET", "/v2/transfer", 400, recorded.duplicate));
     const client = new StarkBankClient({
       environment: "sandbox",
-      credentials: { projectId: "1", privateKey: pem(ours.privateKey, "sec1") },
+      credentials: { projectId: "1", privateKey: privatePem(ours.privateKey) },
       fetch: fetchFn,
     });
     const error = await client.get("/v2/transfer", recorded as never).catch((e: unknown) => e);

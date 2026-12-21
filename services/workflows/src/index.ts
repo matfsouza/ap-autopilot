@@ -8,7 +8,8 @@ export { CONFIDENCE_THRESHOLDS, DEFAULT_THRESHOLD } from "./activities/check-con
 export { loadApprovalState } from "./activities/approval.js";
 export { FIELD } from "./activities/extraction.js";
 export { businessKey, invoiceColumnsFromFields } from "./activities/invoice-columns.js";
-export { paymentKey } from "./activities/payment.js";
+export { paymentKey, paymentReference } from "./activities/payment.js";
 export { ConsoleNotifier, type ApprovalRequest, type Notifier } from "./notifier/index.js";
+export * from "./payments/index.js";
 export { policyFor, policyForUser } from "./policy.js";
 export * from "./shared.js";
