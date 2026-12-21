@@ -31,6 +31,18 @@ export function money(value: number): string {
   return formatBRL(centavos(value));
 }
 
+const compactBrlFmt = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+/** "R$ 50 mil": for limits and labels where the exact centavos don't matter. */
+export function moneyShort(value: number): string {
+  return compactBrlFmt.format(Math.round(centavos(value) / 100));
+}
+
 export function cnpj(value: string): string {
   try {
     return formatCnpj(value);

@@ -1,11 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { cnpj, date, daysUntil, integer, money, percent, relative, usd, weekday } from "./format";
+import {
+  cnpj,
+  date,
+  daysUntil,
+  integer,
+  money,
+  moneyShort,
+  percent,
+  relative,
+  usd,
+  weekday,
+} from "./format";
 
 describe("money", () => {
   it("formats centavos the Brazilian way", () => {
     expect(money(115000)).toBe("R$ 1.150,00");
     expect(money(7)).toBe("R$ 0,07");
     expect(money(123456789)).toBe("R$ 1.234.567,89");
+  });
+});
+
+describe("moneyShort", () => {
+  it("rounds approval limits to a compact label", () => {
+    expect(moneyShort(5_000_000).replace(/\s/g, " ")).toBe("R$ 50 mil");
+    expect(moneyShort(50_000_000).replace(/\s/g, " ")).toBe("R$ 500 mil");
+    expect(moneyShort(150_000_000).replace(/\s/g, " ")).toBe("R$ 1,5 mi");
   });
 });
 
