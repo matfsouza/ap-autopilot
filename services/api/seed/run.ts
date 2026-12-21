@@ -73,9 +73,9 @@ export async function createSuppliers(ctx: Omit<SeedContext, "supplierIds">) {
       name: s.name,
       email: s.email,
       pixKey: s.pixKey,
-      bankCode: null,
-      bankAgency: null,
-      bankAccount: null,
+      bankCode: s.bank.code,
+      bankAgency: s.bank.agency,
+      bankAccount: s.bank.account,
     });
     ids.set(s.key, created.id);
   }

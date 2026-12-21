@@ -1,5 +1,10 @@
 import type { LifecycleActivities } from "@ap/workflows";
-import type { ApprovalCommand, ApprovalOutcome, StartLifecycle } from "@ap/workflows/client";
+import type {
+  ApprovalCommand,
+  ApprovalOutcome,
+  RetryOutcome,
+  StartLifecycle,
+} from "@ap/workflows/client";
 import type { InvoiceWorkflowGateway } from "../src/workflows/gateway.js";
 
 /**
@@ -9,6 +14,7 @@ import type { InvoiceWorkflowGateway } from "../src/workflows/gateway.js";
  */
 export class InProcessLifecycle implements InvoiceWorkflowGateway {
   readonly #inputs = new Map<string, { tenantId: string; invoiceId: string }>();
+  readonly #payments = new Map<string, string>();
 
   constructor(private readonly acts: LifecycleActivities) {}
 
@@ -37,11 +43,35 @@ export class InProcessLifecycle implements InvoiceWorkflowGateway {
     await this.acts.markReconciled(this.#input(workflowId), bankTransactionId);
   }
 
+  async paymentUpdated(workflowId: string): Promise<void> {
+    const input = this.#input(workflowId);
+    const paymentId = this.#payments.get(workflowId);
+    if (paymentId) await this.acts.checkPayment(input, paymentId);
+  }
+
+  async retryPayment(workflowId: string, userId: string): Promise<RetryOutcome> {
+    const input = this.#input(workflowId);
+    const paymentId = this.#payments.get(workflowId);
+    if (!paymentId) return { result: "denied", reason: "not_failed" };
+    const outcome = await this.acts.retryPayment(input, paymentId, userId);
+    if (outcome.result === "retrying") await this.#send(input, paymentId);
+    return outcome;
+  }
+
   async ping(): Promise<void> {}
 
   async #pay(input: { tenantId: string; invoiceId: string }) {
     const payment = await this.acts.schedulePayment(input);
-    if (payment.waitMs === 0) await this.acts.executePayment(input, payment.paymentId);
+    for (const [workflowId, known] of this.#inputs) {
+      if (known.invoiceId === input.invoiceId) this.#payments.set(workflowId, payment.paymentId);
+    }
+    if (payment.waitMs > 0) return;
+    await this.#send(input, payment.paymentId);
+  }
+
+  async #send(input: { tenantId: string; invoiceId: string }, paymentId: string) {
+    const sent = await this.acts.submitPayment(input, paymentId);
+    if (sent.status === "processing") await this.acts.checkPayment(input, paymentId);
   }
 
   #input(workflowId: string) {
