@@ -38,6 +38,37 @@ function contentSecurityPolicy(apiOrigin: string | undefined): Plugin {
   };
 }
 
+/** Preloads the interface face so the first paint doesn't swap fonts mid-read. */
+function preloadInterfaceFont(): Plugin {
+  let base = "/";
+  return {
+    name: "ap:preload-font",
+    apply: "build",
+    configResolved(config) {
+      base = config.base;
+    },
+    transformIndexHtml(_html, ctx) {
+      const file = Object.keys(ctx.bundle ?? {}).find((name) =>
+        /inter-latin-wght-normal-[\w-]+\.woff2$/.test(name),
+      );
+      if (!file) return [];
+      return [
+        {
+          tag: "link",
+          attrs: {
+            rel: "preload",
+            href: `${base}${file}`,
+            as: "font",
+            type: "font/woff2",
+            crossorigin: "",
+          },
+          injectTo: "head",
+        },
+      ];
+    },
+  };
+}
+
 export function createViteConfig(mode: string): UserConfig {
   const env = loadEnv(mode, process.cwd(), "VITE_");
   const apiOrigin = env.VITE_API_URL ? new URL(env.VITE_API_URL).origin : undefined;
@@ -47,6 +78,7 @@ export function createViteConfig(mode: string): UserConfig {
       react(),
       tailwindcss(),
       contentSecurityPolicy(apiOrigin),
+      preloadInterfaceFont(),
       mode === "demo" ? msw() : null,
     ],
     resolve: {

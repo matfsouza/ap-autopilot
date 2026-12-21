@@ -19,12 +19,12 @@ export const STATUS: Record<InvoiceStatus, { label: string; tone: Tone }> = {
 };
 
 const tones: Record<Tone, string> = {
-  neutral: "bg-well text-ink-2",
-  info: "bg-info-wash text-info",
-  warn: "bg-warn-wash text-warn",
-  stamp: "bg-stamp-wash text-stamp",
-  ok: "bg-ok-wash text-ok",
-  pen: "bg-pen-wash text-pen",
+  neutral: "bg-tag-gray text-tag-gray-fg",
+  info: "bg-tag-sky text-tag-sky-fg",
+  warn: "bg-tag-peach text-tag-peach-fg",
+  stamp: "bg-tag-red text-tag-red-fg",
+  ok: "bg-tag-mint text-tag-mint-fg",
+  pen: "bg-tag-yellow text-tag-yellow-fg",
 };
 
 export function StatusPill({ status, className }: { status: InvoiceStatus; className?: string }) {

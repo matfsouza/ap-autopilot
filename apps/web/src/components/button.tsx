@@ -5,15 +5,15 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-pen text-pen-ink hover:bg-pen-hover shadow-sheet",
-  secondary: "bg-sheet text-ink border border-rule-strong hover:bg-well",
+  primary: "bg-pen-fill text-pen-ink hover:bg-pen-fill-hover",
+  secondary: "text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:bg-well",
   ghost: "text-ink-2 hover:bg-well hover:text-ink",
-  danger: "bg-sheet text-stamp border border-rule-strong hover:bg-stamp-wash hover:border-stamp/40",
+  danger: "text-stamp shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:bg-well",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-7 px-2.5 text-xs gap-1.5",
-  md: "h-9 px-3.5 text-sm gap-2",
+  sm: "h-7 px-2 text-[0.8125rem] gap-1.5",
+  md: "h-8 px-3 text-sm gap-1.5",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -39,8 +39,8 @@ export function Button({
       aria-busy={busy || undefined}
       className={cn(
         "press inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap select-none",
-        "transition-[background-color,border-color,color,transform] duration-150 ease-out",
-        "disabled:pointer-events-none disabled:opacity-50",
+        "transition-[background-color,color,scale] duration-100 ease-out",
+        "disabled:pointer-events-none disabled:opacity-40",
         variants[variant],
         sizes[size],
         className,

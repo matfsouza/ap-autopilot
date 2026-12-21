@@ -4,7 +4,6 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 100%;
-    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -15,23 +14,28 @@
   body {
     min-height: 100dvh;
     font-size: 0.875rem;
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
   ::selection {
-    background: var(--pen-wash);
-    color: var(--ink);
+    background: var(--selection);
   }
 
   :focus-visible {
-    outline: 2px solid var(--pen);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    border-radius: var(--radius-md);
   }
 
   input,
   textarea {
     caret-color: var(--pen);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
   }
 
   a {
@@ -43,11 +47,26 @@
   h2,
   h3 {
     text-wrap: balance;
-    letter-spacing: -0.015em;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.012em;
   }
 
   .tnum {
     font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
+  }
+
+  .theme-swap *,
+  .theme-swap *::before,
+  .theme-swap *::after {
+    transition: none !important;
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
   }
 }
