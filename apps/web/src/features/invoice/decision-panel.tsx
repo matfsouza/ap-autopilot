@@ -45,9 +45,16 @@ function headline(invoice: InvoiceDetail): {
         text: `Rejeitada: ${invoice.approvals.at(-1)?.comment ?? "sem motivo registrado"}.`,
       };
     case "scheduled":
+      return invoice.payment?.status === "processing"
+        ? { tone: "pen", text: "Pagamento enviado ao banco. Aguarda a confirmação." }
+        : {
+            tone: "ok",
+            text: `Pagamento agendado para ${date(invoice.payment?.scheduledFor ?? null)}.`,
+          };
+    case "payment_failed":
       return {
-        tone: "ok",
-        text: `Pagamento agendado para ${date(invoice.payment?.scheduledFor ?? null)}.`,
+        tone: "stamp",
+        text: `O banco recusou o pagamento: ${invoice.payment?.failureReason ?? "sem motivo informado"}.`,
       };
     case "paid":
       return { tone: "ok", text: "Paga. Aguarda o extrato para conciliar." };
@@ -79,6 +86,7 @@ function approvalBlocker(invoice: InvoiceDetail, me: Me): string | null {
 function stampFor(invoice: InvoiceDetail) {
   if (invoice.status === "blocked") return <Stamp label="Bloqueada" tone="stamp" animate={false} />;
   if (invoice.status === "rejected") return <Stamp label="Rejeitada" tone="stamp" />;
+  if (invoice.status === "payment_failed") return <Stamp label="Recusado" tone="stamp" />;
   if (["approved", "auto_approved", "scheduled", "paid", "reconciled"].includes(invoice.status)) {
     const auto = invoice.decision === "auto_approve";
     return (

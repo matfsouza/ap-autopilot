@@ -111,3 +111,25 @@ export function canApprove(
   }
   return { allowed: true };
 }
+
+/**
+ * Sending a failed payment again moves money the way an approval does, so the same people
+ * are kept out: whoever registered the invoice or changed where the supplier gets paid, and
+ * anyone whose limit is below the amount.
+ */
+export function canRetryPayment(
+  user: Approver,
+  invoice: InvoiceForApproval,
+  policy: ApprovalPolicy,
+): ApprovalDecision {
+  if (user.userId === invoice.registeredBy) {
+    return { allowed: false, reason: "registered_by_approver" };
+  }
+  if (invoice.bankDetailsChangedBy !== undefined && user.userId === invoice.bankDetailsChangedBy) {
+    return { allowed: false, reason: "changed_bank_details" };
+  }
+  if (invoice.amount > limitOf(user.role, policy)) {
+    return { allowed: false, reason: "above_limit" };
+  }
+  return { allowed: true };
+}

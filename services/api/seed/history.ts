@@ -1,4 +1,9 @@
-import { ConsoleNotifier, createActivities, type ExtractorClient } from "@ap/workflows";
+import {
+  ConsoleNotifier,
+  createActivities,
+  FakePaymentProvider,
+  type ExtractorClient,
+} from "@ap/workflows";
 import type { FastifyBaseLogger } from "fastify";
 import { ReconciliationService } from "../src/reconciliation/service.js";
 import { InProcessLifecycle } from "./in-process.js";
@@ -23,6 +28,7 @@ export async function seedHistory(
       blobs: ctx.blobs,
       extractor: noExtractor,
       notifier: new ConsoleNotifier(),
+      payments: new FakePaymentProvider({ now: ctx.clock.now }),
       now: ctx.clock.now,
       webOrigin,
     }),

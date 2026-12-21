@@ -34,6 +34,25 @@ export interface MockInvoice extends InvoiceDetail {
   uploadedBy: string;
 }
 
+/** Same rule as the fake payment provider: these attempts come back refused. */
+export const FAILED_PAYMENT_REASON = "Conta de destino encerrada (falha simulada)";
+
+export const METHOD_LABEL = { boleto: "boleto", pix: "Pix", ted: "TED" } as const;
+
+type Payment = NonNullable<InvoiceDetail["payment"]>;
+
+/** Stable, fake-looking provider reference, without touching the seeded random sequence. */
+export function fakeProviderRef(seed: number, attempt = 1) {
+  const a = (Math.imul(seed, 2654435761) >>> 0).toString(16).padStart(8, "0");
+  const b = (Math.imul(seed + attempt * 7919, 40503) >>> 0).toString(16).padStart(8, "0");
+  return `fake_${a}${b}`.slice(0, 25);
+}
+
+export function paymentMethodFor(source: InvoiceDetail["source"], seed: number): Payment["method"] {
+  if (source === "llm") return "boleto";
+  return seed % 2 === 0 ? "pix" : "ted";
+}
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -282,14 +301,25 @@ function timelineFor(invoice: MockInvoice, receivedMs: number): TimelineEntry[] 
     });
   }
   if (invoice.payment) {
-    push(
-      "scheduled",
-      `Pagamento agendado para ${brDate(invoice.payment.scheduledFor)}`,
-      30 * MINUTE,
-    );
-    if (invoice.payment.paidAt) {
-      entries.push({ at: invoice.payment.paidAt, type: "paid", summary: "Pago via Pix agendado" });
-      t = Date.parse(invoice.payment.paidAt);
+    const payment = invoice.payment;
+    push("scheduled", `Pagamento agendado para ${brDate(payment.scheduledFor)}`, 30 * MINUTE);
+    const settledAt = payment.paidAt ?? payment.failedAt;
+    const method = payment.method ? METHOD_LABEL[payment.method] : "Pix";
+    if (settledAt) {
+      const sentAt = Date.parse(settledAt) - 4 * MINUTE;
+      entries.push({
+        at: iso(sentAt),
+        type: "submitted",
+        summary: `Enviado ao banco por ${method}`,
+      });
+      entries.push({
+        at: settledAt,
+        type: payment.paidAt ? "paid" : "payment_failed",
+        summary: payment.paidAt
+          ? `Pago por ${method}, confirmado pelo banco`
+          : `Pagamento recusado: ${payment.failureReason ?? "sem motivo informado"}`,
+      });
+      t = Date.parse(settledAt);
     }
   }
   if (invoice.status === "reconciled")
@@ -320,7 +350,9 @@ export function buildInvoice({
   const total = items.reduce((sum, item) => sum + item.totalCentavos, 0);
   const source = scenario === "low_confidence" || random.chance(0.25) ? "llm" : "nfe_xml";
   const issueMs = receivedMs - random.int(0, 2) * DAY;
-  const dueMs = issueMs + random.pick([10, 15, 21, 28, 30]) * DAY;
+  const termMs = issueMs + random.pick([10, 15, 21, 28, 30]) * DAY;
+  // A failed payment was due already: that is why someone needs to act on it.
+  const dueMs = status === "payment_failed" ? now - DAY : termMs;
   const hasPo = ["Insumos", "Manutenção", "Qualidade", "RH", "Marketing"].includes(
     supplier.category,
   );
@@ -330,7 +362,7 @@ export function buildInvoice({
     .replace(/(\d{3})(\d{3})(\d{3})/, "$1.$2.$3");
   const checks = buildChecks(scenario, supplier, poNumber);
   const decision = decide(checks, total);
-  const stageIndex = STAGES.indexOf(status);
+  const stageIndex = STAGES.indexOf(status === "payment_failed" ? "scheduled" : status);
   const pastDecision = !["received", "extracted", "validated"].includes(status);
 
   const approvals: MockInvoice["approvals"] = [];
@@ -343,7 +375,7 @@ export function buildInvoice({
       comment: "Serviço não foi prestado neste mês",
     });
   } else if (
-    ["approved", "scheduled", "paid", "reconciled"].includes(status) &&
+    ["approved", "scheduled", "payment_failed", "paid", "reconciled"].includes(status) &&
     decision !== "auto_approve"
   ) {
     const director = total > 5_000_000;
@@ -357,18 +389,23 @@ export function buildInvoice({
   }
 
   const paid = stageIndex >= STAGES.indexOf("paid");
+  const failed = status === "payment_failed";
   const scheduledFor = isoDate(Math.max(dueMs - DAY, receivedMs + DAY));
-  const payment =
-    stageIndex >= STAGES.indexOf("scheduled") || status === "auto_approved"
-      ? status === "auto_approved"
-        ? null
-        : {
-            scheduledFor,
-            status: paid ? ("paid" as const) : ("scheduled" as const),
-            paidAt: paid
-              ? iso(Math.min(now - HOUR, Date.parse(`${scheduledFor}T13:00:00Z`)))
-              : null,
-          }
+  const settledAt = iso(Math.min(now - HOUR, Date.parse(`${scheduledFor}T13:00:00Z`)));
+  const sent = paid || failed;
+  const payment: Payment | null =
+    stageIndex >= STAGES.indexOf("scheduled")
+      ? {
+          scheduledFor,
+          status: paid ? "paid" : failed ? "failed" : "scheduled",
+          paidAt: paid ? settledAt : null,
+          method: sent ? paymentMethodFor(source as InvoiceDetail["source"], sequence) : null,
+          provider: sent ? "fake" : null,
+          providerPaymentId: sent ? fakeProviderRef(sequence) : null,
+          attempt: 1,
+          failedAt: failed ? settledAt : null,
+          failureReason: failed ? FAILED_PAYMENT_REASON : null,
+        }
       : null;
 
   const id = `nf_${String(sequence).padStart(5, "0")}`;
@@ -439,6 +476,9 @@ const PLAN: { status: InvoiceStatus; scenario: Scenario; count: number }[] = [
   { status: "paid", scenario: "high_value", count: 10 },
   { status: "reconciled", scenario: "clean", count: 26 },
   { status: "reconciled", scenario: "high_value", count: 12 },
+  // Last, so adding them left every invoice above exactly as it was.
+  { status: "payment_failed", scenario: "high_value", count: 1 },
+  { status: "payment_failed", scenario: "clean", count: 1 },
 ];
 
 const RECENCY: Partial<Record<InvoiceStatus, [number, number]>> = {
@@ -451,6 +491,7 @@ const RECENCY: Partial<Record<InvoiceStatus, [number, number]>> = {
   approved: [0.3, 1.5],
   rejected: [0.5, 4],
   scheduled: [0.5, 3],
+  payment_failed: [4, 8],
   paid: [2, 5.5],
   reconciled: [3, 6.9],
 };

@@ -11,6 +11,7 @@ export const STATUS_FILTERS: { label: string; value: InvoiceStatus | undefined }
   { label: "Bloqueadas", value: "blocked" },
   { label: "Aguardando aprovação", value: "pending_approval" },
   { label: "Agendadas", value: "scheduled" },
+  { label: "Pagamento falhou", value: "payment_failed" },
   { label: "Pagas", value: "paid" },
   { label: "Conciliadas", value: "reconciled" },
 ];

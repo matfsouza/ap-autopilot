@@ -24,6 +24,8 @@ describe("invoice lifecycle", () => {
     ["auto_approved", "scheduled"],
     ["approved", "scheduled"],
     ["scheduled", "paid"],
+    ["scheduled", "payment_failed"],
+    ["payment_failed", "scheduled"],
     ["paid", "reconciled"],
   ])("allows %s -> %s", (from, to) => {
     expect(canTransition(from, to)).toBe(true);
@@ -39,15 +41,23 @@ describe("invoice lifecycle", () => {
     ["rejected", "approved"],
     ["paid", "scheduled"],
     ["reconciled", "paid"],
+    ["payment_failed", "paid"],
+    ["paid", "payment_failed"],
     ["approved", "approved"],
   ])("refuses %s -> %s", (from, to) => {
     expect(canTransition(from, to)).toBe(false);
     expect(() => assertTransition(from, to)).toThrow(InvalidTransitionError);
   });
 
+  it("only reaches a failed payment from a payment that was sent", () => {
+    expect(INVOICE_STATUSES.filter((s) => canTransition(s, "payment_failed"))).toEqual([
+      "scheduled",
+    ]);
+  });
+
   it("never lets a payment skip approval", () => {
     const reachesScheduled = INVOICE_STATUSES.filter((s) => canTransition(s, "scheduled"));
-    expect(reachesScheduled.sort()).toEqual(["approved", "auto_approved"]);
+    expect(reachesScheduled.sort()).toEqual(["approved", "auto_approved", "payment_failed"]);
   });
 
   it("puts the statuses in the error", () => {

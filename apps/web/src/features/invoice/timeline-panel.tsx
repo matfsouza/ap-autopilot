@@ -13,6 +13,8 @@ const DOT: Record<string, string> = {
   rejected: "bg-tag-red-dot",
   corrected: "bg-tag-peach-dot",
   scheduled: "bg-tag-sky-dot",
+  submitted: "bg-tag-sky-dot",
+  payment_failed: "bg-tag-red-dot",
   paid: "bg-tag-mint-dot",
   reconciled: "bg-tag-mint-dot",
 };

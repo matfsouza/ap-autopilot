@@ -1,3 +1,4 @@
+import { paymentEnv } from "@ap/workflows";
 import { z } from "zod";
 
 const bool = z.enum(["true", "false", "1", "0"]).transform((v) => v === "true" || v === "1");
@@ -43,6 +44,7 @@ const ConfigSchema = z
     INBOUND_EMAIL_SECRET: optional,
     OTEL_EXPORTER_OTLP_ENDPOINT: optional,
     DEMO_MODE: bool.default(false),
+    ...paymentEnv,
   })
   .refine((env) => !(env.DEMO_MODE && env.NODE_ENV === "production"), {
     message: "DEMO_MODE edits the audit log on request and cannot run in production",
@@ -81,6 +83,14 @@ const ConfigSchema = z
     inboundEmailSecret: env.INBOUND_EMAIL_SECRET,
     otlpEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT,
     demoMode: env.DEMO_MODE,
+    payments: {
+      PAYMENT_PROVIDER: env.PAYMENT_PROVIDER,
+      STARKBANK_PROJECT_ID: undefined,
+      // The API only verifies webhooks, which needs Stark Bank's public key, not ours.
+      STARKBANK_PRIVATE_KEY: undefined,
+      STARKBANK_ENVIRONMENT: env.STARKBANK_ENVIRONMENT,
+      FAKE_PAYMENTS_WEBHOOK_SECRET: env.FAKE_PAYMENTS_WEBHOOK_SECRET,
+    },
   }));
 
 export type Config = z.output<typeof ConfigSchema>;

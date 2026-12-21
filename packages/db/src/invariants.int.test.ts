@@ -1,9 +1,10 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isUniqueViolation } from "./errors.js";
-import { auditEvents, invoiceFields, invoices, payments } from "./schema/index.js";
+import { auditEvents, invoiceFields, invoices, paymentEvents, payments } from "./schema/index.js";
 import { withTenant } from "./tenant.js";
 import { createTestDatabase, type TestDatabase } from "./testing.js";
+import { eq } from "drizzle-orm";
 import { insertTenant, postgresMessage } from "./test/fixtures.js";
 
 let t: TestDatabase;
@@ -124,5 +125,69 @@ describe("database invariants", () => {
     const asOwner = await postgresMessage(t.db.execute(sql`delete from audit_events`));
     expect(asApp).toMatch(/permission denied/);
     expect(asOwner).toMatch(/append-only/);
+  });
+
+  it("stores each provider event once and only for its own tenant", async () => {
+    const [stored] = await withTenant(t.db, ctx.tenant.id, (tx) =>
+      tx
+        .update(payments)
+        .set({ provider: "fake", providerPaymentId: "fake_1", status: "processing" })
+        .where(eq(payments.invoiceId, invoiceId))
+        .returning(),
+    );
+    if (!stored) throw new Error("payment");
+    const event = {
+      tenantId: ctx.tenant.id,
+      paymentId: stored.id,
+      provider: "fake",
+      providerEventId: "evt-1",
+      providerPaymentId: "fake_1",
+      status: "paid" as const,
+    };
+    await withTenant(t.db, ctx.tenant.id, (tx) => tx.insert(paymentEvents).values(event));
+    const again = withTenant(t.db, ctx.tenant.id, (tx) => tx.insert(paymentEvents).values(event));
+    await expect(again).rejects.toSatisfy((e: unknown) =>
+      isUniqueViolation(e, "payment_events_provider_provider_event_id_key"),
+    );
+    const other = await insertTenant(t.db, "Globex");
+    const seen = await withTenant(t.db, other.tenant.id, (tx) => tx.select().from(paymentEvents));
+    expect(seen).toEqual([]);
+    const smuggled = await postgresMessage(
+      withTenant(t.db, other.tenant.id, (tx) =>
+        tx.insert(paymentEvents).values({ ...event, providerEventId: "evt-2" }),
+      ),
+    );
+    expect(smuggled).toMatch(/row-level security/);
+  });
+
+  it("never lets two payments claim the same provider id", async () => {
+    const [second] = await withTenant(t.db, ctx.tenant.id, (tx) =>
+      tx
+        .insert(invoices)
+        .values({
+          tenantId: ctx.tenant.id,
+          dedupeKey: "11222333000181:124:1:150000",
+          source: "llm",
+          totalCentavos: 150_000,
+          documentKey: "k",
+          documentSha256: "0".repeat(64),
+          documentMime: "application/pdf",
+          documentName: "nota2.pdf",
+          workflowId: "invoice-2",
+        })
+        .returning(),
+    );
+    if (!second) throw new Error("invoice");
+    const clash = withTenant(t.db, ctx.tenant.id, (tx) =>
+      tx.insert(payments).values({
+        ...payment("pay-3"),
+        invoiceId: second.id,
+        provider: "fake",
+        providerPaymentId: "fake_1",
+      }),
+    );
+    await expect(clash).rejects.toSatisfy((e: unknown) =>
+      isUniqueViolation(e, "payments_provider_payment_idx"),
+    );
   });
 });

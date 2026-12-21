@@ -11,6 +11,7 @@ import { ChecksPanel } from "./checks-panel";
 import { DecisionPanel } from "./decision-panel";
 import { DocumentPreview } from "./document-preview";
 import { FieldsPanel } from "./fields-panel";
+import { PaymentPanel } from "./payment-panel";
 import { TimelinePanel } from "./timeline-panel";
 
 const route = getRouteApi("/app/notas/$invoiceId");
@@ -73,6 +74,7 @@ export function InvoicePage() {
             </div>
             <div className="space-y-4">
               <DecisionPanel invoice={invoice} me={me} />
+              <PaymentPanel invoice={invoice} me={me} />
               <FieldsPanel
                 invoice={invoice}
                 canEdit={EDITABLE_STATUSES.has(invoice.status)}

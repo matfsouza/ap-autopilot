@@ -44,6 +44,17 @@ export function useReject(id: string, onDone?: () => void) {
   });
 }
 
+export function useRetryPayment(id: string) {
+  const invalidate = useInvalidate(id);
+  return useMutation({
+    mutationFn: () =>
+      api<{ id: string; status: string }>(`/invoices/${encodeURIComponent(id)}/payment/retry`, {
+        method: "POST",
+      }),
+    onSuccess: invalidate,
+  });
+}
+
 export function useCorrectField(id: string) {
   const invalidate = useInvalidate(id);
   return useMutation({

@@ -17,7 +17,10 @@ import { registerErrorHandling } from "./plugins/error-handler.js";
 import { registerSecurity } from "./plugins/security.js";
 import { ApprovalService } from "./approvals/service.js";
 import { approvalRoutes } from "./approvals/routes.js";
+import { PaymentWebhookService, paymentWebhookRoutes } from "./integrations/payments.js";
 import { slackRoutes } from "./integrations/slack.js";
+import { paymentRoutes } from "./payments/routes.js";
+import { PaymentRetryService } from "./payments/service.js";
 import { CorrectionService } from "./invoices/corrections.js";
 import { InvoiceIntake } from "./invoices/intake.js";
 import { auditRoutes } from "./audit/routes.js";
@@ -124,6 +127,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         ),
         maxStreamMs: deps.streams?.maxStreamMs ?? config.auth.accessTokenTtlSeconds * 1000,
         heartbeatMs: deps.streams?.heartbeatMs ?? 20_000,
+      });
+      await api.register(paymentRoutes, {
+        retries: new PaymentRetryService(db.db, deps.workflows),
+      });
+      await api.register(paymentWebhookRoutes, {
+        webhooks: new PaymentWebhookService(db.db, deps.payments, deps.workflows),
       });
       await api.register(slackRoutes, {
         db: db.db,

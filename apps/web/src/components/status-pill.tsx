@@ -14,6 +14,7 @@ export const STATUS: Record<InvoiceStatus, { label: string; tag: Tag }> = {
   approved: { label: "Aprovada", tag: "mint" },
   rejected: { label: "Rejeitada", tag: "red" },
   scheduled: { label: "Agendada", tag: "sky" },
+  payment_failed: { label: "Pagamento falhou", tag: "red" },
   paid: { label: "Paga", tag: "mint" },
   reconciled: { label: "Conciliada", tag: "gray" },
 };

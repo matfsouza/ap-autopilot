@@ -4,14 +4,17 @@ import {
   WorkflowExecutionAlreadyStartedError,
   WorkflowUpdateFailedError,
 } from "@temporalio/client";
-import { ApplicationFailure } from "@temporalio/common";
+import { ApplicationFailure, WorkflowNotFoundError } from "@temporalio/common";
 import {
   decideApproval,
   fieldsCorrected,
   paymentReconciled,
+  paymentUpdated,
+  retryFailedPayment,
   TASK_QUEUE,
   type ApprovalCommand,
   type ApprovalOutcome,
+  type RetryOutcome,
 } from "./shared.js";
 
 export * from "./shared.js";
@@ -70,10 +73,31 @@ export class TemporalInvoiceGateway {
   }
 
   async decide(workflowId: string, command: ApprovalCommand): Promise<ApprovalOutcome> {
-    try {
-      return await this.client.workflow
+    return this.#update(() =>
+      this.client.workflow.getHandle(workflowId).executeUpdate(decideApproval, { args: [command] }),
+    );
+  }
+
+  async retryPayment(workflowId: string, userId: string): Promise<RetryOutcome> {
+    return this.#update(() =>
+      this.client.workflow
         .getHandle(workflowId)
-        .executeUpdate(decideApproval, { args: [command] });
+        .executeUpdate(retryFailedPayment, { args: [{ userId }] }),
+    );
+  }
+
+  /** A finished workflow has nothing left to settle, so a late event for it is dropped. */
+  async paymentUpdated(workflowId: string, eventId: string): Promise<void> {
+    try {
+      await this.client.workflow.getHandle(workflowId).signal(paymentUpdated, { eventId });
+    } catch (error) {
+      if (!(error instanceof WorkflowNotFoundError)) throw error;
+    }
+  }
+
+  async #update<T>(run: () => Promise<T>): Promise<T> {
+    try {
+      return await run();
     } catch (error) {
       if (error instanceof WorkflowUpdateFailedError) {
         const cause = error.cause;

@@ -75,3 +75,22 @@ test("the audit chain catches a tampered event", async ({ page }) => {
   await page.getByRole("button", { name: "Verificar trilha" }).click();
   await expect(seal).toContainText("Trilha íntegra");
 });
+
+test("a director sends a refused payment again", async ({ page }) => {
+  await loginAs(page, "Carla");
+  await page.getByRole("link", { name: /Notas/ }).first().click();
+  await page.getByRole("button", { name: "Pagamento falhou", exact: true }).click();
+  await page.locator("tbody tr[data-index]").first().click();
+
+  const payment = page.getByRole("region", { name: "Pagamento" });
+  await expect(payment).toContainText("Recusado");
+  await expect(payment).toContainText("Conta de destino encerrada");
+  await expect(page.getByRole("region", { name: "Decisão" })).toContainText(
+    "O banco recusou o pagamento",
+  );
+
+  await payment.getByRole("button", { name: "Mandar pagamento de novo" }).click();
+  await expect(payment).toContainText("Agendado");
+  await expect(payment).toContainText("2ª");
+  await expect(page.getByRole("heading", { level: 1 }).locator("..")).toContainText("Agendada");
+});

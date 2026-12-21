@@ -1,6 +1,6 @@
 import { MemoryBlobStore } from "@ap/blobs";
 import type { Database } from "@ap/db";
-import { ConsoleNotifier, createActivities } from "@ap/workflows";
+import { ConsoleNotifier, createActivities, FakePaymentProvider } from "@ap/workflows";
 import {
   RecordingWorkflowGateway,
   type ApprovalCommand,
@@ -19,6 +19,7 @@ export class InProcessWorkflows extends RecordingWorkflowGateway {
       blobs: new MemoryBlobStore(),
       extractor: { extract: () => Promise.reject(new Error("not used")) },
       notifier: new ConsoleNotifier(),
+      payments: new FakePaymentProvider({ now }),
       now,
       webOrigin: "http://localhost:3000",
     });

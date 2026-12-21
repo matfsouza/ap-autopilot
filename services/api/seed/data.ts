@@ -16,6 +16,8 @@ export interface SupplierSeed {
   name: string;
   email: string;
   pixKey: string | null;
+  /** Fictitious account the fake payment provider "transfers" to. */
+  bank: { code: string; agency: string; account: string };
   catalog: NfeItem[];
 }
 
@@ -26,6 +28,7 @@ export const SUPPLIERS: SupplierSeed[] = [
     name: "Papelaria Fictícia Ltda",
     email: "financeiro@papelaria.example",
     pixKey: "11222333000181",
+    bank: { code: "341", agency: "0912", account: "48213-7" },
     catalog: [
       { code: "PAP-A4", description: "Papel A4 75g caixa", quantity: 10, unitCentavos: 2_490 },
       { code: "TON-85A", description: "Toner 85A", quantity: 2, unitCentavos: 18_900 },
@@ -37,6 +40,7 @@ export const SUPPLIERS: SupplierSeed[] = [
     name: "Transportes Exemplo SA",
     email: "cobranca@transportes.example",
     pixKey: null,
+    bank: { code: "237", agency: "3301", account: "102938-4" },
     catalog: [
       {
         code: "FRT-SP",
@@ -52,6 +56,7 @@ export const SUPPLIERS: SupplierSeed[] = [
     name: "Metalúrgica Modelo Ltda",
     email: "nfe@metalurgica.example",
     pixKey: null,
+    bank: { code: "001", agency: "1607", account: "77120-3" },
     catalog: [
       { code: "CHP-3MM", description: "Chapa de aço 3mm", quantity: 40, unitCentavos: 31_250 },
       { code: "PRF-U", description: "Perfil U galvanizado", quantity: 25, unitCentavos: 12_800 },
@@ -63,6 +68,7 @@ export const SUPPLIERS: SupplierSeed[] = [
     name: "Nuvem de Software Ltda",
     email: "billing@software.example",
     pixKey: "billing@software.example",
+    bank: { code: "033", agency: "4410", account: "13001-9" },
     catalog: [
       {
         code: "LIC-ERP",
@@ -78,6 +84,7 @@ export const SUPPLIERS: SupplierSeed[] = [
     name: "Limpeza Total Serviços Ltda",
     email: "contato@limpeza.example",
     pixKey: null,
+    bank: { code: "104", agency: "0215", account: "55432-1" },
     catalog: [
       {
         code: "SRV-LMP",
@@ -93,6 +100,7 @@ export const SUPPLIERS: SupplierSeed[] = [
     name: "Elétrica Paulista Ltda",
     email: "vendas@eletrica.example",
     pixKey: null,
+    bank: { code: "260", agency: "0001", account: "9087312-0" },
     catalog: [
       {
         code: "CAB-10",

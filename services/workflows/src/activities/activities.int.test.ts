@@ -1,6 +1,7 @@
 import { createTestDatabase, type TestDatabase } from "@ap/db/testing";
 import {
   approvals,
+  auditEvents,
   checkResults,
   invoices,
   payments,
@@ -19,7 +20,14 @@ import { buildLinhaDigitavel } from "../../../../packages/domain/test/support/bo
 import { makeDeps, seedTenant, storeInvoice } from "../test/fixtures.js";
 import { recordApproval } from "./approval.js";
 import { extract } from "./extract.js";
-import { executePayment, schedulePayment } from "./payment.js";
+import { FAKE_FAILURE_REASON } from "../payments/fake.js";
+import {
+  checkPayment,
+  paymentReference,
+  retryPayment,
+  schedulePayment,
+  submitPayment,
+} from "./payment.js";
 import { validate } from "./validate.js";
 
 let db: TestDatabase;
@@ -338,8 +346,209 @@ describe("payment", () => {
         .every((r) => (r as { paymentId: string }).paymentId === first.paymentId),
     ).toBe(true);
 
-    await executePayment(ctx.deps, input, first.paymentId);
-    await executePayment(ctx.deps, input, first.paymentId);
+    await setBankAccount(input.invoiceId);
+    await submitPayment(ctx.deps, input, first.paymentId);
+    await checkPayment(ctx.deps, input, first.paymentId);
+    await checkPayment(ctx.deps, input, first.paymentId);
     expect(await statusOf(input.invoiceId)).toBe("paid");
+  });
+});
+
+async function setBankAccount(invoiceId: string, changedBy: string | null = null) {
+  await withTenant(db.db, t.tenantId, async (tx) => {
+    const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId));
+    if (!invoice?.supplierId) throw new Error("invoice has no supplier");
+    await tx
+      .update(suppliers)
+      .set({
+        bankCode: "341",
+        bankAgency: "0912",
+        bankAccount: "48213-7",
+        bankDetailsChangedBy: changedBy,
+      })
+      .where(eq(suppliers.id, invoice.supplierId));
+  });
+}
+
+async function due(number: string, total = "1150.00", issuerCnpj?: string) {
+  const { input } = await processXml({
+    number,
+    invoiceTotal: total,
+    items: [{ code: "X", description: "Servico", quantity: "1.0000", total }],
+    duplicates: [{ number: "001", dueDate: "2027-01-15", amount: total }],
+    ...(issuerCnpj ? { issuerCnpj } : {}),
+  });
+  if ((await statusOf(input.invoiceId)) === "pending_approval") {
+    await recordApproval(ctx.deps, input, {
+      action: "approve",
+      userId: t.manager.id,
+      comment: null,
+    });
+  }
+  const { paymentId } = await schedulePayment(ctx.deps, input);
+  return { input, paymentId };
+}
+
+const paymentRow = async (paymentId: string) => {
+  const [row] = await withTenant(db.db, t.tenantId, (tx) =>
+    tx.select().from(payments).where(eq(payments.id, paymentId)),
+  );
+  if (!row) throw new Error("payment");
+  return row;
+};
+
+const history = async (invoiceId: string) =>
+  withTenant(db.db, t.tenantId, (tx) =>
+    tx
+      .select()
+      .from(auditEvents)
+      .where(eq(auditEvents.invoiceId, invoiceId))
+      .orderBy(auditEvents.seq),
+  );
+
+describe("payment execution", () => {
+  it("sends the payment, waits for the provider and records who confirmed it", async () => {
+    const { input, paymentId } = await due("400");
+    await setBankAccount(input.invoiceId);
+
+    expect(await submitPayment(ctx.deps, input, paymentId)).toEqual({
+      status: "processing",
+      pollAfterMs: ctx.payments.pollAfterMs,
+    });
+    const sent = await paymentRow(paymentId);
+    expect(sent).toMatchObject({
+      status: "processing",
+      provider: "fake",
+      method: "ted",
+      attempt: 1,
+    });
+    expect(sent.providerPaymentId).toMatch(/^fake_/);
+    expect(await statusOf(input.invoiceId)).toBe("scheduled");
+
+    expect((await checkPayment(ctx.deps, input, paymentId)).status).toBe("paid");
+    expect(await statusOf(input.invoiceId)).toBe("paid");
+    expect((await paymentRow(paymentId)).paidAt).not.toBeNull();
+
+    const events = await history(input.invoiceId);
+    expect(events.find((e) => e.type === "payment.submitted")?.payload).toMatchObject({
+      provider: "fake",
+      providerPaymentId: sent.providerPaymentId,
+      method: "ted",
+      reference: paymentReference(input.invoiceId, 1),
+    });
+    expect(events.at(-1)?.payload).toMatchObject({
+      from: "scheduled",
+      to: "paid",
+      provider: "fake",
+      providerPaymentId: sent.providerPaymentId,
+    });
+  });
+
+  it("never sends the same payment twice, however often or concurrently submit runs", async () => {
+    const { input, paymentId } = await due("401");
+    await setBankAccount(input.invoiceId);
+    const before = ctx.payments.submitted.length;
+    await Promise.all([1, 2, 3].map(() => submitPayment(ctx.deps, input, paymentId)));
+    await submitPayment(ctx.deps, input, paymentId);
+    expect(ctx.payments.submitted.length - before).toBe(1);
+    const rows = await withTenant(db.db, t.tenantId, (tx) =>
+      tx.select().from(payments).where(eq(payments.invoiceId, input.invoiceId)),
+    );
+    expect(rows).toHaveLength(1);
+    const submitted = (await history(input.invoiceId)).filter(
+      (e) => e.type === "payment.submitted",
+    );
+    expect(submitted).toHaveLength(1);
+  });
+
+  it("settles once when the webhook and the poll both bring the news", async () => {
+    const { input, paymentId } = await due("402");
+    await setBankAccount(input.invoiceId);
+    await submitPayment(ctx.deps, input, paymentId);
+    await Promise.all([
+      checkPayment(ctx.deps, input, paymentId),
+      checkPayment(ctx.deps, input, paymentId),
+    ]);
+    await submitPayment(ctx.deps, input, paymentId);
+    const paid = (await history(input.invoiceId)).filter((e) => e.payload["to"] === "paid");
+    expect(paid).toHaveLength(1);
+  });
+
+  it("pays the boleto on the invoice instead of a transfer", async () => {
+    const { input, paymentId } = await due("403");
+    await withTenant(db.db, t.tenantId, (tx) =>
+      tx
+        .update(invoices)
+        .set({ linhaDigitavel: "34191.09107 05447.947309 71544.640008 8 84660000011631" })
+        .where(eq(invoices.id, input.invoiceId)),
+    );
+    await submitPayment(ctx.deps, input, paymentId);
+    expect((await paymentRow(paymentId)).method).toBe("boleto");
+    expect(ctx.payments.submitted.at(-1)?.instruction.kind).toBe("boleto");
+  });
+
+  it("fails, without calling the provider, a payment with nowhere to go", async () => {
+    const { input, paymentId } = await due("404", "1150.00", "45723174000110");
+    const before = ctx.payments.submitted.length;
+    expect((await submitPayment(ctx.deps, input, paymentId)).status).toBe("failed");
+    expect(ctx.payments.submitted.length).toBe(before);
+    expect(await statusOf(input.invoiceId)).toBe("payment_failed");
+    expect((await paymentRow(paymentId)).failureReason).toMatch(/no bank account/i);
+  });
+
+  it("shows a refused payment as failed and lets an approver send it again", async () => {
+    const { input, paymentId } = await due("405", "1234.13");
+    await setBankAccount(input.invoiceId);
+    await submitPayment(ctx.deps, input, paymentId);
+    const first = (await paymentRow(paymentId)).providerPaymentId;
+    expect((await checkPayment(ctx.deps, input, paymentId)).status).toBe("failed");
+    expect(await statusOf(input.invoiceId)).toBe("payment_failed");
+    expect(await paymentRow(paymentId)).toMatchObject({
+      status: "failed",
+      failureReason: FAKE_FAILURE_REASON,
+    });
+    expect((await history(input.invoiceId)).at(-1)?.payload).toMatchObject({
+      to: "payment_failed",
+      reason: FAKE_FAILURE_REASON,
+      providerPaymentId: first,
+    });
+
+    expect(await retryPayment(ctx.deps, input, paymentId, t.analyst.id)).toEqual({
+      result: "denied",
+      reason: "registered_by_approver",
+    });
+    expect(await retryPayment(ctx.deps, input, paymentId, t.manager.id)).toEqual({
+      result: "retrying",
+    });
+    expect(await retryPayment(ctx.deps, input, paymentId, t.director.id)).toEqual({
+      result: "denied",
+      reason: "not_failed",
+    });
+    expect(await statusOf(input.invoiceId)).toBe("scheduled");
+    expect(await paymentRow(paymentId)).toMatchObject({
+      status: "scheduled",
+      attempt: 2,
+      providerPaymentId: null,
+      failureReason: null,
+    });
+
+    await submitPayment(ctx.deps, input, paymentId);
+    const second = await paymentRow(paymentId);
+    expect(second.providerPaymentId).not.toBe(first);
+    expect(ctx.payments.submitted.at(-1)?.reference).toBe(paymentReference(input.invoiceId, 2));
+  });
+
+  it("keeps whoever changed the supplier's bank details from resending its payment", async () => {
+    const { input, paymentId } = await due("406", "2000.13");
+    await setBankAccount(input.invoiceId, t.manager.id);
+    await submitPayment(ctx.deps, input, paymentId);
+    await checkPayment(ctx.deps, input, paymentId);
+    expect(await retryPayment(ctx.deps, input, paymentId, t.manager.id)).toEqual({
+      result: "denied",
+      reason: "changed_bank_details",
+    });
+    expect(await retryPayment(ctx.deps, input, paymentId, t.director.id)).toEqual({
+      result: "retrying",
+    });
   });
 });

@@ -53,4 +53,26 @@ describe("DecisionPanel", () => {
     );
     expect(screen.queryByRole("button", { name: "Aprovar" })).not.toBeInTheDocument();
   });
+
+  it("says why the bank refused the payment", () => {
+    const failed = invoiceDetail({
+      status: "payment_failed",
+      payment: {
+        scheduledFor: "2026-12-22",
+        status: "failed",
+        paidAt: null,
+        method: "ted",
+        provider: "fake",
+        providerPaymentId: "fake_1",
+        attempt: 1,
+        failedAt: "2026-12-22T13:00:00Z",
+        failureReason: "Conta de destino encerrada",
+      },
+    });
+    renderWithQuery(<DecisionPanel invoice={failed} me={people.director} />);
+    expect(
+      screen.getByText(/O banco recusou o pagamento: Conta de destino encerrada/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Aprovar" })).not.toBeInTheDocument();
+  });
 });

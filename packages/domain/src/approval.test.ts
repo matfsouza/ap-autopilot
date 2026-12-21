@@ -3,6 +3,7 @@ import {
   ApprovalPolicyError,
   approvalsNeeded,
   canApprove,
+  canRetryPayment,
   defineApprovalPolicy,
   isFullyApproved,
   requiredApprover,
@@ -92,6 +93,35 @@ describe("canApprove", () => {
     expect(isFullyApproved(big, policy)).toBe(false);
     expect(canApprove(davi, big, policy)).toEqual({ allowed: true });
     expect(isFullyApproved({ ...big, approvals: [diana, davi] }, policy)).toBe(true);
+  });
+});
+
+describe("canRetryPayment", () => {
+  it("lets someone within the limit send a failed payment again, even after approving it", () => {
+    const approved = invoice(1_000_000, { approvals: [marcos] });
+    expect(canRetryPayment(marcos, approved, policy)).toEqual({ allowed: true });
+  });
+
+  it("refuses the person who registered the invoice", () => {
+    expect(canRetryPayment(diana, invoice(100, { registeredBy: "diana" }), policy)).toEqual({
+      allowed: false,
+      reason: "registered_by_approver",
+    });
+  });
+
+  it("refuses the person who changed the supplier bank details after the failure", () => {
+    const changed = invoice(100, { bankDetailsChangedBy: "davi" });
+    expect(canRetryPayment(davi, changed, policy)).toEqual({
+      allowed: false,
+      reason: "changed_bank_details",
+    });
+  });
+
+  it("refuses an amount above the person's limit", () => {
+    expect(canRetryPayment(ana, invoice(1_000_000), policy)).toEqual({
+      allowed: false,
+      reason: "above_limit",
+    });
   });
 });
 

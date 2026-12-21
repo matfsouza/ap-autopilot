@@ -25,7 +25,7 @@ const STAGES: { label: string; statuses: InvoiceStatus[]; color: string; filter:
     },
     {
       label: "A pagar",
-      statuses: ["auto_approved", "approved", "scheduled"],
+      statuses: ["auto_approved", "approved", "scheduled", "payment_failed"],
       color: "var(--tag-sky-dot)",
       filter: "scheduled",
     },

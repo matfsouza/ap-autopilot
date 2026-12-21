@@ -2429,6 +2429,167 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/invoices/{id}/payment/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a failed payment again, within your limit
+     * @description Only for an invoice in `payment_failed`. The person who registered the invoice or last changed the supplier's bank details cannot do it. The new attempt gets a new provider reference, so it can never be mistaken for the failed one.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaymentRetry"];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        415: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/integrations/payments/webhook": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Payment provider events (signed by the provider; replays are ignored)
+     * @description Stark Bank sends `Digital-Signature` (ECDSA over the raw body, checked against its public key); the fake provider sends `X-Fake-Signature` (HMAC-SHA256). Unsigned or badly signed requests get 401. Each provider event id is stored once, so a redelivered event answers `duplicate` and changes nothing.
+     */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["PaymentWebhookAnswer"];
+          };
+        };
+        /** @description Default Response */
+        400: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+        /** @description Default Response */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            "application/json": components["schemas"]["Problem"];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/integrations/slack/interactions": {
     parameters: {
       query?: never;
@@ -2515,6 +2676,7 @@ export interface components {
       | "approved"
       | "rejected"
       | "scheduled"
+      | "payment_failed"
       | "paid"
       | "reconciled";
     InvoiceSummaryInput: {
@@ -2587,8 +2749,14 @@ export interface components {
       payment: {
         scheduledFor: string;
         /** @enum {string} */
-        status: "scheduled" | "paid";
+        status: "scheduled" | "processing" | "paid" | "failed";
         paidAt: string | null;
+        method: ("boleto" | "pix" | "ted") | null;
+        provider: string | null;
+        providerPaymentId: string | null;
+        attempt: number;
+        failedAt: string | null;
+        failureReason: string | null;
       } | null;
       timeline: {
         /** Format: date-time */
@@ -2612,6 +2780,15 @@ export interface components {
       status: components["schemas"]["InvoiceStatusInput"];
       /** @enum {string} */
       outcome: "approved" | "rejected" | "waiting_second_approval";
+    };
+    PaymentWebhookAnswerInput: {
+      /** @enum {string} */
+      outcome: "recorded" | "duplicate" | "ignored";
+    };
+    PaymentRetryInput: {
+      /** Format: uuid */
+      id: string;
+      status: components["schemas"]["InvoiceStatusInput"];
     };
     AuditEventInput: {
       seq: number;
@@ -2807,6 +2984,7 @@ export interface components {
       | "approved"
       | "rejected"
       | "scheduled"
+      | "payment_failed"
       | "paid"
       | "reconciled";
     InvoiceSummary: {
@@ -2879,8 +3057,14 @@ export interface components {
       payment: {
         scheduledFor: string;
         /** @enum {string} */
-        status: "scheduled" | "paid";
+        status: "scheduled" | "processing" | "paid" | "failed";
         paidAt: string | null;
+        method: ("boleto" | "pix" | "ted") | null;
+        provider: string | null;
+        providerPaymentId: string | null;
+        attempt: number;
+        failedAt: string | null;
+        failureReason: string | null;
       } | null;
       timeline: {
         /** Format: date-time */
@@ -2904,6 +3088,15 @@ export interface components {
       status: components["schemas"]["InvoiceStatus"];
       /** @enum {string} */
       outcome: "approved" | "rejected" | "waiting_second_approval";
+    };
+    PaymentWebhookAnswer: {
+      /** @enum {string} */
+      outcome: "recorded" | "duplicate" | "ignored";
+    };
+    PaymentRetry: {
+      /** Format: uuid */
+      id: string;
+      status: components["schemas"]["InvoiceStatus"];
     };
     AuditEvent: {
       seq: number;

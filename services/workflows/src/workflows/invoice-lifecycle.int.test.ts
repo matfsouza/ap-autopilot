@@ -3,12 +3,14 @@ import type { Decision } from "@ap/domain";
 import { TestWorkflowEnvironment } from "@temporalio/testing";
 import { Worker } from "@temporalio/worker";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { LifecycleActivities } from "../activities/types.js";
+import type { LifecycleActivities, PaymentProgress } from "../activities/types.js";
 import {
   decideApproval,
   fieldsCorrected,
   lifecycleState,
   paymentReconciled,
+  paymentUpdated,
+  retryFailedPayment,
   type ApprovalOutcome,
 } from "../shared.js";
 
@@ -29,12 +31,21 @@ interface Script {
   approval?: ApprovalOutcome;
   extractFails?: boolean;
   scheduleFailures?: number;
+  /** What submit and each check report, in order; once it runs out, "paid". */
+  payment?: PaymentProgress["status"][];
+  pollAfterMs?: number;
 }
 
 function fakeActivities(script: Script) {
   const calls: string[] = [];
   let decisions = [...script.decisions];
   let scheduleFailures = script.scheduleFailures ?? 0;
+  let payment = [...(script.payment ?? ["processing"])];
+  const pay = (): PaymentProgress => {
+    const [next, ...rest] = payment;
+    payment = rest;
+    return { status: next ?? "paid", pollAfterMs: script.pollAfterMs ?? 3600_000 };
+  };
   const activities: LifecycleActivities = {
     extract: async () => {
       calls.push("extract");
@@ -59,7 +70,20 @@ function fakeActivities(script: Script) {
       if (scheduleFailures-- > 0) throw new Error("db hiccup");
       return { paymentId: "p1", scheduledFor: "2027-01-10", waitMs: 3 * 24 * 3600 * 1000 };
     },
-    executePayment: async () => void calls.push("executePayment"),
+    submitPayment: async () => {
+      calls.push("submitPayment");
+      return pay();
+    },
+    checkPayment: async () => {
+      calls.push("checkPayment");
+      return pay();
+    },
+    retryPayment: async (_input, _paymentId, userId) => {
+      calls.push(`retry:${userId}`);
+      return userId === "analyst"
+        ? { result: "denied", reason: "registered_by_approver" }
+        : { result: "retrying" };
+    },
     markReconciled: async () => void calls.push("markReconciled"),
   };
   return { activities, calls };
@@ -114,7 +138,8 @@ describe.skipIf(process.platform === "win32")("invoiceLifecycle", () => {
       "extract",
       "validate",
       "schedulePayment",
-      "executePayment",
+      "submitPayment",
+      "checkPayment",
       "markReconciled",
     ]);
   });
@@ -201,6 +226,81 @@ describe.skipIf(process.platform === "win32")("invoiceLifecycle", () => {
       },
     );
     expect(calls.filter((c) => c === "schedulePayment")).toHaveLength(3);
-    expect(calls.filter((c) => c === "executePayment")).toHaveLength(1);
+    expect(calls.filter((c) => c === "submitPayment")).toHaveLength(1);
+  });
+
+  it("asks the provider as soon as a webhook arrives instead of waiting for the poll", async () => {
+    const { calls } = await run(
+      { decisions: ["auto_approve"], pollAfterMs: 30 * 24 * 3600 * 1000 },
+      async (handle) => {
+        await waitForStage(handle, "paying");
+        await handle.signal(paymentUpdated, { eventId: "evt_1" });
+        await waitForStage(handle, "paid");
+        await handle.signal(paymentReconciled, { bankTransactionId: "tx" });
+      },
+    );
+    expect(calls.filter((c) => c === "checkPayment")).toHaveLength(1);
+  });
+
+  it("polls with a growing interval when the webhook never comes, and never gives up", async () => {
+    const { result, calls } = await run(
+      {
+        decisions: ["auto_approve"],
+        payment: ["processing", "processing", "processing", "processing", "paid"],
+        pollAfterMs: 3600_000,
+      },
+      async (handle) => {
+        await waitForStage(handle, "paying");
+        // 1h, 2h, 4h and 6h (the cap) between checks: 13 hours in all.
+        await env.sleep("12 hours");
+        expect((await handle.query(lifecycleState)).stage).toBe("paying");
+        await waitForStage(handle, "paid");
+        await handle.signal(paymentReconciled, { bankTransactionId: "tx" });
+      },
+    );
+    expect(result).toBe("reconciled");
+    expect(calls.filter((c) => c === "checkPayment")).toHaveLength(4);
+  });
+
+  it("waits for a person after a failed payment, then sends it again", async () => {
+    const { result, calls } = await run(
+      { decisions: ["auto_approve"], payment: ["processing", "failed", "processing", "paid"] },
+      async (handle) => {
+        await waitForStage(handle, "payment_failed");
+        await env.sleep("3 days");
+        expect((await handle.query(lifecycleState)).stage).toBe("payment_failed");
+        const denied = await handle.executeUpdate(retryFailedPayment, {
+          args: [{ userId: "analyst" }],
+        });
+        expect(denied).toEqual({ result: "denied", reason: "registered_by_approver" });
+        expect((await handle.query(lifecycleState)).stage).toBe("payment_failed");
+        const ok = await handle.executeUpdate(retryFailedPayment, {
+          args: [{ userId: "manager" }],
+        });
+        expect(ok).toEqual({ result: "retrying" });
+        await waitForStage(handle, "paid");
+        await handle.signal(paymentReconciled, { bankTransactionId: "tx" });
+      },
+    );
+    expect(result).toBe("reconciled");
+    expect(calls.filter((c) => c === "submitPayment")).toHaveLength(2);
+    expect(calls).toContain("retry:manager");
+  });
+
+  it("refuses to resend a payment that has not failed", async () => {
+    await run(
+      { decisions: ["auto_approve"], pollAfterMs: 30 * 24 * 3600 * 1000 },
+      async (handle) => {
+        await waitForStage(handle, "paying");
+        await expect(
+          handle.executeUpdate(retryFailedPayment, { args: [{ userId: "manager" }] }),
+        ).rejects.toMatchObject({
+          cause: { message: expect.stringMatching(/no failed payment/) },
+        });
+        await handle.signal(paymentUpdated, { eventId: "evt" });
+        await waitForStage(handle, "paid");
+        await handle.signal(paymentReconciled, { bankTransactionId: "tx" });
+      },
+    );
   });
 });

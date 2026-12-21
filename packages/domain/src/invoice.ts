@@ -9,6 +9,7 @@ export const INVOICE_STATUSES = [
   "approved",
   "rejected",
   "scheduled",
+  "payment_failed",
   "paid",
   "reconciled",
 ] as const;
@@ -25,7 +26,8 @@ const TRANSITIONS: Readonly<Record<InvoiceStatus, readonly InvoiceStatus[]>> = {
   pending_approval: ["approved", "rejected"],
   approved: ["scheduled"],
   rejected: [],
-  scheduled: ["paid"],
+  scheduled: ["paid", "payment_failed"],
+  payment_failed: ["scheduled"],
   paid: ["reconciled"],
   reconciled: [],
 };

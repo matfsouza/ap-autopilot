@@ -1,6 +1,6 @@
 import { bigint, date, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { centavos, createdAt, id, json, timestamptz } from "./columns.js";
-import { paymentStatus } from "./enums.js";
+import { paymentMethod, paymentStatus } from "./enums.js";
 import { invoices } from "./invoices.js";
 import { users } from "./tenancy.js";
 
@@ -16,7 +16,27 @@ export const payments = pgTable("payments", {
   scheduledFor: date("scheduled_for").notNull(),
   status: paymentStatus("status").notNull().default("scheduled"),
   paidAt: timestamptz("paid_at"),
+  method: paymentMethod("method"),
+  provider: text("provider"),
+  providerPaymentId: text("provider_payment_id"),
+  attempt: integer("attempt").notNull().default(1),
+  submittedAt: timestamptz("submitted_at"),
+  failedAt: timestamptz("failed_at"),
+  failureReason: text("failure_reason"),
   createdAt: createdAt(),
+});
+
+export const paymentEvents = pgTable("payment_events", {
+  id: id(),
+  tenantId: uuid("tenant_id").notNull(),
+  paymentId: uuid("payment_id")
+    .notNull()
+    .references(() => payments.id),
+  provider: text("provider").notNull(),
+  providerEventId: text("provider_event_id").notNull(),
+  providerPaymentId: text("provider_payment_id").notNull(),
+  status: text("status").$type<"processing" | "paid" | "failed">().notNull(),
+  receivedAt: timestamptz("received_at").notNull().defaultNow(),
 });
 
 export const bankStatements = pgTable("bank_statements", {

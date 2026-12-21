@@ -13,6 +13,10 @@ import {
   AUTO_APPROVAL_LIMIT,
   decide,
   buildInvoice,
+  FAILED_PAYMENT_REASON,
+  fakeProviderRef,
+  METHOD_LABEL,
+  paymentMethodFor,
   seedInvoices,
   type MockInvoice,
   type Scenario,
@@ -241,7 +245,17 @@ class DemoDatabase {
         const scheduledFor = new Date(Math.max(Date.now() + DAY, due - DAY))
           .toISOString()
           .slice(0, 10);
-        invoice.payment = { scheduledFor, status: "scheduled", paidAt: null };
+        invoice.payment = {
+          scheduledFor,
+          status: "scheduled",
+          paidAt: null,
+          method: null,
+          provider: null,
+          providerPaymentId: null,
+          attempt: 1,
+          failedAt: null,
+          failureReason: null,
+        };
         this.record(
           invoice,
           "scheduled",
@@ -251,15 +265,7 @@ class DemoDatabase {
         return true;
       }
       case "scheduled":
-        if (invoice.payment)
-          invoice.payment = {
-            ...invoice.payment,
-            status: "paid",
-            paidAt: new Date().toISOString(),
-          };
-        this.record(invoice, "paid", "Pago via Pix agendado");
-        this.setStatus(invoice, "paid");
-        return true;
+        return this.advancePayment(invoice);
       case "paid":
         this.record(invoice, "reconciled", "Conciliada com o extrato bancário");
         this.setStatus(invoice, "reconciled");
@@ -267,6 +273,64 @@ class DemoDatabase {
       default:
         return false;
     }
+  }
+
+  /**
+   * Mirrors the fake provider: the payment is sent, then the bank answers on a later tick.
+   * A first attempt on an amount ending in 13 centavos is refused, like the backend's fake
+   * provider; a resent one goes through, as if the supplier had fixed the account.
+   */
+  private advancePayment(invoice: MockInvoice): boolean {
+    const payment = invoice.payment;
+    if (!payment) return false;
+    const seed = Number(invoice.id.replace(/\D/g, "")) || 1;
+    if (payment.status === "scheduled") {
+      const method = paymentMethodFor(invoice.source, seed);
+      invoice.payment = {
+        ...payment,
+        status: "processing",
+        method,
+        provider: "fake",
+        providerPaymentId: fakeProviderRef(seed, payment.attempt),
+      };
+      this.record(invoice, "submitted", `Enviado ao banco por ${METHOD_LABEL[method ?? "pix"]}`);
+      this.setStatus(invoice, "scheduled");
+      return true;
+    }
+    if (payment.status !== "processing") return false;
+    const method = METHOD_LABEL[payment.method ?? "pix"];
+    const at = new Date().toISOString();
+    if (invoice.totalCentavos % 100 === 13 && payment.attempt === 1) {
+      invoice.payment = {
+        ...payment,
+        status: "failed",
+        failedAt: at,
+        failureReason: FAILED_PAYMENT_REASON,
+      };
+      this.record(invoice, "payment_failed", `Pagamento recusado: ${FAILED_PAYMENT_REASON}`);
+      this.setStatus(invoice, "payment_failed");
+      return true;
+    }
+    invoice.payment = { ...payment, status: "paid", paidAt: at };
+    this.record(invoice, "paid", `Pago por ${method}, confirmado pelo banco`);
+    this.setStatus(invoice, "paid");
+    return true;
+  }
+
+  retryPayment(invoice: MockInvoice, me: Me) {
+    if (!invoice.payment) return;
+    invoice.payment = {
+      ...invoice.payment,
+      status: "scheduled",
+      attempt: invoice.payment.attempt + 1,
+      method: null,
+      provider: null,
+      providerPaymentId: null,
+      failedAt: null,
+      failureReason: null,
+    };
+    this.record(invoice, "scheduled", `${me.name} mandou o pagamento de novo`, me.name);
+    this.setStatus(invoice, "scheduled");
   }
 
   inFlight() {

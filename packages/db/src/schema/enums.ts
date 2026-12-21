@@ -13,6 +13,7 @@ export const invoiceStatus = pgEnum("invoice_status", [
   "approved",
   "rejected",
   "scheduled",
+  "payment_failed",
   "paid",
   "reconciled",
 ]);
@@ -27,7 +28,13 @@ export const invoiceDecision = pgEnum("invoice_decision", [
   "pending_approval",
 ]);
 export const approvalAction = pgEnum("approval_action", ["approve", "reject"]);
-export const paymentStatus = pgEnum("payment_status", ["scheduled", "paid"]);
+export const paymentStatus = pgEnum("payment_status", [
+  "scheduled",
+  "processing",
+  "paid",
+  "failed",
+]);
+export const paymentMethod = pgEnum("payment_method", ["boleto", "pix", "ted"]);
 
 export type UserRole = (typeof userRole.enumValues)[number];
 export type InvoiceStatus = (typeof invoiceStatus.enumValues)[number];
@@ -37,3 +44,4 @@ export type CheckSeverity = (typeof checkSeverity.enumValues)[number];
 export type InvoiceDecision = (typeof invoiceDecision.enumValues)[number];
 export type ApprovalAction = (typeof approvalAction.enumValues)[number];
 export type PaymentStatus = (typeof paymentStatus.enumValues)[number];
+export type PaymentMethod = (typeof paymentMethod.enumValues)[number];

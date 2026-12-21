@@ -11,7 +11,12 @@ export interface InboxSummary {
   dueThisWeek: Bucket;
 }
 
-const PAYABLE: ReadonlySet<InvoiceStatus> = new Set(["auto_approved", "approved", "scheduled"]);
+const PAYABLE: ReadonlySet<InvoiceStatus> = new Set([
+  "auto_approved",
+  "approved",
+  "scheduled",
+  "payment_failed",
+]);
 
 /** Adds days to a YYYY-MM-DD date without touching time zones. */
 export function addDays(isoDate: string, days: number): string {
