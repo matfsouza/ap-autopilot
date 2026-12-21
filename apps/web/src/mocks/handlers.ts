@@ -200,12 +200,65 @@ export const handlers = [
     if (file.size > MAX_UPLOAD)
       return problem(413, "Arquivo grande demais", "O limite é 10 MB por arquivo.");
     await delay(400);
+    const fileName = file.name.slice(0, 120);
+    if (/\.xml$/i.test(file.name)) {
+      const nfe = await import("./nfe");
+      try {
+        const read = nfe.toReadInvoice(nfe.readNfe(await file.text()));
+        const invoice = db.enqueue(
+          nfe.invoiceFromRead(read, {
+            id: db.nextId(),
+            fileName,
+            uploadedBy: me.name,
+            now: Date.now(),
+            invoices: db.invoices,
+          }),
+          me.name,
+        );
+        return HttpResponse.json({ id: invoice.id, status: invoice.status }, { status: 202 });
+      } catch (error) {
+        if (error instanceof nfe.NfeReadError) return problem(422, error.title, error.detail);
+        throw error;
+      }
+    }
+    let readingNote: string | undefined;
+    if (/\.pdf$/i.test(file.name)) {
+      const [{ readDanfePdf }, nfe] = await Promise.all([import("./nfe/pdf"), import("./nfe")]);
+      const read = await readDanfePdf(await file.arrayBuffer());
+      if (read) {
+        const invoice = db.enqueue(
+          nfe.invoiceFromRead(read, {
+            id: db.nextId(),
+            fileName,
+            uploadedBy: me.name,
+            now: Date.now(),
+            invoices: db.invoices,
+          }),
+          me.name,
+        );
+        return HttpResponse.json({ id: invoice.id, status: invoice.status }, { status: 202 });
+      }
+      readingNote = "o PDF não tem uma chave de acesso legível no texto";
+    }
     const invoice = db.receive({
-      fileName: file.name.slice(0, 120),
+      fileName,
       uploadedBy: me.name,
+      ...(readingNote ? { readingNote } : {}),
       ...(/fraude|golpe/i.test(file.name) ? { scenario: "boleto_fraud" as const } : {}),
     });
     return HttpResponse.json({ id: invoice.id, status: invoice.status }, { status: 202 });
+  }),
+
+  http.get(`${API}/demo/sample-nfe.xml`, async ({ request }) => {
+    const { buildSampleNfe } = await import("./nfe");
+    const kind = new URL(request.url).searchParams.get("fornecedor") === "novo" ? "new" : "known";
+    const { fileName, xml } = buildSampleNfe(kind);
+    return new HttpResponse(xml, {
+      headers: {
+        "Content-Type": "application/xml",
+        "Content-Disposition": `attachment; filename="${fileName}"`,
+      },
+    });
   }),
 
   http.get(`${API}/metrics/summary`, async () => {
