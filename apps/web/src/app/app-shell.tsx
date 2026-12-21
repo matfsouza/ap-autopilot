@@ -5,7 +5,7 @@ import { useLiveEvents } from "@/api/live";
 import { metricsQuery } from "@/api/queries";
 import { LiveIndicator } from "@/components/live-indicator";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Wordmark } from "@/components/wordmark";
+import { Wordmark } from "@/components/brand/wordmark";
 import { ROLE_LABEL, useLogout, useMe } from "@/features/auth/session";
 import { cn } from "@/lib/cn";
 import { money, moneyShort } from "@/lib/format";

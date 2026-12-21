@@ -5,7 +5,7 @@ import { ApiError } from "@/api/client";
 import type { Me } from "@/api/types";
 import { Button } from "@/components/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Wordmark } from "@/components/wordmark";
+import { Wordmark } from "@/components/brand/wordmark";
 import { IS_DEMO } from "@/lib/env";
 import { money } from "@/lib/format";
 import { DEMO_PASSWORD, DEMO_USERS } from "@/mocks/demo-users";
