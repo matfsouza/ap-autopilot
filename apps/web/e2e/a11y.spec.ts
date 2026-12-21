@@ -69,7 +69,7 @@ test("invoice page has no serious accessibility violations", async ({ page }) =>
   await page.emulateMedia({ reducedMotion: "reduce" });
   await loginAs(page, "Bruno");
   await page.getByRole("link", { name: /Notas/ }).first().click();
-  await page.getByRole("button", { name: "Bloqueadas" }).click();
+  await page.getByRole("button", { name: "Bloqueadas", exact: true }).click();
   await page.locator("tbody tr[data-index]").first().click();
   await expect(page.getByRole("heading", { name: "Decisão" })).toBeVisible();
   await audit(page);

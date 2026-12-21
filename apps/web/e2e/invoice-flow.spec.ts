@@ -60,6 +60,8 @@ test("an analyst cannot approve", async ({ page }) => {
 test("the audit chain catches a tampered event", async ({ page }) => {
   await loginAs(page, "Carla");
   await page.getByRole("link", { name: "Auditoria" }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Auditoria" })).toBeVisible();
+  await page.waitForLoadState("networkidle").catch(() => undefined);
 
   const seal = page.getByRole("status").filter({ hasText: "Trilha" });
   await page.getByRole("button", { name: "Verificar trilha" }).click();
