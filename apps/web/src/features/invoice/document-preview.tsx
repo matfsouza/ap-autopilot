@@ -66,7 +66,7 @@ export function DocumentPreview({
   const box = { highlight };
 
   return (
-    <figure className="overflow-hidden rounded-lg border border-rule bg-sheet shadow-sheet">
+    <figure className="overflow-hidden rounded-lg border border-rule bg-sheet">
       <figcaption className="flex items-center justify-between border-b border-rule px-4 py-2.5">
         <span className="text-sm font-medium">
           {invoice.source === "nfe_xml" ? "DANFE gerado do XML" : "PDF lido pelo modelo"}

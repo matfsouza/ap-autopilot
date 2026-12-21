@@ -5,26 +5,23 @@ import { cn } from "@/lib/cn";
 import { dateTime } from "@/lib/format";
 
 const DOT: Record<string, string> = {
-  received: "bg-rule-strong",
-  extracted: "bg-info",
-  validated: "bg-info",
-  decision: "bg-pen",
-  approved: "bg-ok",
-  rejected: "bg-stamp",
-  corrected: "bg-warn",
-  scheduled: "bg-info",
-  paid: "bg-ok",
-  reconciled: "bg-ok",
+  received: "bg-tag-gray-dot",
+  extracted: "bg-tag-lilac-dot",
+  validated: "bg-tag-lilac-dot",
+  decision: "bg-tag-yellow-dot",
+  approved: "bg-tag-mint-dot",
+  rejected: "bg-tag-red-dot",
+  corrected: "bg-tag-peach-dot",
+  scheduled: "bg-tag-sky-dot",
+  paid: "bg-tag-mint-dot",
+  reconciled: "bg-tag-mint-dot",
 };
 
 export function TimelinePanel({ invoice }: { invoice: InvoiceDetail }) {
   const audit = useQuery(invoiceAuditQuery(invoice.id));
   const last = audit.data?.at(-1);
   return (
-    <section
-      aria-labelledby="timeline-title"
-      className="rounded-lg border border-rule bg-sheet shadow-sheet"
-    >
+    <section aria-labelledby="timeline-title" className="rounded-lg border border-rule bg-sheet">
       <h2 id="timeline-title" className="border-b border-rule px-4 py-3 font-semibold">
         Linha do tempo
       </h2>
