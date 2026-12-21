@@ -97,8 +97,8 @@ for (const scheme of ["light", "dark"] as const) {
       ),
     );
     await loginAs(page, "Bruno");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await page.keyboard.press("?");
+    await page.getByRole("button", { name: "Acessibilidade e aparência" }).first().click();
+    await page.getByRole("button", { name: /Atalhos de teclado/ }).click();
     await expect(page.getByRole("dialog", { name: "Atalhos de teclado" })).toBeVisible();
     await audit(page);
   });

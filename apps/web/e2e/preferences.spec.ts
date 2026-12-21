@@ -47,9 +47,12 @@ test("the preferences panel closes when clicking outside", async ({ page }) => {
 test("? lists the keyboard shortcuts and Esc closes the list", async ({ page }) => {
   await loginAs(page, "Bruno");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.keyboard.press("?");
   const dialog = page.getByRole("dialog", { name: "Atalhos de teclado" });
-  await expect(dialog).toBeVisible();
+  // The shortcut listener attaches right after the first paint; retry until it's there.
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await page.keyboard.press("?");
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(dialog.getByText("Abrir a nota selecionada")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
