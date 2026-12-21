@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { CheckCircle, FileArrowUp, WarningCircle, X } from "@/components/icons";
+import { UploadIcon } from "@/components/brand/screen-icons";
+import { WarningCircle, X } from "@/components/icons";
+import { CheckCircle } from "@/components/icons/shell";
 import { useRef, useState, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
 import { ACCEPT, useUploads, type UploadItem } from "./upload";
@@ -98,7 +100,7 @@ export function Dropzone() {
             over && "-translate-y-0.5",
           )}
         >
-          <FileArrowUp size={18} />
+          <UploadIcon size={18} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-medium">Arraste XML, PDF ou fotos de boletos para cá</p>

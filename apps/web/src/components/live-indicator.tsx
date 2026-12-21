@@ -12,9 +12,6 @@ export function LiveIndicator({ compact = false }: { compact?: boolean }) {
       title="Atualizações em tempo real das notas"
     >
       <span className="relative grid size-2 place-items-center" aria-hidden>
-        {state === "open" ? (
-          <span className="live-ping absolute inset-0 rounded-full bg-ok" />
-        ) : null}
         <span
           className={cn(
             "size-2 rounded-full",

@@ -3,6 +3,7 @@ import { useActivity } from "@/api/live";
 import type { InvoiceStatus, InvoiceSummary } from "@/api/types";
 import { LiveIndicator } from "@/components/live-indicator";
 import { StatusPill } from "@/components/status-pill";
+import { cn } from "@/lib/cn";
 import { money, time } from "@/lib/format";
 
 interface Row {
@@ -16,6 +17,7 @@ const VISIBLE = 9;
 
 export function ActivityFeed({ invoices }: { invoices: InvoiceSummary[] }) {
   const live = useActivity();
+  const fresh = new Set(live.map((row) => row.key));
   const byId = new Map(invoices.map((invoice) => [invoice.id, invoice]));
   const fallback: Row[] = invoices.slice(0, VISIBLE).map((invoice) => ({
     key: invoice.id,
@@ -39,7 +41,7 @@ export function ActivityFeed({ invoices }: { invoices: InvoiceSummary[] }) {
         {rows.map((row) => {
           const invoice = byId.get(row.id);
           return (
-            <li key={row.key} className="feed-item">
+            <li key={row.key} className={cn("feed-item", fresh.has(row.key) && "live-flash")}>
               <Link
                 to="/notas/$invoiceId"
                 params={{ invoiceId: row.id }}

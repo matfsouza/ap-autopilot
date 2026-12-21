@@ -53,7 +53,7 @@ export function LoginShowcase() {
             <li
               key={check}
               className="showcase-check flex items-center gap-2.5 text-[0.8125rem] text-ink-2"
-              style={{ animationDelay: `${500 + index * 140}ms` }}
+              style={{ animationDelay: `${300 + index * 110}ms` }}
             >
               <span className="grid size-4 place-items-center rounded-full bg-ok-wash text-ok">
                 <Check size={11} />
@@ -67,7 +67,7 @@ export function LoginShowcase() {
           <p className="text-xs text-ink-3">
             Lida do XML e conferida em <span className="tnum text-ink-2">0,8 s</span>
           </p>
-          <span style={{ ["--stamp-delay" as string]: "1300ms" }}>
+          <span style={{ ["--ink-delay" as string]: "1100ms" }}>
             <Stamp label="Aprovada" detail="automaticamente" tone="ok" />
           </span>
         </div>

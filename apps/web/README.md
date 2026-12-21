@@ -45,21 +45,29 @@ Two things worth trying in the demo:
 src/
   api/          fetch client, query definitions, SSE, types generated from services/api/openapi.json
   app/          router, shell, query client
-  components/   small shared pieces (button, status pill, stamp, field box…)
+  components/   small shared pieces (button, status pill, ink mark, icons, brand slots)
   features/     one folder per screen, each with its own hooks and tests
-  lib/          pt-BR formatting, theme, motion helpers
+  lib/          pt-BR formatting, theme
   mocks/        demo mode: seed data, in-browser "database", MSW handlers, simulator
-  styles/       tokens (OKLCH), base, motion
+  styles/       fonts, tokens, base, motion
 e2e/            Playwright flows and axe checks
 ```
 
 The API types come from the contract. After the OpenAPI file changes, run `npm run gen:api -w @ap/web`. CI fails if the generated file is out of date.
 
+## Look
+
+Ink on paper. Warm black text on an off-white page, warm greys for structure, and soft pastel tags for status (peach for review, yellow for waiting approval, rose for blocked, mint for approved and paid, sky for scheduled). Primary buttons are filled with ink; blue only marks links, focus and selection. Dark mode is warm charcoal with off-white ink. Tokens live in `src/styles/tokens.css`, and every text/fill pair is checked against WCAG AA by the axe run.
+
+Type is Inter for the interface, Newsreader for page titles and big numbers, and Caveat for the one handwritten moment (an approval or rejection). Icons are Phosphor's regular weight, copied as paths so the bundle only carries what it uses.
+
+Artwork goes through slots in `src/components/brand/`: `BrandMark` for the logo and `NoResultsArt`, `QueueEmptyArt`, `NoStatementArt` for empty states. Swap the body of one component and every screen that uses it follows.
+
 ## Constraints the build enforces
 
 - **Bundle budget.** `npm run size` walks the Vite manifest from the entry through its static imports and fails above 120 KB of gzipped JS or 20 KB of CSS. Every screen except the shell is lazy-loaded. Initial JS is about 110 KB today, and most of it is React and TanStack.
-- **No layout shift.** Skeletons match the size of what they replace, and fonts are self-hosted, subset to Latin, with `font-display: swap`.
-- **Motion.** CSS, the View Transitions API and a few WAAPI calls. There's no animation library. Only `transform` and `opacity` animate, and `prefers-reduced-motion` turns it all off.
+- **No layout shift.** Skeletons match the size of what they replace, and fonts are self-hosted, subset to Latin, with `font-display: swap`. The build preloads Inter.
+- **Motion.** CSS only, no animation library. Hover and press take 100 to 150 ms, pages fade up 4 px, a row that changes live glows once, and a decision underlines itself with a pen stroke. Only `transform`, `opacity`, `background-color` and stroke offsets animate, and `prefers-reduced-motion` turns it all off.
 - **CSP.** Production builds get a `Content-Security-Policy` meta tag with no `unsafe-inline`. The theme bootstrap lives in `public/theme-init.js` for that reason. ESLint bans `dangerouslySetInnerHTML`, and document text is always rendered as text.
 - **Money.** Amounts stay in integer centavos from the API to the formatter, and `parseFloat` is banned by lint.
 

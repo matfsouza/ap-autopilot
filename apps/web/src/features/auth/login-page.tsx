@@ -51,7 +51,7 @@ export function LoginPage() {
         </div>
 
         <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <h1 className="text-2xl font-semibold">Entrar</h1>
+          <h1 className="text-3xl font-semibold">Entrar</h1>
           <p className="mt-1.5 text-ink-2">
             Contas a pagar com leitura automática de notas, checagens antifraude e aprovação por
             alçada.
@@ -69,7 +69,7 @@ export function LoginPage() {
                       type="button"
                       disabled={login.isPending}
                       onClick={() => enter({ email: user.email, password: DEMO_PASSWORD })}
-                      className="press group flex w-full items-center gap-3 rounded-lg border border-rule bg-sheet p-3 text-left transition-[border-color,transform] duration-150 ease-out hover:border-pen/50 disabled:opacity-60"
+                      className="press group flex w-full items-center gap-3 rounded-lg border border-rule bg-sheet p-3 text-left transition-[border-color,background-color,scale] duration-100 ease-out hover:border-rule-strong hover:bg-well disabled:opacity-60"
                     >
                       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-tag-sky text-sm font-semibold text-tag-sky-fg">
                         {user.name[0]}
@@ -89,7 +89,7 @@ export function LoginPage() {
                       <ArrowRight
                         size={16}
                         aria-hidden
-                        className="text-ink-3 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-pen"
+                        className="text-ink-3 transition-[translate,color] duration-150 ease-out group-hover:translate-x-0.5 group-hover:text-ink"
                       />
                     </button>
                   </li>
@@ -109,7 +109,7 @@ export function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-md border border-rule-strong bg-sheet px-3 text-ink outline-none focus:border-pen"
+                  className="mt-1.5 h-10 w-full rounded-md bg-sheet px-3 text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-shadow duration-100 outline-none focus:shadow-[inset_0_0_0_1px_var(--focus),0_0_0_3px_var(--pen-wash)]"
                 />
               </label>
               <label className="block">
@@ -120,7 +120,7 @@ export function LoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-md border border-rule-strong bg-sheet px-3 text-ink outline-none focus:border-pen"
+                  className="mt-1.5 h-10 w-full rounded-md bg-sheet px-3 text-ink shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-shadow duration-100 outline-none focus:shadow-[inset_0_0_0_1px_var(--focus),0_0_0_3px_var(--pen-wash)]"
                 />
               </label>
               <Button type="submit" variant="primary" className="w-full" busy={login.isPending}>

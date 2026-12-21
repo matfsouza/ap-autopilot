@@ -3,7 +3,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { invoiceListQuery } from "@/api/queries";
 import type { InvoiceStatus } from "@/api/types";
-import { NoResultsArt } from "@/components/brand/empty-art";
+import { EmptyInboxArt } from "@/components/brand/art";
 import { Button } from "@/components/button";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/skeleton";
@@ -59,7 +59,7 @@ export function InboxPage() {
           </div>
         ) : count === 0 ? (
           <div className="flex flex-col items-center rounded-lg border border-rule bg-sheet px-6 py-14 text-center">
-            <NoResultsArt />
+            <EmptyInboxArt />
             <p className="mt-4 font-serif text-lg font-medium">Nenhuma nota com esses filtros</p>
             <p className="mt-1 max-w-sm text-ink-2">
               Busque pelo nome do fornecedor, pelo CNPJ (só números servem) ou pelo número da nota.

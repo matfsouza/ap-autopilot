@@ -1,4 +1,4 @@
-import { MagnifyingGlass } from "@/components/icons";
+import { SearchIcon } from "@/components/brand/screen-icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { InvoiceStatus } from "@/api/types";
 import { Kbd } from "@/components/kbd";
@@ -66,7 +66,7 @@ export function Filters({ status, q, onStatus, onSearch }: FiltersProps) {
       </div>
       <label className="relative ml-auto w-full sm:w-72">
         <span className="sr-only">Buscar por fornecedor, CNPJ ou número</span>
-        <MagnifyingGlass
+        <SearchIcon
           size={15}
           aria-hidden
           className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-3"
