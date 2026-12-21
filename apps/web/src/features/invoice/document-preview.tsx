@@ -63,13 +63,18 @@ export function DocumentPreview({
     const found = invoice.fields.find((candidate) => candidate.name === name);
     return found ? displayValue(found) : "—";
   };
+  const hasField = (name: string) => invoice.fields.some((candidate) => candidate.name === name);
   const box = { highlight };
 
   return (
     <figure className="overflow-hidden rounded-lg border border-rule bg-sheet">
       <figcaption className="flex items-center justify-between border-b border-rule px-4 py-2.5">
         <span className="text-sm font-medium">
-          {invoice.source === "nfe_xml" ? "DANFE gerado do XML" : "PDF lido pelo modelo"}
+          {invoice.source === "nfe_xml"
+            ? "DANFE gerado do XML"
+            : hasField("chaveAcesso")
+              ? "Lido do texto do PDF"
+              : "PDF lido pelo modelo"}
         </span>
         <button
           type="button"
@@ -134,11 +139,20 @@ export function DocumentPreview({
               {field("purchaseOrder")}
             </Box>
           </div>
-          <div className="border-x border-b border-[#b9b3a6]">
-            <Box name="linhaDigitavel" label="Linha digitável do boleto" mono {...box}>
-              {field("linhaDigitavel")}
-            </Box>
-          </div>
+          {hasField("chaveAcesso") ? (
+            <div className="border-x border-b border-[#b9b3a6]">
+              <Box name="chaveAcesso" label="Chave de acesso" mono {...box}>
+                {field("chaveAcesso")}
+              </Box>
+            </div>
+          ) : null}
+          {hasField("linhaDigitavel") || !hasField("chaveAcesso") ? (
+            <div className="border-x border-b border-[#b9b3a6]">
+              <Box name="linhaDigitavel" label="Linha digitável do boleto" mono {...box}>
+                {field("linhaDigitavel")}
+              </Box>
+            </div>
+          ) : null}
           <div className="border-x border-b border-[#b9b3a6]">
             <Box name="totalCentavos" label="Valor total da nota" {...box}>
               <span className="tnum text-base font-bold">{money(invoice.totalCentavos)}</span>

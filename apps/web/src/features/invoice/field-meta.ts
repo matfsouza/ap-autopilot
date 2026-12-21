@@ -11,7 +11,16 @@ export const FIELD_LABEL: Record<string, string> = {
   totalCentavos: "Valor total",
   linhaDigitavel: "Linha digitável",
   purchaseOrder: "Pedido de compra",
+  chaveAcesso: "Chave de acesso",
+  recipientCnpj: "CNPJ do destinatário",
+  installments: "Duplicatas",
+  paymentMethod: "Forma de pagamento",
 };
+
+/** "3526…" in groups of four, the way a DANFE prints the chave. */
+export function chaveGroups(value: string): string {
+  return value.replace(/(.{4})(?=.)/g, "$1 ");
+}
 
 export const EDITABLE = new Set(["dueDate", "number", "series", "purchaseOrder"]);
 
@@ -23,7 +32,9 @@ export function displayValue(field: Pick<ExtractedField, "name" | "value">): str
   const { name, value } = field;
   if (value === null || value === undefined || value === "") return "—";
   if (name === "totalCentavos" && typeof value === "number") return money(value);
-  if (name === "supplierCnpj" && typeof value === "string") return cnpj(value);
+  if ((name === "supplierCnpj" || name === "recipientCnpj") && typeof value === "string")
+    return cnpj(value);
+  if (name === "chaveAcesso" && typeof value === "string") return chaveGroups(value);
   if ((name === "dueDate" || name === "issueDate") && typeof value === "string") return date(value);
   return typeof value === "string" || typeof value === "number"
     ? String(value)

@@ -28,7 +28,13 @@ function headline(invoice: InvoiceDetail): {
         text: `Precisa de revisão: ${invoice.flags.map(flagLabel).join(", ").toLowerCase() || "alerta nas checagens"}.`,
       };
     case "pending_approval":
-      return { tone: "pen", text: `Acima de R$ 5.000,00. Aguarda aprovação de alguém com alçada.` };
+      // A clean invoice lands here for its amount; a flagged one for its alert, at any amount.
+      return invoice.flags.length
+        ? {
+            tone: "pen",
+            text: `Aguarda aprovação de alguém com alçada: ${invoice.flags.map(flagLabel).join(", ").toLowerCase()}.`,
+          }
+        : { tone: "pen", text: "Acima de R$ 5.000,00. Aguarda aprovação de alguém com alçada." };
     case "auto_approved":
       return {
         tone: "ok",

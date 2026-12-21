@@ -10,6 +10,7 @@ import { Kbd } from "@/components/kbd";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/skeleton";
 import { Dropzone } from "@/features/upload/dropzone";
+import { IS_DEMO } from "@/lib/env";
 import { integer } from "@/lib/format";
 import { Filters } from "./filters";
 import { InboxSummaryStrip } from "./inbox-summary";
@@ -54,6 +55,15 @@ export function InboxPage() {
           para buscar e <Kbd>?</Kbd> para ver os atalhos.
         </Hint>
         <InboxSummaryStrip invoices={all.data?.items} status={search.status} onStatus={setStatus} />
+        {IS_DEMO ? (
+          <Hint id="demo-reading" label="Sobre a demo">
+            Isto é uma demo: roda inteira no seu navegador, os dados ficam só nesta aba e somem ao
+            recarregar, e nenhum dinheiro se move. O XML da NF-e, e a chave de acesso de um DANFE em
+            PDF, são lidos de verdade e passam pelas mesmas regras do sistema. Ler foto ou PDF
+            escaneado pede uma IA, um serviço pago que roda à parte no sistema completo; aqui essa
+            etapa é simulada.
+          </Hint>
+        ) : null}
         <Dropzone />
         <Filters status={search.status} q={search.q} onStatus={setStatus} onSearch={setQuery} />
         <p className="tnum text-xs text-ink-3" aria-live="polite">
