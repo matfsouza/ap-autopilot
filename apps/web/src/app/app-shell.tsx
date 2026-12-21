@@ -7,6 +7,8 @@ import { LiveIndicator } from "@/components/live-indicator";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/brand/wordmark";
 import { ROLE_LABEL, useLogout, useMe } from "@/features/auth/session";
+import { PreferencesButton } from "@/features/preferences/preferences-button";
+import { ShortcutsHost } from "@/features/preferences/shortcuts-host";
 import { cn } from "@/lib/cn";
 import { money, moneyShort } from "@/lib/format";
 import { NAV } from "./nav";
@@ -127,8 +129,9 @@ export function AppShell() {
             ))}
           </ul>
         </nav>
-        <div className="px-4 pb-3">
+        <div className="flex items-center justify-between pr-3 pb-2 pl-4">
           <LiveIndicator />
+          <PreferencesButton placement="above" shortcuts />
         </div>
         <div className="border-t border-rule p-2">
           <UserCard />
@@ -142,6 +145,7 @@ export function AppShell() {
         <div className="flex items-center gap-3">
           <LiveIndicator compact />
           <ThemeToggle />
+          <PreferencesButton placement="below" shortcuts />
         </div>
       </header>
 
@@ -173,6 +177,7 @@ export function AppShell() {
           ))}
         </ul>
       </nav>
+      <ShortcutsHost />
     </div>
   );
 }

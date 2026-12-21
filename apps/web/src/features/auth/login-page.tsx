@@ -5,6 +5,7 @@ import { ApiError } from "@/api/client";
 import type { Me } from "@/api/types";
 import { Button } from "@/components/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { PreferencesButton } from "@/features/preferences/preferences-button";
 import { Wordmark } from "@/components/brand/wordmark";
 import { IS_DEMO } from "@/lib/env";
 import { money } from "@/lib/format";
@@ -47,7 +48,10 @@ export function LoginPage() {
       <div className="flex flex-col px-6 py-6 sm:px-10">
         <div className="flex items-center justify-between">
           <Wordmark />
-          <ThemeToggle />
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <PreferencesButton placement="below" />
+          </div>
         </div>
 
         <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
