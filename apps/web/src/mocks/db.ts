@@ -262,12 +262,16 @@ class DemoDatabase {
         invoice.checks = plan.checks;
         invoice.flags = plan.flags;
         const alerts = plan.flags.length;
+        // Same count as the checks panel: a check that does not apply is left out.
+        const applicable = plan.checks.filter(
+          (check) => check.passed || check.severity !== "info",
+        ).length;
         this.record(
           invoice,
           "validated",
           alerts
-            ? `${plan.checks.length} checagens, ${alerts} com alerta`
-            : `${plan.checks.length} checagens sem alerta`,
+            ? `${applicable} checagens, ${alerts} com alerta`
+            : `${applicable} checagens sem alerta`,
         );
         this.setStatus(invoice, "validated");
         return true;
