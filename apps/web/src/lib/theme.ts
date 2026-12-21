@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { prefersReducedMotion } from "./motion";
 
 export type Theme = "light" | "dark";
 
@@ -26,38 +25,15 @@ function subscribe(listener: () => void) {
 }
 
 /**
- * Switches theme with a circular reveal that grows from the toggle. Falls back
- * to an instant swap when view transitions or motion are unavailable.
+ * Swaps the theme in one frame. Every surface changes colour at once, so the
+ * per-element colour transitions are paused for the swap instead of smearing.
  */
-export function setTheme(theme: Theme, origin?: { x: number; y: number }) {
-  if (!origin || prefersReducedMotion() || typeof document.startViewTransition !== "function") {
-    apply(theme);
-    return;
-  }
-  const radius = Math.hypot(
-    Math.max(origin.x, innerWidth - origin.x),
-    Math.max(origin.y, innerHeight - origin.y),
-  );
-  const transition = document.startViewTransition(() => apply(theme));
-  transition.ready
-    .then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${origin.x}px ${origin.y}px)`,
-            `circle(${radius}px at ${origin.x}px ${origin.y}px)`,
-          ],
-        },
-        {
-          duration: 420,
-          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-          pseudoElement: "::view-transition-new(root)",
-        },
-      );
-    })
-    .catch(() => {
-      // skipped transitions (hidden tab, rapid toggles) still apply the theme
-    });
+export function setTheme(theme: Theme) {
+  const root = document.documentElement;
+  root.classList.add("theme-swap");
+  apply(theme);
+  void root.offsetHeight;
+  requestAnimationFrame(() => root.classList.remove("theme-swap"));
 }
 
 export function useTheme(): Theme {

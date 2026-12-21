@@ -58,6 +58,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .theme-swap *,
+  .theme-swap *::before,
+  .theme-swap *::after {
+    transition: none !important;
+  }
+
   @media (forced-colors: active) {
     :focus-visible {
       outline-color: Highlight;
