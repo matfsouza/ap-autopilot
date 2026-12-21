@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import { useState } from "react";
 import { invoiceQuery } from "@/api/queries";
 import { Skeleton } from "@/components/skeleton";

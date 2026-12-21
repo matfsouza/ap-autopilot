@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { TriangleAlert } from "lucide-react";
+import { Warning } from "@/components/icons";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { InvoiceSummary } from "@/api/types";
 import { StatusPill } from "@/components/status-pill";
@@ -161,7 +161,7 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceSummary[] }) {
                         invoice.status === "blocked" ? "text-stamp" : "text-warn",
                       )}
                     >
-                      <TriangleAlert size={14} aria-hidden />
+                      <Warning size={14} aria-hidden />
                       <span className="sr-only">Alertas: </span>
                       {invoice.flags.map(flagLabel)[0]}
                       {alerts > 1 ? ` +${alerts - 1}` : null}

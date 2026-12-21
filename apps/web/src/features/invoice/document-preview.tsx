@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowSquareOut } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 import { API_BASE } from "@/api/client";
 import type { InvoiceDetail } from "@/api/types";
@@ -81,7 +81,7 @@ export function DocumentPreview({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-pen hover:underline disabled:opacity-60"
         >
           Abrir original
-          <ExternalLink size={12} aria-hidden />
+          <ArrowSquareOut size={12} aria-hidden />
         </button>
       </figcaption>
 

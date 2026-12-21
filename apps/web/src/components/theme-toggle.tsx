@@ -1,4 +1,4 @@
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "@/components/icons/shell";
 import { setTheme, useTheme } from "@/lib/theme";
 
 export function ThemeToggle() {

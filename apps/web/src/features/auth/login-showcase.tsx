@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/icons";
 import { FieldBox } from "@/components/field-box";
 import { Stamp } from "@/components/stamp";
 
@@ -56,7 +56,7 @@ export function LoginShowcase() {
               style={{ animationDelay: `${500 + index * 140}ms` }}
             >
               <span className="grid size-4 place-items-center rounded-full bg-ok-wash text-ok">
-                <Check size={11} strokeWidth={3} />
+                <Check size={11} />
               </span>
               {check}
             </li>

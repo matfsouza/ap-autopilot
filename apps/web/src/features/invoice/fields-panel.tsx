@@ -1,4 +1,4 @@
-import { Check, Pencil, X } from "lucide-react";
+import { Check, PencilSimple, X } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 import { ApiError } from "@/api/client";
 import type { ExtractedField, InvoiceDetail } from "@/api/types";
@@ -153,7 +153,7 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
                         aria-label={`Corrigir ${fieldLabel(field.name)}`}
                         className="grid size-6 shrink-0 place-items-center rounded text-ink-3 hover:bg-well hover:text-ink"
                       >
-                        <Pencil size={12} aria-hidden />
+                        <PencilSimple size={12} aria-hidden />
                       </button>
                     ) : null}
                   </span>
