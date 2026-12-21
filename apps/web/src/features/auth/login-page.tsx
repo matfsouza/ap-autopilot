@@ -44,7 +44,7 @@ export function LoginPage() {
         : null;
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div className="grid min-h-dvh lg:grid-cols-[minmax(26rem,34rem)_minmax(0,1fr)]">
       <div className="flex flex-col px-6 py-6 sm:px-10">
         <div className="flex items-center justify-between">
           <Wordmark />
