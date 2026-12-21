@@ -133,6 +133,49 @@ for (const [width, height] of [
   });
 }
 
+for (const [width, height] of [
+  [320, 640],
+  [820, 1180],
+] as const) {
+  test(`an uploaded NF-e and every kind of invoice fit ${width}x${height}`, async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    await loginAs(page, "Carla");
+    await open(page, "notas");
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar XML de exemplo" }).click();
+    const file = await download;
+    const path = testInfo.outputPath(file.suggestedFilename());
+    await file.saveAs(path);
+    await page.locator('input[type="file"]').first().setInputFiles(path);
+    const follow = page.getByRole("link", { name: "Acompanhar" });
+    await expect(follow).toBeVisible();
+    await expectFits(page, "upload row");
+    await follow.click();
+    await expect(page.getByRole("heading", { name: "Pagamento" })).toBeVisible({ timeout: 30_000 });
+    await expectFits(page, "uploaded invoice");
+
+    for (const status of ["Em revisão", "Bloqueadas", "Pagamento falhou", "Pagas", "Conciliadas"]) {
+      await open(page, "notas");
+      await page.getByRole("button", { name: status, exact: true }).click();
+      await page.locator("tbody tr[data-index]").first().click();
+      await expect(page.getByRole("region", { name: "Campos extraídos" })).toContainText("%");
+      await expectFits(page, status);
+    }
+
+    await open(page, "aprovacoes");
+    await page.getByRole("button", { name: "Rejeitar" }).first().click();
+    await expect(page.getByLabel("Motivo da rejeição")).toBeVisible();
+    await expectFits(page, "rejection form");
+    await page.locator('main a[href*="/notas/"]').first().click();
+    const decision = page.getByRole("region", { name: "Decisão" });
+    await decision.getByRole("button", { name: "Aprovar", exact: true }).click();
+    await expect(page.getByRole("button", { name: /Aprovar R\$/ })).toBeVisible();
+    await expectFits(page, "approval form");
+  });
+}
+
 test("the loading placeholder fits a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await loginAs(page, "Carla");

@@ -133,7 +133,7 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 
 | What                               | Today                                                                                                                                      |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Unit, integration and e2e tests    | 620+ unit (plus 225 in the Python extractor), 137 integration against a real Postgres and Temporal's test server, 49 Playwright end-to-end |
+| Unit, integration and e2e tests    | 620+ unit (plus 225 in the Python extractor), 137 integration against a real Postgres and Temporal's test server, 51 Playwright end-to-end |
 | Domain rules coverage              | ~99% lines, CI fails below 95%                                                                                                             |
 | Eval suites in CI                  | 34 scenarios (11 critical) for extraction and triage, all passing¹                                                                         |
 | Real model (Gemini 3.5 Flash-Lite) | 83 of 83 answers correct on the extraction suite; 9 runs hit free-tier rate limits ([details](docs/evals.md#first-real-run))               |
