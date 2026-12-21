@@ -37,7 +37,7 @@ Pick one with `LLM_PROVIDER` ([ADR 0005](../../docs/adr/0005-provider-agnostic-l
 | Provider    | What it sends                                                     | Settings                                                                                                                                |
 | ----------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `fake`      | Nothing. Looks the file up by sha256 in `FAKE_FIXTURES_DIR`       | `FAKE_FIXTURES_DIR` (default `fixtures`)                                                                                                |
-| `gemini`    | The file inline, `responseSchema` for JSON output                 | `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`)                                                                           |
+| `gemini`    | The file inline, `responseSchema` for JSON output                 | `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`)                                                                      |
 | `ollama`    | The PDF's text layer (pypdf), or the image for vision models      | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` (default `qwen2.5:7b`)                                                                                |
 | `anthropic` | The file as a document/image block, `output_config.format` schema | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`), `ANTHROPIC_VERSION` (default `2026-10-21`, same as agent-eval-ci) |
 
@@ -66,7 +66,7 @@ Free tiers may keep what you send to train models. Only send the synthetic fixtu
 {
   "document_type": "boleto",
   "provider": "gemini",
-  "model": "gemini-2.5-flash",
+  "model": "gemini-3.5-flash-lite",
   "prompt_version": "extract-v1",
   "fields": {
     "supplier_cnpj": {

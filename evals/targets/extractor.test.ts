@@ -12,7 +12,7 @@ const field = (value: string | number | null, confidence = 0.9) => ({
 const response = {
   document_type: "boleto",
   provider: "gemini",
-  model: "gemini-2.5-flash",
+  model: "gemini-3.5-flash-lite",
   prompt_version: "extract-v1",
   fields: {
     supplier_cnpj: field("48173926000105", 0.97),
