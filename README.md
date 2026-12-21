@@ -1,29 +1,31 @@
+<p align="center">
+  <img src="docs/readme/banner.webp" alt="AP Autopilot: accounts payable on autopilot. Reads invoices, blocks fraud and routes approvals. Shown next to the dashboard overview." />
+</p>
+
+<p align="center">
+  <a href="https://matfsouza.github.io/ap-autopilot/"><b>Open the live demo</b></a> ·
+  <a href="docs/architecture.md">Architecture</a> ·
+  <a href="docs/evals.md">Evals</a> ·
+  <a href="docs/roadmap.md">Roadmap</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/matfsouza/ap-autopilot/actions/workflows/ci.yml"><img src="https://github.com/matfsouza/ap-autopilot/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/matfsouza/ap-autopilot/actions/workflows/evals.yml"><img src="https://github.com/matfsouza/ap-autopilot/actions/workflows/evals.yml/badge.svg" alt="Evals" /></a>
+  <a href="https://github.com/matfsouza/ap-autopilot/actions/workflows/security.yml"><img src="https://github.com/matfsouza/ap-autopilot/actions/workflows/security.yml/badge.svg" alt="Security" /></a>
+</p>
+
 # AP Autopilot
 
-[![CI](https://github.com/matfsouza/ap-autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/matfsouza/ap-autopilot/actions/workflows/ci.yml) [![Evals](https://github.com/matfsouza/ap-autopilot/actions/workflows/evals.yml/badge.svg)](https://github.com/matfsouza/ap-autopilot/actions/workflows/evals.yml) [![Security](https://github.com/matfsouza/ap-autopilot/actions/workflows/security.yml/badge.svg)](https://github.com/matfsouza/ap-autopilot/actions/workflows/security.yml)
+Accounts-payable automation for Brazilian companies. AI reads invoices, rules catch fraud, people approve only the exceptions, and every AI decision is regression-tested in CI.
 
-> Accounts-payable automation for Brazilian companies. AI reads invoices, rules catch fraud, people approve only the exceptions, and every AI decision is regression-tested in CI.
+## Try it with your own invoice
 
-**Live demo:** [matfsouza.github.io/ap-autopilot](https://matfsouza.github.io/ap-autopilot/). The dashboard runs in your browser against a mocked API with made-up Brazilian suppliers, so there is nothing to sign up for. Pick one of the three demo profiles (analyst, manager, director) to see how approval limits change what each person can do.
+The [live demo](https://matfsouza.github.io/ap-autopilot/) runs entirely in your browser, with nothing to sign up for. Pick a profile (analyst, manager or director) and upload the XML of a real NF-e, or download one of the two sample files from the upload area.
 
-<p>
-  <img src="docs/screenshots/overview-light.jpg" alt="Overview: invoices processed today, auto-approval rate, fraud blocked, a 7-day chart and a live activity feed" />
-</p>
-<p>
-  <img src="docs/screenshots/invoice-review-dark.jpg" alt="Invoice under review in the dark theme, with the extracted fields next to the document and a low-confidence due date highlighted" width="49%" />
-  <img src="docs/screenshots/audit-tampered.jpg" alt="Audit trail after an event was edited in the database: the hash check fails at that event" width="49%" />
-</p>
+The demo reads that file for real, with the same parser the API uses: issuer, CNPJ, number, items, total, due dates. Then the same rules run on it. A wrong check digit in the CNPJ or the chave de acesso fails, a supplier outside the registry is flagged, the same invoice sent twice is caught as a duplicate, and the amount decides who has to approve it. From there you can follow it to payment, reconciliation and the audit trail. A DANFE PDF with a text layer is read through its chave de acesso.
 
-**Status:** the full pipeline works end to end locally, from upload to payment to reconciliation. The production stack is ready to deploy but not hosted yet. See the [roadmap](docs/roadmap.md) for what's next.
-
-**What works today:**
-
-- Locally, end to end: upload, extraction, checks, approval, payment through the fake provider or the Stark Bank sandbox ([docs/payments.md](docs/payments.md)), then reconciliation with an OFX statement.
-- The live demo is a browser-only mock. Nothing behind it is hosted yet.
-- There is no self-service sign-up: companies and users come from the seed script.
-- The sandbox moves no real money, and the Stark Bank provider has so far been tested against recorded responses, not a live sandbox run.
-
----
+What the demo does not do: photos and scanned PDFs need the AI model, a paid service that runs apart in the full system, so in the demo that reading is simulated and the invoice says so. Data lives only in your tab and no money moves. [docs/demo.md](docs/demo.md) lists what is real and what is simulated, check by check.
 
 ## The problem
 
@@ -31,7 +33,14 @@ Every company pays suppliers. Today a finance analyst opens email, types invoice
 
 It is slow, repetitive and risky: a typo becomes a late fee, a resent email becomes a **duplicate payment**, and a tampered boleto sends money to a **fraudster**.
 
-## What AP Autopilot does
+## How it works
+
+<p align="center">
+  <img src="docs/readme/how-it-works.webp" alt="Three steps: an invoice arrives as XML, PDF or a boleto photo; 15 checks run on it; under R$ 5k it is approved and paid with no one involved." />
+</p>
+
+<details>
+<summary>The pipeline in detail</summary>
 
 ```mermaid
 flowchart LR
@@ -40,20 +49,69 @@ flowchart LR
     C --> D{Needs a human?}
     D -- no --> E[Auto-approve]
     D -- yes --> F[Approval in Slack<br/>by approval limit]
-    E --> G[Schedule payment]
+    E --> G[Pay on the due date<br/>through a payment provider]
     F --> G
     G --> H[Reconcile with bank statement]
     H --> I[(Tamper-evident audit log)]
 ```
+
+</details>
+
+## Fraud stops before the payment
+
+<p align="center">
+  <img src="docs/readme/fraud.webp" alt="Fraud stops here: the invoice list filtered to blocked invoices, each one showing why, such as a boleto paying a third party or a possible duplicate." />
+</p>
+
+Each invoice goes through 15 checks before anyone sees it: boleto beneficiary against the supplier's CNPJ, _linha digitável_ check digits, Pix key ownership, changed bank details, duplicates and a three-way match against the purchase order and goods receipt. A blocked invoice always says which check failed.
+
+## The right approver, every time
+
+<p align="center">
+  <img src="docs/readme/approvals.webp" alt="The right approver, every time: the approvals queue, where invoices above the manager's limit go to the director." />
+</p>
+
+Under R$ 5.000 an invoice is approved automatically. Above that it goes to whoever can approve the amount: a manager up to R$ 50.000, a director up to R$ 500.000. Whoever registered the invoice, or changed the supplier's bank account, can never approve it, whatever their role.
+
+## An audit log you can trust
+
+<p align="center">
+  <img src="docs/readme/audit.webp" alt="An audit log you can trust: the audit trail after an event was edited in the database, flagged at exactly that event." />
+</p>
+
+Every step writes its reason to an audit log where each event carries the hash of the one before it. Change an event in the database and verification fails at exactly that event. The demo has a button that does this, so you can watch it break.
+
+## Paid on the due date, never twice
+
+On the due date the worker sends the payment to a provider: a boleto is paid by its _linha digitável_, anything else goes out as a transfer to the supplier's account. The provider confirms by a signed webhook (or the worker asks it, if the webhook never comes), and only then the invoice is marked paid. Every attempt carries an idempotency key, so a retry or a replayed webhook can never pay twice. A refused payment shows the reason and can be sent again by someone with the right approval limit.
+
+Two providers ship today: a fake one, used by the tests and the demo, and [Stark Bank](docs/payments.md), built for its sandbox, which moves no real money.
+
+## More screens
+
+<p>
+  <img src="docs/screenshots/invoice-review-dark.jpg" alt="Invoice under review in the dark theme, with the extracted fields next to the document and a low-confidence due date highlighted" width="49%" />
+  <img src="docs/screenshots/reconciliation.jpg" alt="Bank reconciliation: statement lines matched to paid invoices" width="49%" />
+</p>
 
 | Capability                     | How                                                                                                                                |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Reads any invoice**          | NF-e XML parsed deterministically; PDFs and images extracted by an LLM with a **confidence score per field**                       |
 | **Catches fraud**              | Boleto beneficiary vs. supplier CNPJ, _linha digitável_ check digits, Pix key ownership, changed bank details, new-supplier alerts |
 | **Enforces internal controls** | Three-way match (PO × invoice × goods receipt), approval limits per role, segregation of duties                                    |
-| **Never pays twice**           | Idempotent, durable workflows (Temporal): retries never duplicate side effects                                                     |
+| **Never pays twice**           | Idempotent, durable workflows (Temporal) and idempotency keys at the payment provider                                              |
 | **Explains every decision**    | Each step writes its reason to a hash-chained, tamper-evident audit log                                                            |
 | **Gets better on its own**     | Every human correction becomes a regression test in [agent-eval-ci](https://github.com/matfsouza/agent-eval-ci)                    |
+
+## What works today
+
+- Locally, end to end: upload, extraction, checks, approval, payment through the fake provider or the Stark Bank sandbox ([docs/payments.md](docs/payments.md)), then reconciliation with an OFX statement.
+- The live demo runs in the browser with no backend. It reads uploaded NF-e XML for real and simulates the AI reading of photos and scanned PDFs.
+- Nothing is hosted yet: the production stack is ready to deploy ([docs/deploy.md](docs/deploy.md)).
+- There is no self-service sign-up: companies and users come from the seed script.
+- The sandbox moves no real money, and the Stark Bank provider has so far been tested against recorded responses, not a live sandbox run.
+
+See the [roadmap](docs/roadmap.md) for what's next.
 
 ## Architecture at a glance
 

@@ -115,7 +115,7 @@ Every check returns `{ passed, severity, reason }`. Reasons are human-readable a
 - **Structured output** with a JSON schema. Every field returns `{ value, confidence, evidence }`, where evidence is the text span it came from.
 - **Confidence routing.** Fields below threshold go to `NeedsReview`; thresholds are per field (amount and CNPJ are strict, description is lenient).
 - **Provider-agnostic.** Gemini, Ollama, Claude or a fake provider behind one interface, chosen by config (ADR 0005).
-- **Model cascade.** A cheaper model runs first; the larger model runs only when confidence is low. Cost per invoice is tracked.
+- **Cost per invoice is tracked.** One model per provider today; running a cheaper model first and the larger one only on low confidence is on the [roadmap](roadmap.md).
 - **Graceful degradation.** If the LLM API is down, invoices queue in `NeedsReview` instead of failing.
 - **Prompt versioning.** Prompts live in the repo, versioned, and every change is gated by agent-eval-ci.
 - **Correction flywheel.** When a human corrects a field, the original document + corrected value are exported as a new eval case.
@@ -166,11 +166,11 @@ Multi-tenancy: every table carries `tenant_id`, enforced with PostgreSQL row-lev
 
 ## 12. Testing strategy
 
-| Level        | Tool              | What it covers                                        |
-| ------------ | ----------------- | ----------------------------------------------------- |
-| Unit         | Vitest / pytest   | Domain rules, validators, parsers                     |
-| Integration  | Testcontainers    | API + PostgreSQL + Temporal test server               |
-| Workflow     | Temporal test env | Retries, timers, idempotency (time-skipping)          |
-| End-to-end   | Playwright        | Upload → approve → reconcile in the dashboard         |
-| AI behaviour | agent-eval-ci     | Extraction accuracy, fraud scenarios, regression gate |
-| Load         | k6                | Throughput and SLO under load                         |
+| Level        | Tool              | What it covers                                         |
+| ------------ | ----------------- | ------------------------------------------------------ |
+| Unit         | Vitest / pytest   | Domain rules, validators, parsers                      |
+| Integration  | Vitest + Postgres | API against a real PostgreSQL (a CI service container) |
+| Workflow     | Temporal test env | Retries, timers, idempotency (time-skipping)           |
+| End-to-end   | Playwright        | Upload → approve → reconcile in the dashboard          |
+| AI behaviour | agent-eval-ci     | Extraction accuracy, fraud scenarios, regression gate  |
+| Load         | k6                | Throughput and SLO under load                          |
