@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { CaretRight } from "@/components/icons";
 import type { InvoiceStatus, MetricsSummary } from "@/api/types";
 import { cn } from "@/lib/cn";
 
@@ -49,7 +49,7 @@ export function AttentionList({ byStatus }: { byStatus: MetricsSummary["byStatus
                   <span className="block truncate text-xs text-ink-3">{item.hint}</span>
                 </span>
                 <span className="tnum text-lg font-semibold text-ink">{count}</span>
-                <ChevronRight
+                <CaretRight
                   size={16}
                   aria-hidden
                   className="text-ink-3 transition-transform duration-150 ease-out group-hover:translate-x-0.5"

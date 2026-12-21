@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Download, FileUp } from "lucide-react";
+import { DownloadSimple, FileArrowUp } from "@/components/icons";
 import { useRef, useState, type DragEvent } from "react";
 import { ApiError } from "@/api/client";
 import { reconciliationsQuery } from "@/api/queries";
@@ -60,7 +60,7 @@ export function ReconciliationPage() {
             )}
           >
             <span className="grid size-10 place-items-center rounded-full bg-well text-ink-2">
-              <FileUp size={18} aria-hidden />
+              <FileArrowUp size={18} aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-medium">Arraste o extrato OFX aqui</p>
@@ -70,7 +70,7 @@ export function ReconciliationPage() {
             </div>
             {IS_DEMO ? (
               <Button variant="ghost" size="sm" onClick={() => void downloadSample()}>
-                <Download size={14} aria-hidden />
+                <DownloadSimple size={14} aria-hidden />
                 Baixar extrato de exemplo
               </Button>
             ) : null}

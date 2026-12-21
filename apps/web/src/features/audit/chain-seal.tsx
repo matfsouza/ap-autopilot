@@ -1,4 +1,5 @@
-import { ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
+import { Shield, ShieldWarning } from "@/components/icons";
+import { ShieldCheck } from "@/components/icons/shell";
 import type { AuditVerification } from "@/api/types";
 import { cn } from "@/lib/cn";
 import { integer } from "@/lib/format";
@@ -11,7 +12,7 @@ export function ChainSeal({
   checking: boolean;
 }) {
   const state = checking ? "checking" : !result ? "idle" : result.valid ? "valid" : "broken";
-  const Icon = state === "valid" ? ShieldCheck : state === "broken" ? ShieldAlert : ShieldQuestion;
+  const Icon = state === "valid" ? ShieldCheck : state === "broken" ? ShieldWarning : Shield;
   return (
     <div
       role="status"

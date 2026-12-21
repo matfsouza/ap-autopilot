@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, CircleAlert, FileUp, X } from "lucide-react";
+import { CheckCircle, FileArrowUp, WarningCircle, X } from "@/components/icons";
 import { useRef, useState, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
 import { ACCEPT, useUploads, type UploadItem } from "./upload";
@@ -35,12 +35,12 @@ function UploadRow({ item, onDismiss }: { item: UploadItem; onDismiss: () => voi
           </span>
         ) : state.phase === "error" ? (
           <span className="mt-0.5 flex items-center gap-1.5 text-xs text-stamp">
-            <CircleAlert size={13} aria-hidden />
+            <WarningCircle size={13} aria-hidden />
             {state.message}
           </span>
         ) : (
           <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ok">
-            <CheckCircle2 size={13} aria-hidden />
+            <CheckCircle size={13} aria-hidden />
             Recebida. A leitura começa em instantes.{" "}
             <Link
               to="/notas/$invoiceId"
@@ -98,7 +98,7 @@ export function Dropzone() {
             over && "-translate-y-0.5 scale-105 text-pen",
           )}
         >
-          <FileUp size={18} />
+          <FileArrowUp size={18} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-medium">Arraste XML, PDF ou fotos de boletos para cá</p>

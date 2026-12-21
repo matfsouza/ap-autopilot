@@ -1,5 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons/shell";
 import { useState, type FormEvent } from "react";
 import { ApiError } from "@/api/client";
 import type { Me } from "@/api/types";
