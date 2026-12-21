@@ -27,6 +27,8 @@
 
   body {
     min-height: 100dvh;
+    /* File names and access keys are one long word. */
+    overflow-wrap: break-word;
     font-size: 0.875rem;
     line-height: 1.5;
   }
