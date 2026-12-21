@@ -68,7 +68,7 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceSummary[] }) {
   const after = virtualizer.getTotalSize() - ((items.at(-1)?.end ?? margin) - margin);
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-rule bg-sheet shadow-sheet">
+    <div className="overflow-x-auto rounded-lg border border-rule bg-sheet">
       <table
         className="w-full min-w-[56rem] border-collapse text-left"
         aria-rowcount={invoices.length + 1}
@@ -85,27 +85,27 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceSummary[] }) {
           <col className="w-[15%]" />
           <col className="w-[13%]" />
         </colgroup>
-        <thead className="border-b border-rule text-[0.6875rem] font-semibold tracking-[0.06em] text-ink-3 uppercase">
+        <thead className="border-b border-rule text-xs text-ink-3">
           <tr aria-rowindex={1}>
-            <th scope="col" className="py-2.5 pr-3 pl-4 font-semibold">
+            <th scope="col" className="py-2.5 pr-3 pl-4 font-medium">
               Fornecedor
             </th>
-            <th scope="col" className="px-3 font-semibold">
+            <th scope="col" className="px-3 font-medium">
               Nota
             </th>
-            <th scope="col" className="px-3 text-right font-semibold">
+            <th scope="col" className="px-3 text-right font-medium">
               Valor
             </th>
-            <th scope="col" className="px-3 font-semibold">
+            <th scope="col" className="px-3 font-medium">
               Vencimento
             </th>
-            <th scope="col" className="px-3 font-semibold">
+            <th scope="col" className="px-3 font-medium">
               Recebida
             </th>
-            <th scope="col" className="px-3 font-semibold">
+            <th scope="col" className="px-3 font-medium">
               Situação
             </th>
-            <th scope="col" className="pr-4 pl-3 font-semibold">
+            <th scope="col" className="pr-4 pl-3 font-medium">
               <span className="sr-only">Alertas</span>
             </th>
           </tr>
@@ -125,7 +125,7 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceSummary[] }) {
                 onClick={() => open(invoice)}
                 onFocus={() => setActive(item.index)}
                 className={cn(
-                  "cursor-pointer border-b border-rule transition-colors duration-100 last:border-b-0 hover:bg-well focus-visible:bg-pen-wash focus-visible:outline-none",
+                  "cursor-pointer border-b border-rule transition-colors duration-100 last:border-b-0 hover:bg-well focus-visible:bg-pen-wash focus-visible:shadow-[inset_2px_0_0_var(--focus)] focus-visible:outline-none",
                 )}
                 style={{ height: ROW_HEIGHT }}
               >
@@ -133,13 +133,11 @@ export function InvoiceTable({ invoices }: { invoices: InvoiceSummary[] }) {
                   <span className="block truncate font-medium text-ink">
                     {invoice.supplierName}
                   </span>
-                  <span className="tnum block font-mono text-xs text-ink-3">
+                  <span className="tnum block text-xs text-ink-3">
                     {cnpj(invoice.supplierCnpj)}
                   </span>
                 </td>
-                <td className="tnum px-3 font-mono text-[0.8125rem] whitespace-nowrap text-ink-2">
-                  {invoice.number}
-                </td>
+                <td className="tnum px-3 whitespace-nowrap text-ink-2">{invoice.number}</td>
                 <td className="tnum px-3 text-right font-medium whitespace-nowrap">
                   {money(invoice.totalCentavos)}
                 </td>

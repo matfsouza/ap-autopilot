@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { FunnelSimpleX } from "@/components/icons";
 import { useCallback } from "react";
 import { invoiceListQuery } from "@/api/queries";
 import type { InvoiceStatus } from "@/api/types";
+import { NoResultsArt } from "@/components/brand/empty-art";
 import { Button } from "@/components/button";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/skeleton";
@@ -58,9 +58,9 @@ export function InboxPage() {
             ))}
           </div>
         ) : count === 0 ? (
-          <div className="flex flex-col items-center rounded-lg border border-dashed border-rule-strong px-6 py-14 text-center">
-            <FunnelSimpleX size={22} aria-hidden className="text-ink-3" />
-            <p className="mt-3 font-medium">Nenhuma nota com esses filtros</p>
+          <div className="flex flex-col items-center rounded-lg border border-rule bg-sheet px-6 py-14 text-center">
+            <NoResultsArt />
+            <p className="mt-4 font-serif text-lg font-medium">Nenhuma nota com esses filtros</p>
             <p className="mt-1 max-w-sm text-ink-2">
               Busque pelo nome do fornecedor, pelo CNPJ (só números servem) ou pelo número da nota.
             </p>
