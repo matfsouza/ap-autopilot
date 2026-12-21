@@ -82,7 +82,7 @@ services:
 
   temporal-schema:
     <<: *hardened
-    image: temporalio/admin-tools:1.32.4
+    image: temporalio/admin-tools:1.33.0
     restart: "no"
     depends_on:
       postgres: { condition: service_healthy }
@@ -94,7 +94,7 @@ services:
 
   temporal:
     <<: *hardened
-    image: temporalio/server:1.32.4
+    image: temporalio/server:1.33.0
     depends_on:
       temporal-schema: { condition: service_completed_successfully }
     environment:
@@ -122,7 +122,7 @@ services:
 
   temporal-namespace:
     <<: *hardened
-    image: temporalio/admin-tools:1.32.4
+    image: temporalio/admin-tools:1.33.0
     restart: "no"
     depends_on:
       temporal: { condition: service_healthy }
@@ -302,7 +302,7 @@ services:
 
   tempo:
     <<: *hardened
-    image: grafana/tempo:2.10.11
+    image: grafana/tempo:3.1.2
     profiles: [observability]
     command: ["-config.file=/etc/tempo.yaml"]
     volumes:
@@ -335,7 +335,7 @@ services:
 
   grafana:
     <<: *hardened
-    image: grafana/grafana:13.3.3
+    image: grafana/grafana:13.4.0
     profiles: [observability]
     depends_on:
       db-ops: { condition: service_completed_successfully }
