@@ -49,7 +49,7 @@ export function AuditPage() {
         <ChainSeal result={verify.data} checking={verify.isPending} />
 
         {IS_DEMO ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-rule-strong px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-rule-strong bg-sheet/60 px-4 py-3 text-sm">
             <span className="text-ink-2">
               {tampered
                 ? brokenAt === undefined
@@ -71,7 +71,7 @@ export function AuditPage() {
           </div>
         ) : null}
 
-        <section className="overflow-hidden rounded-lg border border-rule bg-sheet shadow-sheet">
+        <section className="overflow-hidden rounded-lg border border-rule bg-sheet">
           <h2 className="border-b border-rule px-4 py-3 font-semibold">Eventos recentes</h2>
           {events.isPending ? (
             <div className="space-y-2 p-4">
@@ -88,11 +88,17 @@ export function AuditPage() {
                     key={event.seq}
                     className={cn(
                       "grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 px-4 py-2.5 sm:grid-cols-[3.5rem_minmax(0,1fr)_9rem_8rem]",
-                      broken && "bg-stamp-wash/60",
-                      event.seq === brokenAt && "border-l-2 border-l-stamp",
+                      broken && "bg-tag-red/40",
                     )}
                   >
-                    <span className="tnum font-mono text-xs text-ink-3">#{event.seq}</span>
+                    <span
+                      className={cn(
+                        "tnum text-xs",
+                        event.seq === brokenAt ? "font-semibold text-stamp" : "text-ink-3",
+                      )}
+                    >
+                      #{event.seq}
+                    </span>
                     <span className="min-w-0">
                       <span className="block truncate">{event.summary}</span>
                       <span className="block text-xs text-ink-3">

@@ -1,6 +1,7 @@
 import { Shield, ShieldWarning } from "@/components/icons";
 import { ShieldCheck } from "@/components/icons/shell";
 import type { AuditVerification } from "@/api/types";
+import { InkUnderline } from "@/components/stamp";
 import { cn } from "@/lib/cn";
 import { integer } from "@/lib/format";
 
@@ -18,26 +19,26 @@ export function ChainSeal({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex items-center gap-4 rounded-lg border p-4 transition-colors duration-300",
-        state === "valid" && "border-ok/30 bg-ok-wash",
-        state === "broken" && "border-stamp/30 bg-stamp-wash",
+        "flex items-center gap-4 rounded-lg border p-4 transition-colors duration-200",
+        state === "valid" && "border-transparent bg-tag-mint text-tag-mint-fg",
+        state === "broken" && "border-transparent bg-tag-red text-tag-red-fg",
         (state === "idle" || state === "checking") && "border-rule bg-sheet",
       )}
     >
       <span
         key={state}
         className={cn(
-          "seal grid size-12 shrink-0 place-items-center rounded-full",
-          state === "valid" && "seal-land bg-ok text-sheet",
-          state === "broken" && "seal-land bg-stamp text-sheet",
+          "seal grid size-11 shrink-0 place-items-center rounded-full",
+          state === "valid" && "seal-land bg-sheet/70 text-ok",
+          state === "broken" && "seal-land bg-sheet/70 text-stamp",
           state === "idle" && "bg-well text-ink-3",
           state === "checking" && "seal-spin bg-well text-ink-2",
         )}
       >
-        <Icon size={22} aria-hidden />
+        <Icon size={24} aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="font-semibold">
+        <p className="inline-flex flex-col font-semibold">
           {state === "valid"
             ? "Trilha íntegra"
             : state === "broken"
@@ -45,8 +46,9 @@ export function ChainSeal({
               : state === "checking"
                 ? "Recalculando os hashes…"
                 : "Trilha não verificada nesta sessão"}
+          {state === "valid" ? <InkUnderline className="-mt-0.5 text-tag-mint-dot" /> : null}
         </p>
-        <p className="text-sm text-ink-2">
+        <p className={cn("text-sm", state === "valid" || state === "broken" ? "" : "text-ink-2")}>
           {state === "valid"
             ? `${integer(result?.checkedEvents ?? 0)} eventos conferidos, cada hash bate com o anterior.`
             : state === "broken"
