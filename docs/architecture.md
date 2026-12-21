@@ -42,7 +42,7 @@ flowchart TB
 | Component            | Language              | Responsibility                                                                       |
 | -------------------- | --------------------- | ------------------------------------------------------------------------------------ |
 | `apps/web`           | TypeScript (Vite SPA) | Dashboard: inbox, review queue, approvals, reconciliation, metrics                   |
-| `services/api`       | TypeScript            | REST API, auth, tenancy, webhooks (email, Slack), starts workflows                   |
+| `services/api`       | TypeScript            | REST API, auth, tenancy, webhooks (email, Slack, payment provider), starts workflows |
 | `services/workflows` | TypeScript (Temporal) | Durable orchestration of the invoice lifecycle                                       |
 | `services/extractor` | Python (FastAPI)      | Turns documents into structured fields with per-field confidence                     |
 | `packages/domain`    | TypeScript            | Pure business rules: validators, matching, fraud checks. No I/O → trivially testable |

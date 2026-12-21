@@ -14,7 +14,14 @@
   <img src="docs/screenshots/audit-tampered.jpg" alt="Audit trail after an event was edited in the database: the hash check fails at that event" width="49%" />
 </p>
 
-**Status:** the full pipeline works end to end locally, from upload to reconciliation. The production stack is ready to deploy but not hosted yet. See the [roadmap](docs/roadmap.md) for what's next.
+**Status:** the full pipeline works end to end locally, from upload to payment to reconciliation. The production stack is ready to deploy but not hosted yet. See the [roadmap](docs/roadmap.md) for what's next.
+
+**What works today:**
+
+- Locally, end to end: upload, extraction, checks, approval, payment through the fake provider or the Stark Bank sandbox ([docs/payments.md](docs/payments.md)), then reconciliation with an OFX statement.
+- The live demo is a browser-only mock. Nothing behind it is hosted yet.
+- There is no self-service sign-up: companies and users come from the seed script.
+- The sandbox moves no real money, and the Stark Bank provider has so far been tested against recorded responses, not a live sandbox run.
 
 ---
 
@@ -66,14 +73,14 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 
 ## Where it stands
 
-| What                               | Today                                                                                                                        |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Unit and integration tests         | 550+ unit, 100+ integration against real Postgres and Temporal containers                                                    |
-| Domain rules coverage              | ~99% lines, CI fails below 95%                                                                                               |
-| Eval suites in CI                  | 34 scenarios (11 critical) for extraction and triage, all passing¹                                                           |
-| Real model (Gemini 3.5 Flash-Lite) | 83 of 83 answers correct on the extraction suite; 9 runs hit free-tier rate limits ([details](docs/evals.md#first-real-run)) |
-| Dashboard initial JS               | 110 KB gzip, CI fails above 120 KB                                                                                           |
-| Security scans                     | CodeQL, gitleaks, npm audit, pip-audit, Trivy on every PR; threat model in [docs/threat-model.md](docs/threat-model.md)      |
+| What                               | Today                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit, integration and e2e tests    | 620+ unit (plus 225 in the Python extractor), 137 integration against a real Postgres and Temporal's test server, 27 Playwright end-to-end |
+| Domain rules coverage              | ~99% lines, CI fails below 95%                                                                                                             |
+| Eval suites in CI                  | 34 scenarios (11 critical) for extraction and triage, all passing¹                                                                         |
+| Real model (Gemini 3.5 Flash-Lite) | 83 of 83 answers correct on the extraction suite; 9 runs hit free-tier rate limits ([details](docs/evals.md#first-real-run))               |
+| Dashboard initial JS               | 110 KB gzip, CI fails above 120 KB                                                                                                         |
+| Security scans                     | CodeQL, gitleaks, npm audit, pip-audit, Trivy on every PR; threat model in [docs/threat-model.md](docs/threat-model.md)                    |
 
 ## Targets
 
