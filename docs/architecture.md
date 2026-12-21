@@ -65,7 +65,9 @@ stateDiagram-v2
     PendingApproval --> Rejected
     AutoApproved --> Scheduled
     Approved --> Scheduled
-    Scheduled --> Paid
+    Scheduled --> Paid: provider confirms
+    Scheduled --> PaymentFailed: provider refuses
+    PaymentFailed --> Scheduled: approver sends it again
     Paid --> Reconciled
     Blocked --> [*]
     Rejected --> [*]
@@ -73,6 +75,8 @@ stateDiagram-v2
 ```
 
 Each transition is an **activity** inside one Temporal workflow per invoice (workflow id = invoice dedupe key). Temporal persists progress, so a crash mid-way resumes from the last completed step.
+
+On the due date the workflow sends the payment through a `PaymentProvider` (a fake one by default, or the Stark Bank sandbox; ADR 0011) and waits. A signed webhook wakes it early; otherwise it polls the provider with a growing interval. Only the provider's answer moves the invoice to `Paid` or `PaymentFailed`. See [payments.md](payments.md).
 
 ## 5. Core invariants
 
@@ -82,6 +86,7 @@ These are the promises the system must never break. Each one has dedicated tests
    - Dedupe key: NF-e `chave de acesso`, or `supplierCNPJ + normalized number + series + amount` for non-NF-e documents.
    - Workflow id = dedupe key, so Temporal itself refuses a second workflow for the same invoice.
    - Payment activity uses an idempotency key; retries cannot create a second payment.
+   - Each attempt sent to the provider carries one reference (`pay-<invoiceId>-<attempt>`), and the provider is asked for it before anything is created.
 2. **No one approves what they registered** (segregation of duties).
 3. **No approval above the approver's limit** (alçada).
 4. **Every state change writes an audit event**, and the audit log is hash-chained: `hash = sha256(prev_hash + event)`. Editing history breaks the chain and is detected by a verifier job.

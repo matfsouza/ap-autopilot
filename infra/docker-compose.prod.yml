@@ -31,6 +31,9 @@ x-app-env: &app-env
   OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
   SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN:-}
   SLACK_APPROVALS_CHANNEL: ${SLACK_APPROVALS_CHANNEL:-}
+  PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-fake}
+  STARKBANK_ENVIRONMENT: ${STARKBANK_ENVIRONMENT:-sandbox}
+  FAKE_PAYMENTS_WEBHOOK_SECRET: ${FAKE_PAYMENTS_WEBHOOK_SECRET:-}
 
 x-temporal-db: &temporal-db
   DB: postgres12
@@ -211,6 +214,9 @@ services:
     environment:
       <<: *app-env
       OTEL_SERVICE_NAME: ap-worker
+      # Only the worker sends payments, so only it holds the provider key.
+      STARKBANK_PROJECT_ID: ${STARKBANK_PROJECT_ID:-}
+      STARKBANK_PRIVATE_KEY: ${STARKBANK_PRIVATE_KEY:-}
     volumes:
       - blobs:/data/blobs
     tmpfs:

@@ -59,6 +59,7 @@ See [docs/architecture.md](docs/architecture.md) for the full design and [docs/a
 | Document extraction | Python · FastAPI · provider-agnostic LLM (Gemini, Ollama, Claude; ADR 0005)   |
 | Data                | PostgreSQL · Drizzle · row-level security per tenant                          |
 | Approvals           | Slack interactive messages                                                    |
+| Payments            | Fake provider by default · Stark Bank sandbox, webhooks verified (ADR 0011)   |
 | Infra               | Docker · Terraform · GitHub Actions · Oracle Cloud Always Free (AWS optional) |
 | Observability       | OpenTelemetry · Grafana                                                       |
 | AI quality gate     | [agent-eval-ci](https://github.com/matfsouza/agent-eval-ci)                   |

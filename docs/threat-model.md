@@ -2,7 +2,7 @@
 
 STRIDE over the data flows of AP Autopilot. Each threat names the control that exists today and the test that proves it. Where there is no control yet, it is listed under [residual risks](#residual-risks).
 
-Last reviewed: 2026-12. Review again when a new external integration, a new document type or a real payment rail is added.
+Last reviewed: 2026-12. Review again when a new external integration, a new document type or a production payment provider is added.
 
 ## What we protect
 
@@ -24,6 +24,7 @@ flowchart LR
       slack[Slack requests]
       ofx[Bank OFX files]
       llm[LLM output]
+      psp[Payment provider webhooks]
     end
     subgraph Trusted
       api[API]
@@ -34,6 +35,7 @@ flowchart LR
     supplier --> api
     ofx --> api
     slack --> api
+    psp --> api
     api --> extractor[Extractor]
     extractor --> llm
     llm --> extractor
@@ -93,11 +95,19 @@ Everything a supplier sends, everything an LLM returns and every inbound webhook
 
 ### 5. Payments
 
-| STRIDE | Threat                                     | Control                                                                                    | Test                                                                                                              |
-| ------ | ------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| T, R   | Activity retry pays the same invoice twice | Idempotency key `pay:<invoiceId>` plus a unique invoice id on `payments`                   | `activities.int.test.ts` ("schedules one payment however many times the activity runs"), `invariants.int.test.ts` |
-| T      | Paying a blocked or rejected invoice       | Payment is only reachable from `Approved` or `AutoApproved` in the state machine           | `invoice-lifecycle.int.test.ts` ("stops at block without scheduling anything")                                    |
-| T      | Float rounding moving centavos             | Money is an integer of centavos everywhere, including the database column types (ADR 0004) | `money.test.ts`, `invariants.int.test.ts` ("stores every money column as an integer type")                        |
+Payments go out through a `PaymentProvider` (ADR 0011): a fake one by default, or the Stark Bank sandbox. The provider's word is the only thing that marks an invoice paid.
+
+| STRIDE | Threat                                                       | Control                                                                                                                                                                                                                               | Test                                                                                                                                                                                                                |
+| ------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T, R   | Activity retry pays the same invoice twice                   | Idempotency key `pay:<invoiceId>` plus a unique invoice id on `payments`                                                                                                                                                              | `activities.int.test.ts` ("schedules one payment however many times the activity runs"), `invariants.int.test.ts`                                                                                                   |
+| T      | A retried or concurrent submit creates a second bank payment | The payment row is locked while it is sent; each attempt has one reference `pay-<invoiceId>-<attempt>`, sent as the transfer `externalId` and as a tag; before creating, the provider looks the reference up and adopts what it finds | `activities.int.test.ts` ("never sends the same payment twice"), `starkbank.test.ts` ("does not create anything when an earlier attempt already reached Stark Bank", "adopts the transfer a lost response created") |
+| T      | Paying a blocked or rejected invoice                         | Payment is only reachable from `Approved` or `AutoApproved` in the state machine                                                                                                                                                      | `invoice-lifecycle.int.test.ts` ("stops at block without scheduling anything")                                                                                                                                      |
+| T      | Float rounding moving centavos                               | Money is an integer of centavos everywhere, including the database column types (ADR 0004)                                                                                                                                            | `money.test.ts`, `invariants.int.test.ts` ("stores every money column as an integer type")                                                                                                                          |
+| S      | Forged webhook marks an invoice paid                         | Signature checked over the raw body (Stark Bank: ECDSA with its published public key; fake: HMAC with a secret), 401 otherwise. Even a valid event only wakes the workflow, which asks the provider for the status itself             | `starkbank.test.ts` ("refuses an event signed by anyone but Stark Bank", "refuses a body changed after it was signed"), `payments/routes.int.test.ts` ("answers 401")                                               |
+| S, T   | Replayed webhook                                             | Unique `(provider, provider_event_id)` on `payment_events`; a replay answers `duplicate` and changes nothing. Settling is idempotent anyway                                                                                           | `payments/routes.int.test.ts` ("does nothing the second time the same event arrives"), `invariants.int.test.ts` ("stores each provider event once")                                                                 |
+| D      | Lost webhook leaves a payment open forever                   | The workflow polls the provider with a doubling interval capped at six hours and never treats silence as failure                                                                                                                      | `invoice-lifecycle.int.test.ts` ("polls with a growing interval when the webhook never comes")                                                                                                                      |
+| E      | "Fail, change the bank account, resend" by one person        | Resending a failed payment follows approval rules: not the registrant, not whoever last changed the supplier's bank details, within the person's limit                                                                                | `approval.test.ts` (canRetryPayment), `activities.int.test.ts` ("keeps whoever changed the supplier's bank details from resending")                                                                                 |
+| I      | Payment provider key leaks                                   | The private key lives only in the worker's environment; the API verifies webhooks with Stark Bank's public key and never loads ours. Sandbox is the default; production must be set on purpose                                        | `fake.test.ts` ("builds a webhook-only Stark Bank provider when no key is given")                                                                                                                                   |
 
 ### 6. Audit
 
@@ -133,7 +143,8 @@ Known gaps, accepted for now and written down so nobody assumes otherwise.
 
 - **ICP-Brasil chain validation is out of scope.** `verifyNfeSignature` proves the XML was not changed after signing and returns the signer certificate. It does not build the chain to the ICP-Brasil roots, check revocation (CRL/OCSP) or confirm the certificate's CNPJ matches the issuer. An attacker with any self-made certificate can sign a fake NF-e that passes the integrity check. Mitigations today: an optional trust list of signer certificates, and the rule that a first invoice from a new supplier or a new bank account always needs a human. A SEFAZ status lookup is not implemented.
 - **Pix keys other than CNPJ** (e-mail, phone, EVP, CPF) cannot be tied to the supplier without a DICT lookup, which needs a PSP integration. They are reported as unknown and need a human.
-- **No real payment rail.** Payments are scheduled and recorded, not sent to a bank. When one is added, its credentials, callback signatures and reconciliation will need their own section here.
+- **Payments run against a sandbox, not a bank.** The Stark Bank provider is written against the sandbox and tested with recorded responses only. Before any production use it needs a live sandbox run, alerting on payments stuck in `processing`, and a review of the boleto path: Stark Bank boleto payments have no unique external id, so duplicate protection there is a tag lookup before and after creating, which two concurrent submits could race past. Temporal only runs one attempt of an activity at a time unless one times out, and the HTTP timeout is well below the activity timeout.
+- **Webhook events are not swept.** Stark Bank recommends a daily check for undelivered events; the workflow's polling covers the same gap per payment, but there is no sweep job.
 - **Prompt injection is mitigated, not solved.** A document can still bias a field the model reads. The defence is that every money and payee field is re-checked deterministically and confidence routes to a human; there is no eval yet that measures injection success rate across providers.
 - **Slack identity mapping.** A Slack user is linked to an AP user by the workspace; a compromised Slack account can approve within that user's limit. Slack's own MFA and the segregation-of-duties rules are the controls.
 - **Inbound e-mail** is planned but not built: SPF/DKIM/DMARC checks and sender allow lists are not implemented.
