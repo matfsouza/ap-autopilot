@@ -27,6 +27,8 @@
 
   body {
     min-height: 100dvh;
+    /* File names and access keys are one long word. */
+    overflow-wrap: break-word;
     font-size: 0.875rem;
     line-height: 1.5;
   }
@@ -144,5 +146,14 @@
     border-radius: 0.15em 0.3em 0.2em 0.35em;
     padding-inline: 0.08em;
     box-decoration-break: clone;
+  }
+}
+
+/* iOS zooms the page into any field with text under 16px and never zooms back. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]),
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
   }
 }

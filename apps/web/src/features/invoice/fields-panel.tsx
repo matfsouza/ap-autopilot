@@ -10,21 +10,23 @@ function ConfidenceBar({ value }: { value: number }) {
   const tone =
     value >= 0.9 ? "bg-tag-mint-dot" : value >= 0.75 ? "bg-tag-peach-dot" : "bg-tag-red-dot";
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex max-w-[6.5rem] min-w-0 flex-1 items-center gap-2 sm:flex-none">
       <span
         role="meter"
         aria-label="Confiança"
         aria-valuenow={Math.round(value * 100)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="block h-1.5 w-16 overflow-hidden rounded-full bg-well"
+        className="block h-1.5 w-16 min-w-3 shrink overflow-hidden rounded-full bg-well"
       >
         <span
           className={cn("confidence-fill block h-full origin-left rounded-full", tone)}
           style={{ transform: `scaleX(${value})` }}
         />
       </span>
-      <span className="tnum w-8 text-right text-xs text-ink-3">{Math.round(value * 100)}%</span>
+      <span className="tnum w-8 shrink-0 text-right text-xs text-ink-3">
+        {Math.round(value * 100)}%
+      </span>
     </span>
   );
 }
@@ -106,11 +108,14 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
 
   return (
     <section aria-labelledby="fields-title" className="rounded-lg border border-rule bg-sheet">
-      <div className="flex items-baseline justify-between border-b border-rule px-4 py-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-rule px-4 py-3">
         <h2 id="fields-title" className="font-semibold">
           Campos extraídos
         </h2>
-        <span className="text-xs text-ink-3">passe o mouse para ver no documento</span>
+        <span className="text-xs text-ink-3">
+          <span className="pointer-coarse:hidden">passe o mouse para ver no documento</span>
+          <span className="hidden pointer-coarse:inline">toque para ver no documento</span>
+        </span>
       </div>
       <dl className="divide-y divide-rule" onMouseLeave={() => onHighlight(null)}>
         {invoice.fields.map((field) => {
@@ -123,7 +128,7 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
               onFocus={() => onHighlight(field.name)}
               onBlur={() => onHighlight(null)}
               className={cn(
-                "grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-2.5 outline-none focus-visible:bg-pen-wash sm:grid-cols-[8.5rem_minmax(0,1fr)_auto]",
+                "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-x-3 gap-y-1 px-4 py-2.5 outline-none focus-visible:bg-pen-wash sm:grid-cols-[8.5rem_minmax(0,1fr)_auto]",
                 low && "bg-tag-red/40",
               )}
             >
@@ -135,7 +140,7 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
                   <span className="flex items-center gap-2">
                     <span
                       className={cn(
-                        "truncate",
+                        "min-w-0 wrap-break-word sm:truncate",
                         field.name === "linhaDigitavel" || field.name === "chaveAcesso"
                           ? "font-mono text-[0.8125rem]"
                           : "tnum font-medium",
@@ -149,7 +154,7 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
                         type="button"
                         onClick={() => setEditing(field.name)}
                         aria-label={`Corrigir ${fieldLabel(field.name)}`}
-                        className="grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors duration-100 hover:bg-well hover:text-ink"
+                        className="grid size-6 shrink-0 place-items-center pointer-coarse:size-9 rounded-md text-ink-3 transition-colors duration-100 hover:bg-well hover:text-ink"
                       >
                         <PencilSimple size={12} aria-hidden />
                       </button>
@@ -157,11 +162,11 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
                   </span>
                 )}
               </dd>
-              <dd className="col-start-2 flex items-center gap-3 sm:col-start-auto">
+              <dd className="col-start-2 flex min-w-0 items-center gap-2 sm:gap-3 sm:col-start-auto">
                 <ConfidenceBar value={field.confidence} />
                 <span
                   className={cn(
-                    "w-14 rounded-md px-1.5 py-0.5 text-center text-2xs font-medium",
+                    "w-14 shrink-0 rounded-md px-1.5 py-0.5 text-center text-2xs font-medium",
                     field.source === "human"
                       ? "bg-tag-sky text-tag-sky-fg"
                       : "bg-tag-gray text-tag-gray-fg",

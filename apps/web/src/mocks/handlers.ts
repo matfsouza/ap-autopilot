@@ -26,6 +26,9 @@ const latency = () => delay(120 + Math.round(Math.random() * 180));
 const money = (centavos: number) =>
   `R$ ${Math.trunc(centavos / 100).toLocaleString("pt-BR")},${String(centavos % 100).padStart(2, "0")}`;
 
+// MSW does not report a closed EventSource, so the last subscription is dropped by hand.
+let stopEvents: () => void = () => undefined;
+
 export const handlers = [
   http.post(`${API}/auth/login`, async ({ request }) => {
     await latency();
@@ -40,6 +43,7 @@ export const handlers = [
   }),
 
   http.post(`${API}/auth/logout`, () => {
+    stopEvents();
     sessionStorage.removeItem(SESSION_KEY);
     return new HttpResponse(null, { status: 204 });
   }),
@@ -268,10 +272,11 @@ export const handlers = [
 
   sse(`${API}/events`, ({ client }) => {
     client.send({ retry: 3000 });
-    const unsubscribe = db.subscribe((event) =>
+    stopEvents();
+    stopEvents = db.subscribe((event) =>
       client.send({ event: "invoice.updated", data: JSON.stringify(event) } as never),
     );
-    window.addEventListener("pagehide", () => unsubscribe(), { once: true });
+    window.addEventListener("pagehide", () => stopEvents(), { once: true });
   }),
 
   http.get(`${API}/reconciliations`, () => HttpResponse.json(db.reconciliations)),

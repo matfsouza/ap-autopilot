@@ -43,10 +43,23 @@ function Badge({ badge }: { badge: NavBadge | undefined }) {
   );
 }
 
+function LogoutButton() {
+  const navigate = useNavigate();
+  const logout = useLogout(() => navigate({ to: "/login" }));
+  return (
+    <button
+      type="button"
+      aria-label="Sair"
+      onClick={() => logout.mutate()}
+      className="press grid size-7 pointer-coarse:size-9 place-items-center rounded-md text-ink-3 transition-[background-color,color,scale] duration-100 hover:bg-well hover:text-ink"
+    >
+      <LogoutIcon size={16} aria-hidden />
+    </button>
+  );
+}
+
 function UserCard() {
   const me = useMe();
-  const logout = useLogout();
-  const navigate = useNavigate();
   const initials = me.name
     .split(" ")
     .map((part) => part[0])
@@ -73,16 +86,7 @@ function UserCard() {
           {me.role === "analyst" ? null : ` · até ${moneyShort(me.approvalLimitCentavos)}`}
         </p>
       </div>
-      <button
-        type="button"
-        aria-label="Sair"
-        onClick={() =>
-          logout.mutate(undefined, { onSettled: () => void navigate({ to: "/login" }) })
-        }
-        className="press grid size-7 place-items-center rounded-md text-ink-3 transition-[background-color,color,scale] duration-100 hover:bg-well hover:text-ink"
-      >
-        <LogoutIcon size={16} aria-hidden />
-      </button>
+      <LogoutButton />
     </div>
   );
 }
@@ -108,14 +112,14 @@ export function AppShell() {
           </Link>
           <ThemeToggle />
         </div>
-        <nav aria-label="Principal" className="flex-1 px-2 pt-1">
+        <nav aria-label="Principal" className="min-h-0 flex-1 overflow-y-auto px-2 pt-1">
           <ul className="space-y-px">
             {NAV.map(({ to, label, icon: Icon, exact }) => (
               <li key={to}>
                 <Link
                   to={to}
                   activeOptions={{ exact }}
-                  className="group flex h-8 items-center gap-2.5 rounded-md px-2 text-ink-2 transition-colors duration-100 hover:bg-well hover:text-ink data-[status=active]:bg-sheet data-[status=active]:font-medium data-[status=active]:text-ink data-[status=active]:shadow-[0_0_0_1px_var(--rule),0_1px_2px_hsl(var(--shadow-color)/0.05)]"
+                  className="group flex h-8 pointer-coarse:h-10 items-center gap-2.5 rounded-md px-2 text-ink-2 transition-colors duration-100 hover:bg-well hover:text-ink data-[status=active]:bg-sheet data-[status=active]:font-medium data-[status=active]:text-ink data-[status=active]:shadow-[0_0_0_1px_var(--rule),0_1px_2px_hsl(var(--shadow-color)/0.05)]"
                 >
                   <Icon
                     size={18}
@@ -142,10 +146,11 @@ export function AppShell() {
         <Link to="/" aria-label="AP Autopilot, visão geral">
           <Wordmark />
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <LiveIndicator compact />
           <ThemeToggle />
           <PreferencesButton placement="below" shortcuts />
+          <LogoutButton />
         </div>
       </header>
 

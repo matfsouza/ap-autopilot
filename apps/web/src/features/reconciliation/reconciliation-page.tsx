@@ -47,7 +47,7 @@ export function ReconciliationPage() {
         title="Conciliação"
         description="Envie o extrato do banco. Cada débito é casado com uma nota paga pelo valor exato e pela data."
       />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-4">
           <div
             onDragOver={(event) => {
@@ -64,7 +64,7 @@ export function ReconciliationPage() {
             <span className="grid size-9 place-items-center rounded-md bg-tag-yellow text-tag-yellow-fg">
               <UploadIcon size={18} aria-hidden />
             </span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-[1_1_min(14rem,65%)]">
               <p className="font-medium">Arraste o extrato OFX aqui</p>
               <p className="text-xs text-ink-3">
                 Todo banco brasileiro exporta OFX. Só os débitos entram na conciliação.

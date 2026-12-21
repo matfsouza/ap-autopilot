@@ -66,5 +66,5 @@ Each phase ends with something that works end-to-end and can be demoed. A phase 
 - [ ] Model cascade
 - [x] Cost tracking per invoice (LLM tokens and cost stored and shown on the dashboard)
 - [x] Public demo with seeded data ([GitHub Pages](https://matfsouza.github.io/ap-autopilot/), in the browser against a mocked API)
-- [ ] 60-second demo video
+- [x] Short demo video (34 seconds)
 - [x] Runbook (backups, restore, upgrades, rollback and troubleshooting in the [deploy guide](deploy.md))

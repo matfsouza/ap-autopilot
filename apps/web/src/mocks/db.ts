@@ -128,7 +128,7 @@ class DemoDatabase {
 
   subscribe(listener: Listener) {
     this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    return () => void this.listeners.delete(listener);
   }
 
   private record(invoice: MockInvoice, type: string, summary: string, actor = "sistema") {

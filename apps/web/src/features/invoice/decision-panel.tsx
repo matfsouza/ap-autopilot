@@ -132,12 +132,14 @@ export function DecisionPanel({ invoice, me }: { invoice: InvoiceDetail; me: Me 
 
   return (
     <section aria-labelledby="decision-title" className="rounded-lg border border-rule bg-sheet">
-      <div className="flex items-start justify-between gap-4 p-4">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-4 p-4">
+        <div className="min-w-0 flex-[1_1_12rem]">
           <h2 id="decision-title" className="font-semibold">
             Decisão
           </h2>
-          <p className={cn("mt-2 rounded-md px-3 py-2 text-sm", TONE[info.tone])}>{info.text}</p>
+          <p className={cn("mt-2 w-fit rounded-md px-3 py-2 text-sm", TONE[info.tone])}>
+            {info.text}
+          </p>
         </div>
         <div key={invoice.status} className="shrink-0 pt-1" aria-hidden>
           {stampFor(invoice)}
@@ -195,7 +197,7 @@ export function DecisionPanel({ invoice, me }: { invoice: InvoiceDetail; me: Me 
                   className="mt-1.5 w-full resize-none rounded-md bg-sheet px-3 py-2 shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-shadow duration-100 outline-none focus:shadow-[inset_0_0_0_1px_var(--focus),0_0_0_3px_var(--pen-wash)]"
                 />
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   type="submit"
                   variant={mode === "approve" ? "primary" : "danger"}

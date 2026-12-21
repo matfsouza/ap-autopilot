@@ -56,8 +56,8 @@ export function OverviewPage() {
           <Skeleton className="h-24 w-full" />
         )}
 
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-4">
             {metrics.data ? (
               <WeekChart days={metrics.data.last7Days} />
             ) : (

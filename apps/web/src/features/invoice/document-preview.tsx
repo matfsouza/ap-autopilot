@@ -31,7 +31,7 @@ function Box({ name, label, highlight, className, mono, children }: BoxProps) {
       </div>
       <div
         className={cn(
-          "mt-0.5 truncate text-[#16140f]",
+          "mt-0.5 wrap-break-word text-[#16140f] @[17rem]:truncate",
           mono ? "font-mono text-[0.75rem]" : "text-[0.8125rem] font-medium",
         )}
       >
@@ -93,7 +93,7 @@ export function DocumentPreview({
       <div className="bg-well p-3 sm:p-5">
         <div
           className={cn(
-            "doc-paper mx-auto max-w-[36rem] bg-[#fbfaf6] p-3 text-[#16140f] shadow-float",
+            "@container doc-paper mx-auto max-w-[36rem] bg-[#fbfaf6] p-3 text-[#16140f] shadow-float",
             invoice.source === "llm" && "doc-scan",
           )}
         >
@@ -120,22 +120,33 @@ export function DocumentPreview({
               </span>
             </div>
           </div>
-          <div className="grid grid-cols-[1fr_11rem] border-x border-b border-[#b9b3a6]">
-            <Box name="supplierName" label="Emitente" className="border-r" {...box}>
+          <div className="grid grid-cols-1 border-x @[17rem]:grid-cols-[1fr_11rem] border-b border-[#b9b3a6]">
+            <Box
+              name="supplierName"
+              label="Emitente"
+              className="border-b @[17rem]:border-r @[17rem]:border-b-0"
+              {...box}
+            >
               {field("supplierName")}
             </Box>
             <Box name="supplierCnpj" label="CNPJ" mono {...box}>
               {field("supplierCnpj")}
             </Box>
           </div>
-          <div className="grid grid-cols-3 border-x border-b border-[#b9b3a6]">
+          <div className="grid grid-cols-2 border-x @[17rem]:grid-cols-3 border-b border-[#b9b3a6]">
             <Box name="issueDate" label="Emissão" mono className="border-r" {...box}>
               {field("issueDate")}
             </Box>
-            <Box name="dueDate" label="Vencimento" mono className="border-r" {...box}>
+            <Box name="dueDate" label="Vencimento" mono className="@[17rem]:border-r" {...box}>
               {field("dueDate")}
             </Box>
-            <Box name="purchaseOrder" label="Pedido" mono {...box}>
+            <Box
+              name="purchaseOrder"
+              label="Pedido"
+              mono
+              className="col-span-2 border-t @[17rem]:col-span-1 @[17rem]:border-t-0"
+              {...box}
+            >
               {field("purchaseOrder")}
             </Box>
           </div>

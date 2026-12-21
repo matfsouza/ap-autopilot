@@ -54,7 +54,7 @@ export function Filters({ status, q, onStatus, onSearch }: FiltersProps) {
               aria-pressed={active}
               onClick={() => onStatus(option.value)}
               className={cn(
-                "press h-7 rounded-full px-3 text-[0.8125rem] transition-[background-color,color,scale] duration-100",
+                "press h-7 pointer-coarse:h-9 rounded-full px-3 text-[0.8125rem] transition-[background-color,color,scale] duration-100",
                 active
                   ? "bg-pen-fill font-medium text-pen-ink"
                   : "text-ink-2 shadow-[inset_0_0_0_1px_var(--rule-strong)] hover:bg-well hover:text-ink",
@@ -65,7 +65,7 @@ export function Filters({ status, q, onStatus, onSearch }: FiltersProps) {
           );
         })}
       </div>
-      <label className="relative ml-auto w-full sm:w-72">
+      <label className="relative ml-auto w-full lg:w-80">
         <span className="sr-only">Buscar por fornecedor, CNPJ ou número</span>
         <SearchIcon
           size={15}
@@ -79,9 +79,9 @@ export function Filters({ status, q, onStatus, onSearch }: FiltersProps) {
           maxLength={120}
           onChange={(event) => setText(event.target.value)}
           placeholder="Fornecedor, CNPJ ou nº da nota"
-          className="h-8 w-full rounded-md bg-sheet pr-9 pl-8 text-sm shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-shadow duration-100 outline-none focus:shadow-[inset_0_0_0_1px_var(--focus),0_0_0_3px_var(--pen-wash)]"
+          className="h-8 w-full rounded-md bg-sheet pr-9 pointer-coarse:h-10 pl-8 text-sm shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-shadow duration-100 outline-none focus:shadow-[inset_0_0_0_1px_var(--focus),0_0_0_3px_var(--pen-wash)]"
         />
-        <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">
+        <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 pointer-coarse:hidden">
           <Kbd>/</Kbd>
         </span>
       </label>

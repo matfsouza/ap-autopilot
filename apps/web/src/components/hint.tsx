@@ -35,14 +35,14 @@ export function Hint({
   return (
     <aside
       aria-label={label}
-      className="flex items-start gap-3 rounded-lg bg-tag-sky px-4 py-3 text-[0.8125rem] text-tag-sky-fg"
+      className="flex flex-wrap items-start gap-x-3 gap-y-1 rounded-lg bg-tag-sky px-4 py-3 text-[0.8125rem] text-tag-sky-fg"
     >
       <Info size={16} aria-hidden className="mt-0.5 shrink-0" />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-[1_1_min(16rem,80%)]">{children}</div>
       <button
         type="button"
         onClick={dismiss}
-        className="press -my-1 -mr-2 inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 font-medium transition-[background-color,scale] duration-100 hover:bg-[rgb(0_0_0/0.06)]"
+        className="press -my-1 -mr-2 ml-auto inline-flex h-7 pointer-coarse:-my-2 pointer-coarse:h-9 shrink-0 items-center gap-1 rounded-md px-2 font-medium transition-[background-color,scale] duration-100 hover:bg-[rgb(0_0_0/0.06)]"
       >
         <X size={12} aria-hidden />
         Entendi

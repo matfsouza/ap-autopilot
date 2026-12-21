@@ -44,8 +44,8 @@ export function ApprovalCard({ invoice, me, outcome, onDecided }: ApprovalCardPr
             {invoice.supplierName}
           </Link>
           <p className="tnum mt-0.5 text-xs text-ink-3">
-            {cnpj(invoice.supplierCnpj)} · NF {invoice.number} · recebida{" "}
-            {relative(invoice.receivedAt)}
+            {cnpj(invoice.supplierCnpj)} · NF {invoice.number} ·{" "}
+            <span className="whitespace-nowrap">recebida {relative(invoice.receivedAt)}</span>
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="font-serif text-xl font-medium">{money(invoice.totalCentavos)}</span>
