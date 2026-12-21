@@ -12,6 +12,7 @@ export const InvoiceStatusSchema = z
     "approved",
     "rejected",
     "scheduled",
+    "payment_failed",
     "paid",
     "reconciled",
   ])
@@ -77,8 +78,14 @@ export const InvoiceDetailSchema = InvoiceSummarySchema.extend({
   payment: z
     .object({
       scheduledFor: IsoDate,
-      status: z.enum(["scheduled", "paid"]),
+      status: z.enum(["scheduled", "processing", "paid", "failed"]),
       paidAt: z.iso.datetime().nullable(),
+      method: z.enum(["boleto", "pix", "ted"]).nullable(),
+      provider: z.string().nullable(),
+      providerPaymentId: z.string().nullable(),
+      attempt: z.number().int().positive(),
+      failedAt: z.iso.datetime().nullable(),
+      failureReason: z.string().nullable(),
     })
     .nullable(),
   timeline: z.array(z.object({ at: z.iso.datetime(), type: z.string(), summary: z.string() })),

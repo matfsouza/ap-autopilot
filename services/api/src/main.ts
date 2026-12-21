@@ -4,6 +4,7 @@ import { buildApp } from "./app.js";
 import { LocalBlobStore } from "@ap/blobs";
 import { loadConfig } from "./config.js";
 import { TemporalInvoiceGateway } from "@ap/workflows/client";
+import { paymentProviderFor } from "@ap/workflows";
 
 const config = loadConfig();
 const db = createDb(config.databaseUrl, { applicationName: "ap-api" });
@@ -19,6 +20,7 @@ const app = await buildApp({
   db,
   blobs: new LocalBlobStore(config.blobDir),
   workflows,
+  payments: paymentProviderFor(config.payments),
   now: () => new Date(),
   readiness: [
     { name: "database", check: async () => void (await db.db.execute(sql`select 1`)) },

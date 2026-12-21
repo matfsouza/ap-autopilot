@@ -201,6 +201,12 @@ export async function getInvoiceDetail(tx: Tx, id: string): Promise<InvoiceDetai
           scheduledFor: payment.scheduledFor,
           status: payment.status,
           paidAt: payment.paidAt?.toISOString() ?? null,
+          method: payment.method,
+          provider: payment.provider,
+          providerPaymentId: payment.providerPaymentId,
+          attempt: payment.attempt,
+          failedAt: payment.failedAt?.toISOString() ?? null,
+          failureReason: payment.failureReason,
         }
       : null,
     timeline: timeline.map((t) => ({
