@@ -48,8 +48,9 @@ export function fakeProviderRef(seed: number, attempt = 1) {
   return `fake_${a}${b}`.slice(0, 25);
 }
 
-export function paymentMethodFor(source: InvoiceDetail["source"], seed: number): Payment["method"] {
-  if (source === "llm") return "boleto";
+/** Same rule as the worker: a boleto is paid by its linha digitável, otherwise a transfer. */
+export function paymentMethodFor(linhaDigitavel: string | null, seed: number): Payment["method"] {
+  if (linhaDigitavel) return "boleto";
   return seed % 2 === 0 ? "pix" : "ted";
 }
 
@@ -390,7 +391,7 @@ export function buildInvoice({
 
   const paid = stageIndex >= STAGES.indexOf("paid");
   const failed = status === "payment_failed";
-  const scheduledFor = isoDate(Math.max(dueMs - DAY, receivedMs + DAY));
+  const scheduledFor = isoDate(Math.max(dueMs, receivedMs + DAY));
   const settledAt = iso(Math.min(now - HOUR, Date.parse(`${scheduledFor}T13:00:00Z`)));
   const sent = paid || failed;
   const payment: Payment | null =
@@ -399,7 +400,8 @@ export function buildInvoice({
           scheduledFor,
           status: paid ? "paid" : failed ? "failed" : "scheduled",
           paidAt: paid ? settledAt : null,
-          method: sent ? paymentMethodFor(source as InvoiceDetail["source"], sequence) : null,
+          // Every seeded invoice carries a boleto, so the worker would pay it by its linha digitável.
+          method: sent ? "boleto" : null,
           provider: sent ? "fake" : null,
           providerPaymentId: sent ? fakeProviderRef(sequence) : null,
           attempt: 1,

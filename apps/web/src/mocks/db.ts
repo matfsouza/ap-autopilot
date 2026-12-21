@@ -242,9 +242,7 @@ class DemoDatabase {
       case "auto_approved":
       case "approved": {
         const due = Date.parse(`${invoice.dueDate ?? ""}T12:00:00Z`);
-        const scheduledFor = new Date(Math.max(Date.now() + DAY, due - DAY))
-          .toISOString()
-          .slice(0, 10);
+        const scheduledFor = new Date(Math.max(Date.now(), due)).toISOString().slice(0, 10);
         invoice.payment = {
           scheduledFor,
           status: "scheduled",
@@ -285,7 +283,7 @@ class DemoDatabase {
     if (!payment) return false;
     const seed = Number(invoice.id.replace(/\D/g, "")) || 1;
     if (payment.status === "scheduled") {
-      const method = paymentMethodFor(invoice.source, seed);
+      const method = paymentMethodFor(invoice.linhaDigitavel, seed);
       invoice.payment = {
         ...payment,
         status: "processing",
