@@ -59,11 +59,11 @@ function headline(invoice: InvoiceDetail): {
 }
 
 const TONE = {
-  stamp: "border-stamp/30 bg-stamp-wash text-stamp",
-  warn: "border-warn/30 bg-warn-wash text-warn",
-  pen: "border-pen/25 bg-pen-wash text-pen",
-  ok: "border-ok/25 bg-ok-wash text-ok",
-  neutral: "border-rule bg-well text-ink-2",
+  stamp: "border-transparent bg-tag-red text-tag-red-fg",
+  warn: "border-transparent bg-tag-peach text-tag-peach-fg",
+  pen: "border-transparent bg-tag-yellow text-tag-yellow-fg",
+  ok: "border-transparent bg-tag-mint text-tag-mint-fg",
+  neutral: "border-transparent bg-tag-gray text-tag-gray-fg",
 };
 
 function approvalBlocker(invoice: InvoiceDetail, me: Me): string | null {

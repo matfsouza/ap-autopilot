@@ -62,7 +62,7 @@ function EditForm({
         type="submit"
         aria-label="Salvar correção"
         disabled={correct.isPending || !value.trim()}
-        className="grid size-7 place-items-center rounded bg-pen text-pen-ink disabled:opacity-50"
+        className="grid size-7 place-items-center rounded bg-pen-fill text-pen-ink disabled:opacity-50"
       >
         <Check size={14} aria-hidden />
       </button>
@@ -164,7 +164,7 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
                 <span
                   className={cn(
                     "w-12 rounded px-1.5 py-0.5 text-center text-[0.625rem] font-semibold tracking-[0.04em] uppercase",
-                    field.source === "human" ? "bg-pen-wash text-pen" : "bg-well text-ink-2",
+                    field.source === "human" ? "bg-tag-sky text-tag-sky-fg" : "bg-well text-ink-2",
                   )}
                 >
                   {SOURCE_LABEL[field.source]}

@@ -21,7 +21,7 @@ function useBadges(): Partial<Record<string, number>> {
 function Badge({ count }: { count: number | undefined }) {
   if (!count) return null;
   return (
-    <span className="tnum ml-auto rounded-full bg-sheet px-1.5 text-2xs font-semibold text-ink-2 ring-1 ring-rule group-data-[status=active]:bg-pen group-data-[status=active]:text-pen-ink group-data-[status=active]:ring-0">
+    <span className="tnum ml-auto rounded-full bg-sheet px-1.5 text-2xs font-semibold text-ink-2 ring-1 ring-rule group-data-[status=active]:bg-pen-fill group-data-[status=active]:text-pen-ink group-data-[status=active]:ring-0">
       {count}
     </span>
   );
@@ -41,7 +41,7 @@ function UserCard() {
     <div className="flex items-center gap-2.5 rounded-lg p-2">
       <span
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-pen-wash text-xs font-semibold text-pen"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-tag-sky text-xs font-semibold text-tag-sky-fg"
       >
         {initials}
       </span>
@@ -74,7 +74,7 @@ export function AppShell() {
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <a
         href="#main"
-        className="sr-only z-50 rounded-md bg-pen px-3 py-2 text-pen-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-md bg-pen-fill px-3 py-2 text-pen-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Pular para o conteúdo
       </a>
