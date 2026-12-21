@@ -145,6 +145,27 @@ export const handlers = [
     return HttpResponse.json(toSummary(invoice));
   }),
 
+  http.post(`${API}/invoices/:id/payment/retry`, async ({ params }) => {
+    await latency();
+    const me = currentUser();
+    const invoice = db.find(String(params.id));
+    if (!me) return problem(401, "Sessão expirada");
+    if (!invoice) return problem(404, "Nota não encontrada");
+    if (me.role === "analyst")
+      return problem(403, "Sem permissão", "Quem manda o pagamento de novo é gestão ou diretoria.");
+    if (invoice.status !== "payment_failed")
+      return problem(409, "Nada a reenviar", "O pagamento desta nota não falhou.");
+    if (invoice.totalCentavos > me.approvalLimitCentavos) {
+      return problem(
+        403,
+        "Fora da sua alçada",
+        `Seu limite é ${money(me.approvalLimitCentavos)}. Encaminhe para a diretoria.`,
+      );
+    }
+    db.retryPayment(invoice, me);
+    return HttpResponse.json({ id: invoice.id, status: invoice.status });
+  }),
+
   http.post(`${API}/invoices/:id/reject`, async ({ params, request }) => {
     await latency();
     const me = currentUser();
