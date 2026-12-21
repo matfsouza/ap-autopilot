@@ -5,9 +5,9 @@ const W = 640;
 const H = 200;
 const PAD = { top: 22, bottom: 34, left: 8, right: 8 };
 const LEGEND = [
-  { label: "Aprovadas", color: "var(--ok)" },
-  { label: "Bloqueadas", color: "var(--stamp)" },
-  { label: "Demais", color: "var(--rule-strong)" },
+  { label: "Aprovadas", color: "var(--tag-mint-dot)" },
+  { label: "Bloqueadas", color: "var(--tag-red-dot)" },
+  { label: "Demais", color: "var(--tag-gray)" },
 ];
 
 function niceMax(value: number) {
@@ -24,7 +24,7 @@ export function WeekChart({ days }: { days: DayMetrics[] }) {
   const ticks = [0, max / 2, max];
 
   return (
-    <figure className="rounded-lg border border-rule bg-sheet p-4 shadow-sheet">
+    <figure className="rounded-lg border border-rule bg-sheet p-4">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-3">
         <span className="font-semibold">Últimos 7 dias</span>
         <span className="flex gap-4 text-xs text-ink-3">
@@ -75,23 +75,23 @@ export function WeekChart({ days }: { days: DayMetrics[] }) {
                 y={base - approvedH}
                 width={barW}
                 height={approvedH}
-                fill="var(--ok)"
-                rx={2}
+                fill="var(--tag-mint-dot)"
+                rx={3}
               />
               <rect
                 x={x}
                 y={base - approvedH - blockedH}
                 width={barW}
                 height={blockedH}
-                fill="var(--stamp)"
+                fill="var(--tag-red-dot)"
               />
               <rect
                 x={x}
                 y={base - approvedH - blockedH - restH}
                 width={barW}
                 height={restH}
-                fill="var(--rule-strong)"
-                rx={2}
+                fill="var(--tag-gray)"
+                rx={3}
               />
               <text
                 x={x + barW / 2}

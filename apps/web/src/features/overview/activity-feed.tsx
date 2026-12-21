@@ -28,10 +28,7 @@ export function ActivityFeed({ invoices }: { invoices: InvoiceSummary[] }) {
     .slice(0, VISIBLE);
 
   return (
-    <section
-      aria-labelledby="feed-title"
-      className="rounded-lg border border-rule bg-sheet shadow-sheet"
-    >
+    <section aria-labelledby="feed-title" className="rounded-lg border border-rule bg-sheet">
       <div className="flex items-center justify-between border-b border-rule px-4 py-3">
         <h2 id="feed-title" className="font-semibold">
           Atividade
@@ -46,9 +43,9 @@ export function ActivityFeed({ invoices }: { invoices: InvoiceSummary[] }) {
               <Link
                 to="/notas/$invoiceId"
                 params={{ invoiceId: row.id }}
-                className="grid grid-cols-[4.25rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-well"
+                className="grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors duration-100 hover:bg-well"
               >
-                <time dateTime={row.at} className="tnum font-mono text-xs text-ink-3">
+                <time dateTime={row.at} className="tnum text-xs text-ink-3">
                   {time(row.at)}
                 </time>
                 <span className="min-w-0">
