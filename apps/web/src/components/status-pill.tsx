@@ -1,43 +1,53 @@
 import type { InvoiceStatus } from "@/api/types";
 import { cn } from "@/lib/cn";
 
-type Tone = "neutral" | "info" | "warn" | "stamp" | "ok" | "pen";
+export type Tag = "gray" | "peach" | "yellow" | "mint" | "sky" | "lilac" | "red";
 
-export const STATUS: Record<InvoiceStatus, { label: string; tone: Tone }> = {
-  received: { label: "Recebida", tone: "neutral" },
-  extracted: { label: "Extraída", tone: "neutral" },
-  needs_review: { label: "Em revisão", tone: "warn" },
-  validated: { label: "Validada", tone: "info" },
-  blocked: { label: "Bloqueada", tone: "stamp" },
-  auto_approved: { label: "Aprovada auto.", tone: "ok" },
-  pending_approval: { label: "Aguardando aprovação", tone: "pen" },
-  approved: { label: "Aprovada", tone: "ok" },
-  rejected: { label: "Rejeitada", tone: "stamp" },
-  scheduled: { label: "Agendada", tone: "info" },
-  paid: { label: "Paga", tone: "ok" },
-  reconciled: { label: "Conciliada", tone: "ok" },
+export const STATUS: Record<InvoiceStatus, { label: string; tag: Tag }> = {
+  received: { label: "Recebida", tag: "gray" },
+  extracted: { label: "Extraída", tag: "gray" },
+  needs_review: { label: "Em revisão", tag: "peach" },
+  validated: { label: "Validada", tag: "lilac" },
+  blocked: { label: "Bloqueada", tag: "red" },
+  auto_approved: { label: "Aprovada auto.", tag: "mint" },
+  pending_approval: { label: "Aguardando aprovação", tag: "yellow" },
+  approved: { label: "Aprovada", tag: "mint" },
+  rejected: { label: "Rejeitada", tag: "red" },
+  scheduled: { label: "Agendada", tag: "sky" },
+  paid: { label: "Paga", tag: "mint" },
+  reconciled: { label: "Conciliada", tag: "gray" },
 };
 
-const tones: Record<Tone, string> = {
-  neutral: "bg-tag-gray text-tag-gray-fg",
-  info: "bg-tag-sky text-tag-sky-fg",
-  warn: "bg-tag-peach text-tag-peach-fg",
-  stamp: "bg-tag-red text-tag-red-fg",
-  ok: "bg-tag-mint text-tag-mint-fg",
-  pen: "bg-tag-yellow text-tag-yellow-fg",
+export const TAG_FILL: Record<Tag, string> = {
+  gray: "bg-tag-gray text-tag-gray-fg",
+  peach: "bg-tag-peach text-tag-peach-fg",
+  yellow: "bg-tag-yellow text-tag-yellow-fg",
+  mint: "bg-tag-mint text-tag-mint-fg",
+  sky: "bg-tag-sky text-tag-sky-fg",
+  lilac: "bg-tag-lilac text-tag-lilac-fg",
+  red: "bg-tag-red text-tag-red-fg",
+};
+
+export const TAG_DOT: Record<Tag, string> = {
+  gray: "var(--tag-gray-dot)",
+  peach: "var(--tag-peach-dot)",
+  yellow: "var(--tag-yellow-dot)",
+  mint: "var(--tag-mint-dot)",
+  sky: "var(--tag-sky-dot)",
+  lilac: "var(--tag-lilac-dot)",
+  red: "var(--tag-red-dot)",
 };
 
 export function StatusPill({ status, className }: { status: InvoiceStatus; className?: string }) {
-  const { label, tone } = STATUS[status];
+  const { label, tag } = STATUS[status];
   return (
     <span
       className={cn(
-        "status-pill inline-flex h-5 items-center gap-1.5 rounded-full pr-2 pl-1.5 text-xs font-medium whitespace-nowrap",
-        tones[tone],
+        "status-pill inline-flex h-5 items-center rounded-md px-1.5 text-xs font-medium whitespace-nowrap",
+        TAG_FILL[tag],
         className,
       )}
     >
-      <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {label}
     </span>
   );
