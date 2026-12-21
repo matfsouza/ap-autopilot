@@ -76,6 +76,18 @@ test("invoice page has no serious accessibility violations", async ({ page }) =>
 });
 
 for (const scheme of ["light", "dark"] as const) {
+  test(`failed payment (${scheme}) has no serious accessibility violations`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await loginAs(page, "Bruno");
+    await page.getByRole("link", { name: /Notas/ }).first().click();
+    await page.getByRole("button", { name: "Pagamento falhou", exact: true }).click();
+    await page.locator("tbody tr[data-index]").first().click();
+    await expect(page.getByRole("heading", { name: "Pagamento" })).toBeVisible();
+    await audit(page);
+  });
+}
+
+for (const scheme of ["light", "dark"] as const) {
   test(`preferences panel (${scheme}) has no serious accessibility violations`, async ({
     page,
   }) => {
