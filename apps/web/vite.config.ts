@@ -88,6 +88,15 @@ export function createViteConfig(mode: string): UserConfig {
         "@ap/domain/money": fromHere("../../packages/domain/src/money.ts"),
         "@ap/domain/cnpj": fromHere("../../packages/domain/src/cnpj.ts"),
         "@ap/domain/check-result": fromHere("../../packages/domain/src/check-result.ts"),
+        // Loaded only when the demo reads an uploaded NF-e, so they stay out of the first load.
+        "@ap/domain/nfe": fromHere("../../packages/domain/src/nfe.ts"),
+        "@ap/domain/checks": fromHere("../../packages/domain/src/checks.ts"),
+        "@ap/domain/decision": fromHere("../../packages/domain/src/decision.ts"),
+        "@ap/domain/chave-acesso": fromHere("../../packages/domain/src/chave-acesso.ts"),
+        "@ap/domain/dedupe": fromHere("../../packages/domain/src/dedupe.ts"),
+        "@ap/domain/decimal": fromHere("../../packages/domain/src/decimal.ts"),
+        "@ap/domain/calendar": fromHere("../../packages/domain/src/calendar.ts"),
+        "@ap/domain/boleto": fromHere("../../packages/domain/src/boleto.ts"),
       },
     },
     build: {

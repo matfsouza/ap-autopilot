@@ -19,7 +19,9 @@ export function ChecksPanel({ checks }: { checks: Check[] }) {
   const sorted = [...checks].sort(
     (a, b) => Number(a.passed) - Number(b.passed) || ORDER[a.severity] - ORDER[b.severity],
   );
-  const failed = checks.filter((check) => !check.passed).length;
+  // A check the system could not run here (severity info) is neither ok nor a problem.
+  const applicable = checks.filter((check) => check.passed || check.severity !== "info");
+  const failed = applicable.filter((check) => !check.passed).length;
   return (
     <section aria-labelledby="checks-title" className="rounded-lg border border-rule bg-sheet">
       <div className="flex items-baseline justify-between border-b border-rule px-4 py-3">
@@ -27,7 +29,7 @@ export function ChecksPanel({ checks }: { checks: Check[] }) {
           Checagens
         </h2>
         <span className="tnum text-xs text-ink-3">
-          {checks.length - failed} de {checks.length} ok
+          {applicable.length - failed} de {applicable.length} ok
         </span>
       </div>
       {checks.length === 0 ? (
@@ -40,7 +42,13 @@ export function ChecksPanel({ checks }: { checks: Check[] }) {
               <span className="min-w-0">
                 <span className={cn("block font-medium", check.passed ? "text-ink" : "text-ink")}>
                   {checkLabel(check.code)}
-                  <span className="sr-only">{check.passed ? ": ok" : ": falhou"}</span>
+                  <span className="sr-only">
+                    {check.passed
+                      ? ": ok"
+                      : check.severity === "info"
+                        ? ": não se aplica"
+                        : ": falhou"}
+                  </span>
                 </span>
                 <span className={cn("block text-xs", check.passed ? "text-ink-3" : "text-ink-2")}>
                   {check.reason}

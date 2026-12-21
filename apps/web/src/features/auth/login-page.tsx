@@ -100,7 +100,9 @@ export function LoginPage() {
                 ))}
               </ul>
               <p className="mt-4 text-xs text-ink-3">
-                Dados fictícios. Tudo roda no seu navegador, nada sai daqui.
+                Demo com dados fictícios: tudo roda no seu navegador, fica só nesta aba e nenhum
+                dinheiro se move. O XML da NF-e e o DANFE em PDF com texto são lidos de verdade; ler
+                foto pede uma IA paga, que roda à parte no sistema completo, e aqui é simulado.
               </p>
             </section>
           ) : (

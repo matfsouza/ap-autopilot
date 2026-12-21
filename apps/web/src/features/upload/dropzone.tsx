@@ -1,15 +1,23 @@
 import { Link } from "@tanstack/react-router";
 import { CheckCircleIcon, UploadIcon } from "@/components/brand/icons";
-import { WarningCircle, X } from "@/components/icons";
+import { DownloadSimple, WarningCircle, X } from "@/components/icons";
 import { useRef, useState, type DragEvent } from "react";
+import { Button } from "@/components/button";
 import { cn } from "@/lib/cn";
-import { ACCEPT, useUploads, type UploadItem } from "./upload";
+import { IS_DEMO } from "@/lib/env";
+import { ACCEPT, downloadSampleNfe, demoReading, useUploads, type UploadItem } from "./upload";
 
 function sizeLabel(bytes: number) {
   return bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
     : `${(bytes / 1024 / 1024).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
 }
+
+const DEMO_RECEIVED = {
+  xml: "Recebida. A leitura começa em instantes.",
+  pdf: "Recebida. Se o PDF tiver texto, a chave de acesso é lida de verdade.",
+  simulated: "Recebida. Na demo, a leitura de foto é simulada.",
+};
 
 function UploadRow({ item, onDismiss }: { item: UploadItem; onDismiss: () => void }) {
   const { state } = item;
@@ -42,7 +50,9 @@ function UploadRow({ item, onDismiss }: { item: UploadItem; onDismiss: () => voi
         ) : (
           <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ok">
             <CheckCircleIcon size={13} aria-hidden />
-            Recebida. A leitura começa em instantes.{" "}
+            {IS_DEMO
+              ? DEMO_RECEIVED[demoReading(item.name)]
+              : "Recebida. A leitura começa em instantes."}{" "}
             <Link
               to="/notas/$invoiceId"
               params={{ invoiceId: state.result.id }}
@@ -104,7 +114,9 @@ export function Dropzone() {
         <div className="min-w-0 flex-1">
           <p className="font-medium">Arraste XML, PDF ou fotos de boletos para cá</p>
           <p className="text-xs text-ink-3">
-            Até 10 MB por arquivo. XML de NF-e é lido na hora; PDF e imagem passam pelo modelo.
+            {IS_DEMO
+              ? "Até 10 MB por arquivo. O XML da NF-e e o DANFE em PDF com texto são lidos de verdade, aqui no navegador. Foto e PDF escaneado têm a leitura simulada."
+              : "Até 10 MB por arquivo. XML de NF-e é lido na hora; PDF e imagem passam pelo modelo."}
           </p>
         </div>
         <button
@@ -128,6 +140,25 @@ export function Dropzone() {
           }}
         />
       </div>
+      {IS_DEMO ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-ink-2">
+          <p>
+            <span className="font-medium text-ink">Como testar:</span> baixe um XML de exemplo,
+            envie aqui e acompanhe a nota passar pelas checagens até o pagamento. Serve também o XML
+            de uma nota sua.
+          </p>
+          <span className="flex gap-1">
+            <Button variant="ghost" size="sm" onClick={() => void downloadSampleNfe()}>
+              <DownloadSimple size={14} aria-hidden />
+              Baixar XML de exemplo
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => void downloadSampleNfe("novo")}>
+              <DownloadSimple size={14} aria-hidden />
+              De um fornecedor novo
+            </Button>
+          </span>
+        </div>
+      ) : null}
       {items.length ? (
         <ul
           aria-live="polite"

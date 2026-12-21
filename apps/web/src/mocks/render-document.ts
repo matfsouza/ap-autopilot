@@ -25,7 +25,7 @@ export function renderDocument(invoice: MockInvoice): string {
     .map(
       (item, index) => `
   <text x="26" y="${372 + index * 20}" font-size="11">${escape(item.description)}</text>
-  <text x="380" y="${372 + index * 20}" font-size="11" text-anchor="end">${item.quantity}</text>
+  <text x="380" y="${372 + index * 20}" font-size="11" text-anchor="end">${item.quantity.toLocaleString("pt-BR")}</text>
   <text x="470" y="${372 + index * 20}" font-size="11" text-anchor="end">${money(item.unitPriceCentavos)}</text>
   <text x="574" y="${372 + index * 20}" font-size="11" text-anchor="end">${money(item.totalCentavos)}</text>`,
     )
@@ -41,7 +41,7 @@ export function renderDocument(invoice: MockInvoice): string {
   ${box(210, 110, 210, 44, "VENCIMENTO", br(invoice.dueDate))}
   ${box(420, 110, 160, 44, "PEDIDO", invoice.purchaseOrder?.number ?? "—")}
   ${box(20, 154, 560, 44, "CHAVE DE ACESSO", invoice.chaveAcesso ?? "Documento sem chave (PDF)", 11)}
-  ${box(20, 198, 560, 44, "LINHA DIGITÁVEL DO BOLETO", invoice.linhaDigitavel, 11)}
+  ${box(20, 198, 560, 44, "LINHA DIGITÁVEL DO BOLETO", invoice.linhaDigitavel || "Sem boleto no documento", 11)}
   ${box(20, 242, 560, 52, "VALOR TOTAL DA NOTA", `R$ ${money(invoice.totalCentavos)}`, 18)}
   <text x="26" y="344" font-size="8" font-weight="700" fill="#555">DESCRIÇÃO DOS PRODUTOS / SERVIÇOS</text>
   <line x1="20" y1="352" x2="580" y2="352" stroke="#9a968c"/>

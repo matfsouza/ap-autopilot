@@ -136,7 +136,7 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
                     <span
                       className={cn(
                         "truncate",
-                        field.name === "linhaDigitavel"
+                        field.name === "linhaDigitavel" || field.name === "chaveAcesso"
                           ? "font-mono text-[0.8125rem]"
                           : "tnum font-medium",
                       )}

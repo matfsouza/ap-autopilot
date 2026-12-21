@@ -23,7 +23,9 @@ export type Scenario =
   | "over_po"
   | "low_confidence"
   | "new_supplier"
-  | "bank_changed";
+  | "bank_changed"
+  /** Read from a file a visitor uploaded, checked by the domain rules. */
+  | "uploaded";
 
 export interface MockInvoice extends InvoiceDetail {
   scenario: Scenario;
@@ -32,6 +34,11 @@ export interface MockInvoice extends InvoiceDetail {
   chaveAcesso: string | null;
   fileName: string;
   uploadedBy: string;
+  /** How an uploaded file was read: for real in the browser, or simulated. */
+  reading?: "nfe_xml" | "danfe_text" | "simulated";
+  readingNote?: string;
+  /** Payment method the document asks for (NF-e pag/tPag), when the demo can honour it. */
+  preferredMethod?: Payment["method"];
 }
 
 /** Same rule as the fake payment provider: these attempts come back refused. */

@@ -5,7 +5,7 @@ import { failed, passed, type CheckResult } from "./check-result.js";
 import { isValidCnpj, normalizeCnpj } from "./cnpj.js";
 import { centavos, formatBRL, type Centavos } from "./money.js";
 import type { ThreeWayMatchResult } from "./matching.js";
-import type { NfeSignatureResult } from "./nfe-signature.js";
+import type { NfeSignatureResult } from "./nfe-signature-result.js";
 import { pixKeyBelongsTo } from "./pix.js";
 
 export * from "./check-result.js";

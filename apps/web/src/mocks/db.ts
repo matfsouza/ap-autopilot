@@ -58,6 +58,9 @@ export function toDetail(invoice: MockInvoice): InvoiceDetail {
   delete detail.scenario;
   delete detail.supplierId;
   delete detail.uploadedBy;
+  delete detail.reading;
+  delete detail.preferredMethod;
+  delete detail.readingNote;
   return detail as InvoiceDetail;
 }
 
@@ -67,6 +70,21 @@ const DECISION_STATUS = {
   auto_approve: "auto_approved",
   pending_approval: "pending_approval",
 } as const satisfies Record<string, InvoiceStatus>;
+
+function extractedSummary(invoice: MockInvoice): string {
+  switch (invoice.reading) {
+    case "nfe_xml":
+      return `Campos lidos do XML ${invoice.fileName}: ${invoice.items.length} ${invoice.items.length === 1 ? "item" : "itens"}, total e vencimento`;
+    case "danfe_text":
+      return `Chave de acesso e valores lidos do texto do PDF ${invoice.fileName}`;
+    case "simulated":
+      return `Leitura simulada na demo${invoice.readingNote ? ` (${invoice.readingNote})` : ""}: no sistema completo, uma IA paga lê ${invoice.fileName}`;
+    default:
+      return invoice.source === "nfe_xml"
+        ? "Campos lidos do XML da NF-e"
+        : "Campos extraídos do PDF pelo modelo";
+  }
+}
 
 class DemoDatabase {
   invoices: MockInvoice[] = [];
@@ -132,7 +150,13 @@ class DemoDatabase {
   }
 
   receive(
-    options: { scenario?: Scenario; fileName?: string; uploadedBy?: string } = {},
+    options: {
+      scenario?: Scenario;
+      fileName?: string;
+      uploadedBy?: string;
+      /** Why a visitor's file could not be read for real. */
+      readingNote?: string;
+    } = {},
   ): MockInvoice {
     const scenario =
       options.scenario ??
@@ -168,8 +192,37 @@ class DemoDatabase {
     if (scenario === "clean" && full.totalCentavos > AUTO_APPROVAL_LIMIT)
       return this.receive(options);
     full.decision = decide(full.checks, full.totalCentavos);
-    if (options.fileName) full.fileName = options.fileName;
-    full.uploadedBy = options.uploadedBy ?? "email";
+    if (options.fileName) {
+      full.fileName = options.fileName;
+      // A visitor's PDF or photo would go to the paid AI model; the demo makes the fields up.
+      full.reading = "simulated";
+      if (options.readingNote) full.readingNote = options.readingNote;
+      full.source = "llm";
+      full.chaveAcesso = null;
+      full.fields = full.fields.map((field, index) => ({
+        ...field,
+        source: "llm" as const,
+        confidence:
+          field.source === "xml"
+            ? Math.round((0.9 + ((index * 7) % 10) / 100) * 100) / 100
+            : field.confidence,
+      }));
+    }
+    return this.enqueue(full, options.uploadedBy);
+  }
+
+  /** A fresh invoice id, in the same sequence the simulator uses. */
+  nextId() {
+    this.sequence += random.int(1, 4);
+    return `nf_${String(this.sequence).padStart(5, "0")}`;
+  }
+
+  /**
+   * Takes a fully built invoice (checks and decision already known) and lets it walk the
+   * pipeline step by step, the way the workflow would.
+   */
+  enqueue(full: MockInvoice, uploadedBy?: string): MockInvoice {
+    full.uploadedBy = uploadedBy ?? "email";
     const invoice: MockInvoice = {
       ...full,
       status: "received",
@@ -185,8 +238,8 @@ class DemoDatabase {
     this.record(
       invoice,
       "received",
-      options.uploadedBy
-        ? `Enviada por ${options.uploadedBy} (${invoice.fileName})`
+      uploadedBy
+        ? `Enviada por ${uploadedBy} (${invoice.fileName})`
         : `Recebida por e-mail (${invoice.fileName})`,
     );
     this.setStatus(invoice, "received");
@@ -201,13 +254,7 @@ class DemoDatabase {
         if (!plan) return false;
         invoice.fields = plan.fields;
         invoice.items = plan.items;
-        this.record(
-          invoice,
-          "extracted",
-          invoice.source === "nfe_xml"
-            ? "Campos lidos do XML da NF-e"
-            : "Campos extraídos do PDF pelo modelo",
-        );
+        this.record(invoice, "extracted", extractedSummary(invoice));
         this.setStatus(invoice, "extracted");
         return true;
       case "extracted": {
@@ -241,7 +288,8 @@ class DemoDatabase {
       }
       case "auto_approved":
       case "approved": {
-        const due = Date.parse(`${invoice.dueDate ?? ""}T12:00:00Z`);
+        // No due date (an NF-e without duplicatas) means pay on the next run, like the worker.
+        const due = invoice.dueDate ? Date.parse(`${invoice.dueDate}T12:00:00Z`) : Date.now();
         const scheduledFor = new Date(Math.max(Date.now(), due)).toISOString().slice(0, 10);
         invoice.payment = {
           scheduledFor,
@@ -283,7 +331,7 @@ class DemoDatabase {
     if (!payment) return false;
     const seed = Number(invoice.id.replace(/\D/g, "")) || 1;
     if (payment.status === "scheduled") {
-      const method = paymentMethodFor(invoice.linhaDigitavel, seed);
+      const method = invoice.preferredMethod ?? paymentMethodFor(invoice.linhaDigitavel, seed);
       invoice.payment = {
         ...payment,
         status: "processing",
@@ -291,7 +339,11 @@ class DemoDatabase {
         provider: "fake",
         providerPaymentId: fakeProviderRef(seed, payment.attempt),
       };
-      this.record(invoice, "submitted", `Enviado ao banco por ${METHOD_LABEL[method ?? "pix"]}`);
+      this.record(
+        invoice,
+        "submitted",
+        `Enviado ao banco por ${METHOD_LABEL[method ?? "pix"]}${invoice.scenario === "uploaded" || invoice.reading ? " (na demo o relógio corre: sai sem esperar o vencimento)" : ""}`,
+      );
       this.setStatus(invoice, "scheduled");
       return true;
     }
@@ -329,6 +381,16 @@ class DemoDatabase {
     };
     this.record(invoice, "scheduled", `${me.name} mandou o pagamento de novo`, me.name);
     this.setStatus(invoice, "scheduled");
+  }
+
+  /** Invoices a visitor sent that are ready to pay: they move every tick, so the demo shows it. */
+  uploadsToPay() {
+    return this.invoices.filter(
+      (invoice) =>
+        invoice.uploadedBy !== "email" &&
+        !this.planned.has(invoice.id) &&
+        ["auto_approved", "approved", "scheduled"].includes(invoice.status),
+    );
   }
 
   inFlight() {

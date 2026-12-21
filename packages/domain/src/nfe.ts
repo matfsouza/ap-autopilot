@@ -48,10 +48,10 @@ function optionalAmount(node: XmlNode | undefined, name: string): Centavos {
   return convert(name, optionalText(node, name) ?? "0", parseDecimalCentavos);
 }
 
-function party(node: XmlNode, where: string): NfeParty {
+function party(node: XmlNode, where: string, strict: boolean): NfeParty {
   const cnpj = optionalText(node, "CNPJ");
   const cpf = optionalText(node, "CPF");
-  if (cnpj !== undefined && !isValidCnpj(cnpj)) {
+  if (strict && cnpj !== undefined && !isValidCnpj(cnpj)) {
     throw new NfeParseError("invalid_value", `NF-e ${where} has an invalid CNPJ`);
   }
   const tradeName = optionalText(node, "xFant");
@@ -143,7 +143,16 @@ function assertChaveMatches(chave: string, ide: XmlNode, issuer: NfeParty, root:
   }
 }
 
-export function parseNfeXml(xml: string): ParsedNfe {
+export interface ParseNfeOptions {
+  /**
+   * When false, a wrong CNPJ or chave check digit, or a chave that disagrees with the body,
+   * is left for the invoice checks to report instead of rejecting the file. Default true.
+   */
+  readonly verifyIdentifiers?: boolean;
+}
+
+export function parseNfeXml(xml: string, options: ParseNfeOptions = {}): ParsedNfe {
+  const strict = options.verifyIdentifiers ?? true;
   const document = readDocument(xml);
   const root = child(document, "nfeProc") ?? document;
   const infNFe = child(child(root, "NFe") ?? {}, "infNFe");
@@ -151,18 +160,18 @@ export function parseNfeXml(xml: string): ParsedNfe {
 
   const id = optionalText(infNFe, "@Id") ?? "";
   const chave = id.slice(3);
-  if (!/^NFe[0-9A-Z]{44}$/.test(id) || !isValidChaveAcesso(chave)) {
+  if (!/^NFe[0-9A-Z]{44}$/.test(id) || (strict && !isValidChaveAcesso(chave))) {
     throw new NfeParseError("invalid_value", "infNFe Id is not a valid chave de acesso");
   }
 
   const ide = child(infNFe, "ide");
   const emit = child(infNFe, "emit");
   if (!ide || !emit) throw new NfeParseError("missing_field", "NF-e is missing ide or emit");
-  const issuer = party(emit, "emit");
+  const issuer = party(emit, "emit", strict);
   if (issuer.cnpj === undefined) {
     throw new NfeParseError("missing_field", "NF-e issuer has no CNPJ");
   }
-  assertChaveMatches(chave, ide, issuer, root);
+  if (strict) assertChaveMatches(chave, ide, issuer, root);
 
   const dest = child(infNFe, "dest");
   const items = children(infNFe, "det").map(item);
@@ -178,7 +187,7 @@ export function parseNfeXml(xml: string): ParsedNfe {
     issuedAt,
     issueDate: convert("ide/dhEmi", issuedAt, localDateFromIso),
     issuer,
-    ...(dest && { recipient: party(dest, "dest") }),
+    ...(dest && { recipient: party(dest, "dest", strict) }),
     items,
     totals: totals(infNFe),
     installments: children(child(infNFe, "cobr") ?? {}, "dup").map(installment),

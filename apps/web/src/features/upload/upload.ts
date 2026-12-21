@@ -107,3 +107,26 @@ export function useUploads() {
 
   return { items, upload, dismiss };
 }
+
+/** Demo only: a synthetic NF-e XML to try the upload with. "novo" comes from an unknown supplier. */
+export async function downloadSampleNfe(supplier: "conhecido" | "novo" = "conhecido") {
+  const query = supplier === "novo" ? "?fornecedor=novo" : "";
+  const response = await fetch(`${API_BASE}/demo/sample-nfe.xml${query}`, {
+    credentials: "include",
+  });
+  if (!response.ok) return;
+  const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1];
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name ?? "nfe-exemplo.xml";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** In the demo an NF-e XML, and a DANFE PDF with text, are read for real; a photo is not. */
+export function demoReading(name: string): "xml" | "pdf" | "simulated" {
+  if (/\.xml$/i.test(name)) return "xml";
+  if (/\.pdf$/i.test(name)) return "pdf";
+  return "simulated";
+}

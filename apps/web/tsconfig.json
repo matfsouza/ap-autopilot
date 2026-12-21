@@ -23,7 +23,15 @@
       "@/*": ["./src/*"],
       "@ap/domain/money": ["../../packages/domain/src/money.ts"],
       "@ap/domain/cnpj": ["../../packages/domain/src/cnpj.ts"],
-      "@ap/domain/check-result": ["../../packages/domain/src/check-result.ts"]
+      "@ap/domain/check-result": ["../../packages/domain/src/check-result.ts"],
+      "@ap/domain/nfe": ["../../packages/domain/src/nfe.ts"],
+      "@ap/domain/checks": ["../../packages/domain/src/checks.ts"],
+      "@ap/domain/decision": ["../../packages/domain/src/decision.ts"],
+      "@ap/domain/chave-acesso": ["../../packages/domain/src/chave-acesso.ts"],
+      "@ap/domain/dedupe": ["../../packages/domain/src/dedupe.ts"],
+      "@ap/domain/decimal": ["../../packages/domain/src/decimal.ts"],
+      "@ap/domain/calendar": ["../../packages/domain/src/calendar.ts"],
+      "@ap/domain/boleto": ["../../packages/domain/src/boleto.ts"]
     }
   },
   "include": ["src", "e2e", "vite.config.ts", "vitest.config.ts", "playwright.config.ts", "scripts"]

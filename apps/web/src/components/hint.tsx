@@ -10,7 +10,16 @@ function seen(id: string) {
 }
 
 /** A one-time tip for first visits. Dismissing it is remembered in this browser. */
-export function Hint({ id, children }: { id: string; children: ReactNode }) {
+export function Hint({
+  id,
+  label = "Dica",
+  children,
+}: {
+  id: string;
+  /** Names the landmark; give each hint on a page its own. */
+  label?: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(() => !seen(id));
   if (!open) return null;
 
@@ -25,7 +34,7 @@ export function Hint({ id, children }: { id: string; children: ReactNode }) {
 
   return (
     <aside
-      aria-label="Dica"
+      aria-label={label}
       className="flex items-start gap-3 rounded-lg bg-tag-sky px-4 py-3 text-[0.8125rem] text-tag-sky-fg"
     >
       <Info size={16} aria-hidden className="mt-0.5 shrink-0" />

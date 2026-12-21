@@ -3,9 +3,12 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "@/components/icons";
 import { useState } from "react";
 import { invoiceQuery } from "@/api/queries";
+import type { InvoiceDetail } from "@/api/types";
+import { Hint } from "@/components/hint";
 import { Skeleton } from "@/components/skeleton";
 import { StatusPill } from "@/components/status-pill";
 import { useMe } from "@/features/auth/session";
+import { IS_DEMO } from "@/lib/env";
 import { cnpj, date, money } from "@/lib/format";
 import { ChecksPanel } from "./checks-panel";
 import { DecisionPanel } from "./decision-panel";
@@ -13,6 +16,10 @@ import { DocumentPreview } from "./document-preview";
 import { FieldsPanel } from "./fields-panel";
 import { PaymentPanel } from "./payment-panel";
 import { TimelinePanel } from "./timeline-panel";
+
+/** In the demo, only a PDF read for real carries its chave de acesso as a field. */
+const readFromPdfText = (invoice: InvoiceDetail) =>
+  invoice.fields.some((field) => field.name === "chaveAcesso");
 
 const route = getRouteApi("/app/notas/$invoiceId");
 const EDITABLE_STATUSES = new Set(["needs_review", "extracted", "validated", "pending_approval"]);
@@ -70,6 +77,21 @@ export function InvoicePage() {
 
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="space-y-4 xl:sticky xl:top-6">
+              {IS_DEMO && invoice.source === "llm" ? (
+                readFromPdfText(invoice) ? (
+                  <Hint id="demo-pdf" label="Sobre a leitura">
+                    Lido do texto do PDF, aqui no navegador: a chave de acesso dá emitente, número e
+                    série; valor e vencimento vêm dos rótulos do DANFE. Os itens e as fotos, no
+                    sistema completo, ficam com uma IA paga que roda à parte.
+                  </Hint>
+                ) : (
+                  <Hint id="demo-ai" label="Sobre a leitura">
+                    Simulado na demo: no sistema completo, uma IA paga, que roda à parte, lê PDF e
+                    foto. Os campos desta nota foram inventados para mostrar o fluxo. Envie um XML
+                    de NF-e para ver uma leitura de verdade.
+                  </Hint>
+                )
+              ) : null}
               <DocumentPreview invoice={invoice} highlight={highlight} />
             </div>
             <div className="space-y-4">

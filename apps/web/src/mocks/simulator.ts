@@ -13,6 +13,7 @@ export function startSimulator() {
   const tick = () => {
     const moving = db.inFlight();
     moving.forEach((invoice) => db.step(invoice));
+    db.uploadsToPay().forEach((invoice) => db.step(invoice));
 
     if (moving.length < 2 && Math.random() < 0.45) db.receive();
 

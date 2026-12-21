@@ -76,6 +76,28 @@ test("invoice page has no serious accessibility violations", async ({ page }) =>
 });
 
 for (const scheme of ["light", "dark"] as const) {
+  test(`uploaded NF-e (${scheme}) has no serious accessibility violations`, async ({
+    page,
+  }, testInfo) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await loginAs(page, "Ana");
+    await page.getByRole("link", { name: /Notas/ }).first().click();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar XML de exemplo" }).click();
+    const file = await download;
+    const path = testInfo.outputPath(file.suggestedFilename());
+    await file.saveAs(path);
+    await page.locator('input[type="file"]').first().setInputFiles(path);
+    await page.getByRole("link", { name: "Acompanhar" }).click();
+    await expect(page.getByRole("region", { name: "Checagens" })).toContainText(
+      "Não conferida na demo",
+      { timeout: 30_000 },
+    );
+    await audit(page);
+  });
+}
+
+for (const scheme of ["light", "dark"] as const) {
   test(`failed payment (${scheme}) has no serious accessibility violations`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     await loginAs(page, "Bruno");
