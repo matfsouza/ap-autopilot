@@ -59,9 +59,9 @@ The API types come from the contract. After the OpenAPI file changes, run `npm r
 
 Ink on paper. Warm black text on an off-white page, warm greys for structure, and soft pastel tags for status (peach for review, yellow for waiting approval, rose for blocked, mint for approved and paid, sky for scheduled). Primary buttons are filled with ink; blue only marks links, focus and selection. Dark mode is warm charcoal with off-white ink. Tokens live in `src/styles/tokens.css`, and every text/fill pair is checked against WCAG AA by the axe run.
 
-Type is Inter for the interface, Newsreader for page titles and big numbers, and Caveat for the one handwritten moment (an approval or rejection). Icons are Phosphor's regular weight, copied as paths so the bundle only carries what it uses.
+Type is Inter for the interface, Newsreader for page titles and big numbers, and Caveat for the one handwritten moment (an approval or rejection). Product icons, the logo and the spot illustrations are the owner's hand-drawn set; the few generic glyphs left (arrows, sun and moon, close) are Phosphor's regular weight, copied as paths so the bundle only carries what it uses.
 
-Artwork goes through slots in `src/components/brand/`: `BrandMark` for the logo and `NoResultsArt`, `QueueEmptyArt`, `NoStatementArt` for empty states. Swap the body of one component and every screen that uses it follows.
+The brand art lives in `public/brand/` as plain SVG: `icons.svg` is a sprite with one `<symbol>` per icon, and `logo.svg` and `illo-*.svg` each wrap their drawing in a `#art` symbol. Components in `src/components/brand/` draw them with `<use>`, so the art costs the JS bundle nothing and the browser caches it. Ink follows `currentColor`, white fills take `--paper` and the pastel blobs take `--mark-blob` and `--blob-*` from `tokens.css`, which is how the same files work in both themes.
 
 ## Constraints the build enforces
 

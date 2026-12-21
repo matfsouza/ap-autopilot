@@ -72,6 +72,12 @@
 }
 
 @layer components {
+  /* Brand illustrations sit on cards, so their white fills match the card. */
+  .brand-art {
+    color: var(--ink);
+    --paper: var(--sheet);
+  }
+
   /* A highlighter stroke under a word or number, like a pen mark in a notebook. */
   .marker {
     background-image: linear-gradient(

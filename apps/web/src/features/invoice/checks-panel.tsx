@@ -1,12 +1,11 @@
 import { Info } from "@/components/icons";
-import { CheckCircle } from "@/components/icons/shell";
-import { BlockedIcon, WarningIcon } from "@/components/brand/screen-icons";
+import { BlockedIcon, CheckCircleIcon, WarningIcon } from "@/components/brand/icons";
 import type { Check } from "@/api/types";
 import { checkLabel } from "@/lib/checks";
 import { cn } from "@/lib/cn";
 
 function icon(check: Check) {
-  if (check.passed) return <CheckCircle size={16} aria-hidden className="text-ok" />;
+  if (check.passed) return <CheckCircleIcon size={16} aria-hidden className="text-ok" />;
   if (check.severity === "block")
     return <BlockedIcon size={16} aria-hidden className="text-stamp" />;
   if (check.severity === "review")

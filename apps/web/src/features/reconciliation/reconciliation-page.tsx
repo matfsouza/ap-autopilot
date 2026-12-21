@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { UploadIcon } from "@/components/brand/screen-icons";
+import { UploadIcon } from "@/components/brand/icons";
 import { DownloadSimple } from "@/components/icons";
 import { useRef, useState, type DragEvent } from "react";
 import { ApiError } from "@/api/client";

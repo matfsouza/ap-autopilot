@@ -1,4 +1,4 @@
-import { SearchIcon } from "@/components/brand/screen-icons";
+import { SearchIcon } from "@/components/brand/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { InvoiceStatus } from "@/api/types";
 import { Kbd } from "@/components/kbd";

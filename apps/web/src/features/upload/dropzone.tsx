@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { UploadIcon } from "@/components/brand/screen-icons";
+import { CheckCircleIcon, UploadIcon } from "@/components/brand/icons";
 import { WarningCircle, X } from "@/components/icons";
-import { CheckCircle } from "@/components/icons/shell";
 import { useRef, useState, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
 import { ACCEPT, useUploads, type UploadItem } from "./upload";
@@ -42,7 +41,7 @@ function UploadRow({ item, onDismiss }: { item: UploadItem; onDismiss: () => voi
           </span>
         ) : (
           <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ok">
-            <CheckCircle size={13} aria-hidden />
+            <CheckCircleIcon size={13} aria-hidden />
             Recebida. A leitura começa em instantes.{" "}
             <Link
               to="/notas/$invoiceId"

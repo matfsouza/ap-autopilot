@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { WarningIcon } from "@/components/brand/screen-icons";
+import { WarningIcon } from "@/components/brand/icons";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { InvoiceSummary } from "@/api/types";

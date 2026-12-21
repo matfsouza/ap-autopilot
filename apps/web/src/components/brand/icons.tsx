@@ -1,17 +1,24 @@
 /*
-  Icon slots for the brand icon set, one export per asset name. The set is
-  inbox, receipt, check-circle, reconcile, audit, supplier, settings, upload,
-  warning, blocked, search, filter, user, calendar, coins and logout.
-
-  The ones the shell draws live here; the rest are in screen-icons.tsx so
-  they stay out of the first load. Each points at a Phosphor fallback for
-  now. When the drawn set lands (24x24 SVGs on currentColor), replace an
-  alias with a component that takes the same IconProps.
+  The owner's icon set, one export per asset name: inbox, receipt,
+  check-circle, reconcile, audit, supplier, settings, upload, warning,
+  blocked, search, filter, user, calendar, coins and logout. They all come
+  from the sprite in public/brand/icons.svg (see brand-icon.tsx).
 */
-import { ArrowsLeftRight, CheckCircle, ShieldCheck, SignOut, Tray } from "@/components/icons/shell";
+import { brandIcon } from "./brand-icon";
 
-export const InboxIcon = Tray;
-export const CheckCircleIcon = CheckCircle;
-export const ReconcileIcon = ArrowsLeftRight;
-export const AuditIcon = ShieldCheck;
-export const LogoutIcon = SignOut;
+export const InboxIcon = brandIcon("inbox");
+export const ReceiptIcon = brandIcon("receipt");
+export const CheckCircleIcon = brandIcon("check-circle");
+export const ReconcileIcon = brandIcon("reconcile");
+export const AuditIcon = brandIcon("audit");
+export const SupplierIcon = brandIcon("supplier");
+export const SettingsIcon = brandIcon("settings");
+export const UploadIcon = brandIcon("upload");
+export const WarningIcon = brandIcon("warning");
+export const BlockedIcon = brandIcon("blocked");
+export const SearchIcon = brandIcon("search");
+export const FilterIcon = brandIcon("filter");
+export const UserIcon = brandIcon("user");
+export const CalendarIcon = brandIcon("calendar");
+export const CoinsIcon = brandIcon("coins");
+export const LogoutIcon = brandIcon("logout");
