@@ -131,7 +131,7 @@ for v in POSTGRES_PASSWORD AP_DB_PASSWORD TEMPORAL_DB_PASSWORD JWT_SECRET \
          GRAFANA_ADMIN_PASSWORD GRAFANA_DB_PASSWORD; do
   sed -i "s|^$v=.*|$v=$(openssl rand -hex 32)|" infra/prod.env
 done
-nano infra/prod.env    # SITE_ADDRESS, IMAGE_TAG, LLM provider and key
+nano infra/prod.env    # SITE_ADDRESS, IMAGE_TAG, LLM provider and key, payment provider
 ```
 
 `infra/prod.env` is git-ignored and should exist only on the VM. Keep a copy
