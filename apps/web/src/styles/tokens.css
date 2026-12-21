@@ -57,6 +57,14 @@
 
   --highlight: rgb(252 222 110 / 0.55);
   --shadow-color: 30 10% 12%;
+
+  /* Retint hooks for the brand art in public/brand (logo and illustrations). */
+  --mark-blob: #fde897;
+  --blob-yellow: #fee8a9;
+  --blob-peach: #fed6c6;
+  --blob-blue: #cce7f7;
+  --blob-mint: #d5f1e0;
+  --blob-lilac: #e9d9f3;
   color-scheme: light;
 }
 
@@ -109,6 +117,13 @@
 
   --highlight: rgb(226 181 62 / 0.3);
   --shadow-color: 30 20% 2%;
+
+  --mark-blob: #5a4818;
+  --blob-yellow: #433817;
+  --blob-peach: #4d2d1f;
+  --blob-blue: #1e3448;
+  --blob-mint: #24402c;
+  --blob-lilac: #362b50;
   color-scheme: dark;
 }
 

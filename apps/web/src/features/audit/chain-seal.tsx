@@ -26,7 +26,7 @@ export function ChainSeal({
       )}
     >
       {state === "valid" ? (
-        <AuditVerifiedArt className="seal-land size-11" />
+        <AuditVerifiedArt className="seal-land -my-2 size-20" />
       ) : (
         <span
           key={state}
