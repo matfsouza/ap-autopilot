@@ -27,11 +27,15 @@ export function useLogin() {
   });
 }
 
-export function useLogout() {
+/** `leave` runs before the cache is cleared: the signed-in screens still read from it. */
+export function useLogout(leave: () => Promise<void>) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => api<unknown>("/auth/logout", { method: "POST" }),
-    onSettled: () => client.clear(),
+    onSettled: async () => {
+      await leave();
+      client.clear();
+    },
   });
 }
 
