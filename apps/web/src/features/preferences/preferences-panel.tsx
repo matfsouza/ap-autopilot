@@ -104,16 +104,20 @@ export default function PreferencesPanel({
       const rect = anchor.current?.getBoundingClientRect();
       const style = panel.current?.style;
       if (!rect || !style) return;
-      const width = Math.min(320, window.innerWidth - 16);
-      const alignEnd = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
-      const alignStart = rect.left + width + 8 <= window.innerWidth ? rect.left : alignEnd;
+      // Not innerWidth: on phones it grows with the panel before the panel is placed.
+      const screen = document.documentElement.clientWidth;
+      const width = Math.min(320, screen - 16);
+      const alignEnd = Math.max(8, Math.min(rect.right - width, screen - width - 8));
+      const alignStart = rect.left + width + 8 <= screen ? rect.left : alignEnd;
       style.width = `${width}px`;
       if (placement === "above") {
         style.left = `${alignStart}px`;
         style.bottom = `${window.innerHeight - rect.top + 8}px`;
+        style.maxHeight = `${rect.top - 16}px`;
       } else {
         style.left = `${alignEnd}px`;
         style.top = `${rect.bottom + 8}px`;
+        style.maxHeight = `${window.innerHeight - rect.bottom - 16}px`;
       }
     };
     place();
@@ -160,7 +164,7 @@ export default function PreferencesPanel({
           onClose(false);
       }}
       className={cn(
-        "prefs-panel fixed z-50 rounded-lg border border-rule bg-sheet p-4 text-sm text-ink shadow-float outline-none",
+        "prefs-panel fixed z-50 overflow-y-auto overscroll-contain rounded-lg border border-rule bg-sheet p-4 text-sm text-ink shadow-float outline-none",
         placement === "above" ? "origin-bottom-left" : "origin-top-right",
       )}
     >

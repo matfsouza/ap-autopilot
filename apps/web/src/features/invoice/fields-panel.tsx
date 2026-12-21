@@ -106,11 +106,14 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
 
   return (
     <section aria-labelledby="fields-title" className="rounded-lg border border-rule bg-sheet">
-      <div className="flex items-baseline justify-between border-b border-rule px-4 py-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-rule px-4 py-3">
         <h2 id="fields-title" className="font-semibold">
           Campos extraídos
         </h2>
-        <span className="text-xs text-ink-3">passe o mouse para ver no documento</span>
+        <span className="text-xs text-ink-3">
+          <span className="pointer-coarse:hidden">passe o mouse para ver no documento</span>
+          <span className="hidden pointer-coarse:inline">toque para ver no documento</span>
+        </span>
       </div>
       <dl className="divide-y divide-rule" onMouseLeave={() => onHighlight(null)}>
         {invoice.fields.map((field) => {
@@ -149,7 +152,7 @@ export function FieldsPanel({ invoice, canEdit, onHighlight }: FieldsPanelProps)
                         type="button"
                         onClick={() => setEditing(field.name)}
                         aria-label={`Corrigir ${fieldLabel(field.name)}`}
-                        className="grid size-6 shrink-0 place-items-center rounded-md text-ink-3 transition-colors duration-100 hover:bg-well hover:text-ink"
+                        className="grid size-6 shrink-0 place-items-center pointer-coarse:size-9 rounded-md text-ink-3 transition-colors duration-100 hover:bg-well hover:text-ink"
                       >
                         <PencilSimple size={12} aria-hidden />
                       </button>

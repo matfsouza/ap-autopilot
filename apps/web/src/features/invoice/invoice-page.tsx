@@ -44,7 +44,7 @@ export function InvoicePage() {
 
       {!invoice ? (
         <div className="space-y-4">
-          <Skeleton className="h-8 w-80" />
+          <Skeleton className="h-8 w-full max-w-80" />
           <div className="grid gap-4 xl:grid-cols-2">
             <Skeleton className="h-[32rem]" />
             <Skeleton className="h-[32rem]" />
@@ -63,7 +63,7 @@ export function InvoicePage() {
                 {invoice.purchaseOrder ? ` · pedido ${invoice.purchaseOrder.number}` : null}
               </p>
             </div>
-            <dl className="flex gap-6 text-right">
+            <dl className="flex gap-6 lg:text-right">
               <div>
                 <dt className="text-xs text-ink-3">Vencimento</dt>
                 <dd className="tnum font-medium">{date(invoice.dueDate)}</dd>
@@ -75,7 +75,7 @@ export function InvoicePage() {
             </dl>
           </header>
 
-          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="space-y-4 xl:sticky xl:top-6">
               {IS_DEMO && invoice.source === "llm" ? (
                 readFromPdfText(invoice) ? (

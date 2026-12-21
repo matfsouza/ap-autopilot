@@ -36,7 +36,7 @@ export function RoutePending() {
     <div aria-busy className="space-y-3 pt-1" role="status">
       <span className="sr-only">Carregando</span>
       <div className="skeleton h-6 w-48 rounded" />
-      <div className="skeleton h-4 w-80 rounded" />
+      <div className="skeleton h-4 w-full max-w-80 rounded" />
     </div>
   );
 }

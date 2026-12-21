@@ -98,7 +98,7 @@ export function Dropzone() {
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         className={cn(
-          "relative flex items-center gap-4 rounded-lg border border-dashed px-4 py-3.5 transition-[border-color,background-color] duration-100",
+          "relative flex flex-wrap items-center gap-4 rounded-lg border border-dashed px-4 py-3.5 transition-[border-color,background-color] duration-100",
           over ? "border-pen bg-pen-wash" : "border-rule-strong bg-sheet/60",
         )}
       >
@@ -111,7 +111,7 @@ export function Dropzone() {
         >
           <UploadIcon size={18} />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_min(14rem,65%)]">
           <p className="font-medium">Arraste XML, PDF ou fotos de boletos para cá</p>
           <p className="text-xs text-ink-3">
             {IS_DEMO
@@ -122,7 +122,7 @@ export function Dropzone() {
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="press h-8 shrink-0 rounded-md px-3 text-sm font-medium shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-[background-color,scale] duration-100 hover:bg-well"
+          className="press h-8 grow rounded-md px-3 text-sm sm:grow-0 pointer-coarse:h-10 font-medium shadow-[inset_0_0_0_1px_var(--rule-strong)] transition-[background-color,scale] duration-100 hover:bg-well"
         >
           Escolher arquivos
         </button>
@@ -147,7 +147,7 @@ export function Dropzone() {
             envie aqui e acompanhe a nota passar pelas checagens até o pagamento. Serve também o XML
             de uma nota sua.
           </p>
-          <span className="flex gap-1">
+          <span className="-ml-2 flex flex-wrap gap-1">
             <Button variant="ghost" size="sm" onClick={() => void downloadSampleNfe()}>
               <DownloadSimple size={14} aria-hidden />
               Baixar XML de exemplo

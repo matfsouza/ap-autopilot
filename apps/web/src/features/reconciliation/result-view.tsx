@@ -6,9 +6,11 @@ import { date, money } from "@/lib/format";
 
 function Line({ line }: { line: StatementLine }) {
   return (
-    <span className="flex min-w-0 items-baseline gap-3">
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 sm:flex-nowrap">
       <span className="tnum w-20 shrink-0 text-xs text-ink-3">{date(line.date)}</span>
-      <span className="truncate font-mono text-[0.8125rem]">{line.description}</span>
+      <span className="order-last w-full truncate font-mono text-[0.8125rem] sm:order-none sm:w-auto">
+        {line.description}
+      </span>
       <span className="tnum ml-auto shrink-0 font-medium">{money(line.amountCentavos)}</span>
     </span>
   );
@@ -29,7 +31,7 @@ function Group({
 }) {
   return (
     <section className="rounded-lg border border-rule bg-sheet">
-      <header className="flex items-baseline gap-3 border-b border-rule px-4 py-3">
+      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-rule px-4 py-3">
         <span
           aria-hidden
           className={cn(
@@ -71,7 +73,7 @@ export function ResultView({ result }: { result: ReconciliationResult }) {
         {result.ambiguous.map(({ line, candidates }) => (
           <li key={line.id} className="space-y-1 px-4 py-2.5">
             <Line line={line} />
-            <p className="pl-23 text-xs text-ink-2">
+            <p className="sm:pl-23 text-xs text-ink-2">
               Pode ser:{" "}
               {candidates.map((candidate, index) => (
                 <span key={candidate.id}>
@@ -113,7 +115,7 @@ export function ResultView({ result }: { result: ReconciliationResult }) {
             <Link
               to="/notas/$invoiceId"
               params={{ invoiceId: invoice.id }}
-              className="block truncate pl-23 text-xs text-pen hover:underline"
+              className="block truncate sm:pl-23 text-xs text-pen hover:underline"
             >
               ↳ {invoice.supplierName} · NF {invoice.number}
             </Link>
