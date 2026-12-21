@@ -74,3 +74,32 @@ test("invoice page has no serious accessibility violations", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Decisão" })).toBeVisible();
   await audit(page);
 });
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`preferences panel (${scheme}) has no serious accessibility violations`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Acessibilidade e aparência" }).click();
+    await expect(page.getByRole("dialog", { name: "Acessibilidade e aparência" })).toBeVisible();
+    await audit(page);
+  });
+
+  test(`shortcuts dialog with more contrast (${scheme}) has no serious accessibility violations`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "ap-prefs",
+        JSON.stringify({ moreContrast: true, underlineLinks: true }),
+      ),
+    );
+    await loginAs(page, "Bruno");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.keyboard.press("?");
+    await expect(page.getByRole("dialog", { name: "Atalhos de teclado" })).toBeVisible();
+    await audit(page);
+  });
+}
