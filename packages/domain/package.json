@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.12",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "xml-crypto": "^6.4.0"
   }
 }
